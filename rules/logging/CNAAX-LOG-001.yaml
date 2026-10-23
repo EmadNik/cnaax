@@ -1,0 +1,58 @@
+id: CNAAX-LOG-001
+
+name: systemd journal active
+
+description: >
+  Verify that the systemd journal logging service is active.
+
+category: logging
+
+severity: MEDIUM
+
+change_risk: LOW
+
+risk_class: security-visibility
+
+supported_platforms:
+  - debian
+  - ubuntu
+  - fedora
+  - rhel
+
+requires:
+  - systemd
+
+conflicts: []
+
+tags:
+  - logging
+  - journald
+
+profiles:
+  - basic
+  - standard
+  - strict
+  - high-security
+
+check:
+  handler: service.active
+  params:
+    name: systemd-journald
+
+remediation:
+  handler: ""
+
+verify:
+  handler: service.active
+
+rollback:
+  handler: ""
+
+impact:
+  level: low
+  description: >
+    Audits systemd journal availability.
+
+lockout_risk: LOW
+
+requires_confirmation: false

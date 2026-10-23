@@ -1,0 +1,56 @@
+id: CNAAX-SVC-001
+
+name: No failed systemd units
+
+description: >
+  Detect failed systemd service units.
+
+category: services
+
+severity: MEDIUM
+
+change_risk: LOW
+
+risk_class: service-health
+
+supported_platforms:
+  - debian
+  - ubuntu
+  - fedora
+  - rhel
+
+requires:
+  - systemd
+
+conflicts: []
+
+tags:
+  - systemd
+  - services
+
+profiles:
+  - basic
+  - standard
+  - strict
+  - high-security
+
+check:
+  handler: systemd.failed
+
+remediation:
+  handler: ""
+
+verify:
+  handler: systemd.failed
+
+rollback:
+  handler: ""
+
+impact:
+  level: low
+  description: >
+    Reports failed systemd units.
+
+lockout_risk: LOW
+
+requires_confirmation: false

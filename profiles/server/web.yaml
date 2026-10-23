@@ -1,0 +1,9 @@
+name: web
+
+description: >
+  Profile for general web servers.
+
+inherits:
+  - standard
+
+rules: []

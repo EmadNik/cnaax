@@ -1,0 +1,62 @@
+id: CNAAX-SSH-004
+
+name: Limit SSH authentication attempts
+
+description: >
+  Reduce the maximum number of SSH authentication attempts per connection.
+
+category: ssh
+
+severity: MEDIUM
+
+change_risk: LOW
+
+risk_class: brute-force-protection
+
+supported_platforms:
+  - debian
+  - ubuntu
+  - fedora
+  - rhel
+
+requires:
+  - openssh-server
+
+conflicts: []
+
+tags:
+  - ssh
+  - brute-force
+
+profiles:
+  - standard
+  - strict
+  - high-security
+
+check:
+  handler: sshd.config
+  params:
+    key: MaxAuthTries
+    expected: "4"
+    compare: lte
+
+remediation:
+  handler: sshd.config
+  params:
+    key: MaxAuthTries
+    value: "4"
+
+verify:
+  handler: sshd.config
+
+rollback:
+  handler: ssh.restore_previous_config
+
+impact:
+  level: low
+  description: >
+    SSH authentication retry limit is reduced.
+
+lockout_risk: LOW
+
+requires_confirmation: false

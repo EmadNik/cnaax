@@ -1,0 +1,10 @@
+name: strict
+
+description: >
+  Stronger security posture for managed servers where SSH key access is available.
+
+inherits:
+  - standard
+
+rules:
+  - CNAAX-SSH-002

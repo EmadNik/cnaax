@@ -1,0 +1,69 @@
+id: CNAAX-SSH-002
+
+name: Disable SSH password authentication
+
+description: >
+  Require public-key authentication for SSH access.
+
+category: ssh
+
+severity: HIGH
+
+change_risk: HIGH
+
+risk_class: access-control
+
+supported_platforms:
+  - debian
+  - ubuntu
+  - fedora
+  - rhel
+
+requires:
+  - openssh-server
+
+conflicts: []
+
+tags:
+  - ssh
+  - authentication
+  - lockout-risk
+
+profiles:
+  - strict
+  - high-security
+
+role_constraints:
+  allowed:
+    - generic-server
+    - web-server
+    - database-server
+    - reverse-proxy
+    - bastion
+
+check:
+  handler: sshd.config
+  params:
+    key: PasswordAuthentication
+    expected: "no"
+
+remediation:
+  handler: sshd.config
+  params:
+    key: PasswordAuthentication
+    value: "no"
+
+verify:
+  handler: sshd.config
+
+rollback:
+  handler: ssh.restore_previous_config
+
+impact:
+  level: high
+  description: >
+    SSH password authentication will be disabled.
+
+lockout_risk: HIGH
+
+requires_confirmation: true

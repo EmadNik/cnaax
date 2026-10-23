@@ -1,0 +1,65 @@
+id: CNAAX-FS-001
+
+name: Restrict /etc/passwd permissions
+
+description: >
+  Ensure /etc/passwd has standard ownership and permissions.
+
+category: filesystem
+
+severity: MEDIUM
+
+change_risk: LOW
+
+risk_class: file-integrity
+
+supported_platforms:
+  - debian
+  - ubuntu
+  - fedora
+  - rhel
+
+requires: []
+
+conflicts: []
+
+tags:
+  - filesystem
+  - permissions
+
+profiles:
+  - basic
+  - standard
+  - strict
+  - high-security
+
+check:
+  handler: file.permission
+  params:
+    path: /etc/passwd
+    mode: "0644"
+    uid: 0
+    gid: 0
+
+remediation:
+  handler: file.permission
+  params:
+    path: /etc/passwd
+    mode: "0644"
+    uid: 0
+    gid: 0
+
+verify:
+  handler: file.permission
+
+rollback:
+  handler: file.restore_previous
+
+impact:
+  level: low
+  description: >
+    The passwd file permissions are corrected.
+
+lockout_risk: LOW
+
+requires_confirmation: false

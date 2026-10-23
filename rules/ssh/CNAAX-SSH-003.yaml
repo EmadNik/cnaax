@@ -1,0 +1,61 @@
+id: CNAAX-SSH-003
+
+name: Prohibit empty SSH passwords
+
+description: >
+  Ensure SSH does not accept accounts with empty passwords.
+
+category: ssh
+
+severity: HIGH
+
+change_risk: LOW
+
+risk_class: access-control
+
+supported_platforms:
+  - debian
+  - ubuntu
+  - fedora
+  - rhel
+
+requires:
+  - openssh-server
+
+conflicts: []
+
+tags:
+  - ssh
+  - authentication
+
+profiles:
+  - standard
+  - strict
+  - high-security
+
+check:
+  handler: sshd.config
+  params:
+    key: PermitEmptyPasswords
+    expected: "no"
+
+remediation:
+  handler: sshd.config
+  params:
+    key: PermitEmptyPasswords
+    value: "no"
+
+verify:
+  handler: sshd.config
+
+rollback:
+  handler: ssh.restore_previous_config
+
+impact:
+  level: low
+  description: >
+    SSH logins with empty passwords are rejected.
+
+lockout_risk: LOW
+
+requires_confirmation: false

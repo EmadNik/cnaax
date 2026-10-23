@@ -1,0 +1,12 @@
+name: basic
+
+description: >
+  Conservative baseline controls with low operational risk.
+
+rules:
+  - CNAAX-USR-001
+  - CNAAX-SUDO-001
+  - CNAAX-FS-001
+  - CNAAX-FS-002
+  - CNAAX-SVC-001
+  - CNAAX-LOG-001

@@ -1,0 +1,56 @@
+id: CNAAX-USR-001
+
+name: Only one UID 0 account
+
+description: >
+  Ensure that only the root account has UID 0.
+
+category: users
+
+severity: CRITICAL
+
+change_risk: LOW
+
+risk_class: privilege-control
+
+supported_platforms:
+  - debian
+  - ubuntu
+  - fedora
+  - rhel
+
+requires: []
+
+conflicts: []
+
+tags:
+  - users
+  - root
+  - privilege
+
+profiles:
+  - basic
+  - standard
+  - strict
+  - high-security
+
+check:
+  handler: users.uid0
+
+remediation:
+  handler: ""
+
+verify:
+  handler: users.uid0
+
+rollback:
+  handler: ""
+
+impact:
+  level: low
+  description: >
+    Detects unexpected UID 0 accounts.
+
+lockout_risk: LOW
+
+requires_confirmation: false

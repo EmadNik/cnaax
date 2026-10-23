@@ -1,0 +1,70 @@
+id: CNAAX-SSH-001
+
+name: Disable direct root SSH login
+
+description: >
+  Prevent direct remote SSH authentication as the root user.
+
+category: ssh
+
+severity: HIGH
+
+change_risk: MEDIUM
+
+risk_class: access-control
+
+supported_platforms:
+  - debian
+  - ubuntu
+  - fedora
+  - rhel
+
+requires:
+  - openssh-server
+
+conflicts: []
+
+tags:
+  - ssh
+  - root
+  - authentication
+
+profiles:
+  - standard
+  - strict
+  - high-security
+
+role_constraints:
+  allowed:
+    - generic-server
+    - web-server
+    - database-server
+    - reverse-proxy
+    - bastion
+
+check:
+  handler: sshd.config
+  params:
+    key: PermitRootLogin
+    expected: "no"
+
+remediation:
+  handler: sshd.config
+  params:
+    key: PermitRootLogin
+    value: "no"
+
+verify:
+  handler: sshd.config
+
+rollback:
+  handler: ssh.restore_previous_config
+
+impact:
+  level: medium
+  description: >
+    Direct root SSH login will no longer be permitted.
+
+lockout_risk: MEDIUM
+
+requires_confirmation: true

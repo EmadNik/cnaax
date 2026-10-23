@@ -1,0 +1,9 @@
+name: high-security
+
+description: >
+  Aggressive security baseline for controlled environments.
+
+inherits:
+  - strict
+
+rules: []

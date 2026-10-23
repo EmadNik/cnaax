@@ -1,0 +1,9 @@
+name: proxy
+
+description: >
+  Profile for reverse proxies and load balancers.
+
+inherits:
+  - standard
+
+rules: []

@@ -1,0 +1,13 @@
+name: container-host
+
+description: >
+  Profile for container hosts. Some network rules are excluded by rule role constraints.
+
+inherits:
+  - basic
+
+rules:
+  - CNAAX-SSH-001
+  - CNAAX-SSH-003
+  - CNAAX-SSH-004
+  - CNAAX-FW-001

@@ -1,0 +1,65 @@
+name: cnaax-rule-schema
+description: >
+  Schema definition for CNAAX security rules. This file is descriptive
+  and intended for humans and future validation tooling.
+
+required_fields:
+  - id
+  - name
+  - description
+  - category
+  - severity
+  - change_risk
+  - check.handler
+
+optional_fields:
+  - supported_platforms
+  - requires
+  - conflicts
+  - tags
+  - profiles
+  - role_constraints.allowed
+  - role_constraints.excluded
+  - remediation.handler
+  - remediation.params
+  - verify.handler
+  - rollback.handler
+  - impact.level
+  - impact.description
+  - lockout_risk
+  - requires_confirmation
+
+severity_values:
+  - INFO
+  - LOW
+  - MEDIUM
+  - HIGH
+  - CRITICAL
+
+change_risk_values:
+  - LOW
+  - MEDIUM
+  - HIGH
+  - CRITICAL
+
+status_values:
+  - PASS
+  - FAIL
+  - WARN
+  - NOT_APPLICABLE
+  - UNSUPPORTED
+  - ERROR
+  - SKIPPED
+
+identifier_policy:
+  immutable: true
+  examples:
+    - CNAAX-SSH-001
+    - CNAAX-FW-001
+    - CNAAX-KRN-001
+
+notes:
+  - Rule IDs are stable API-like identifiers.
+  - Changing a rule name must not require changing its ID.
+  - Rules must remain data-driven.
+  - Handlers must be known to the CNAAX engine.

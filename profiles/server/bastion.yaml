@@ -1,0 +1,9 @@
+name: bastion
+
+description: >
+  Profile for bastion and administrative jump hosts.
+
+inherits:
+  - strict
+
+rules: []

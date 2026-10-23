@@ -1,0 +1,54 @@
+id: CNAAX-FW-001
+
+name: Detect active firewall backend
+
+description: >
+  Verify that a firewall backend is present and active.
+
+category: firewall
+
+severity: HIGH
+
+change_risk: LOW
+
+risk_class: network-boundary
+
+supported_platforms:
+  - debian
+  - ubuntu
+  - fedora
+  - rhel
+
+requires: []
+
+conflicts: []
+
+tags:
+  - firewall
+  - network
+
+profiles:
+  - standard
+  - strict
+  - high-security
+
+check:
+  handler: firewall.backend
+
+remediation:
+  handler: ""
+
+verify:
+  handler: firewall.backend
+
+rollback:
+  handler: ""
+
+impact:
+  level: low
+  description: >
+    Audits whether a firewall backend is active.
+
+lockout_risk: LOW
+
+requires_confirmation: false

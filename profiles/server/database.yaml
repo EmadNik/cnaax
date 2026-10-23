@@ -1,0 +1,9 @@
+name: database
+
+description: >
+  Profile for database servers.
+
+inherits:
+  - standard
+
+rules: []

@@ -1,0 +1,64 @@
+id: CNAAX-FS-002
+
+name: Restrict /etc/shadow permissions
+
+description: >
+  Ensure /etc/shadow is not readable by unauthorized users.
+
+category: filesystem
+
+severity: HIGH
+
+change_risk: LOW
+
+risk_class: credential-protection
+
+supported_platforms:
+  - debian
+  - ubuntu
+  - fedora
+  - rhel
+
+requires: []
+
+conflicts: []
+
+tags:
+  - filesystem
+  - shadow
+  - credentials
+
+profiles:
+  - basic
+  - standard
+  - strict
+  - high-security
+
+check:
+  handler: file.permission
+  params:
+    path: /etc/shadow
+    mode: "0640"
+    uid: 0
+
+remediation:
+  handler: file.permission
+  params:
+    path: /etc/shadow
+    mode: "0640"
+    uid: 0
+
+verify:
+  handler: file.permission
+
+rollback:
+  handler: file.restore_previous
+
+impact:
+  level: low
+  description: >
+    The shadow file permissions are restricted.
+
+lockout_risk: LOW
+
+requires_confirmation: false

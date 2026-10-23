@@ -1,0 +1,67 @@
+id: CNAAX-NET-001
+
+name: Disable IPv4 forwarding unless required
+
+description: >
+  Disable IPv4 packet forwarding on systems that are not routers or container hosts.
+
+category: network
+
+severity: MEDIUM
+
+change_risk: MEDIUM
+
+risk_class: network-hardening
+
+supported_platforms:
+  - debian
+  - ubuntu
+  - fedora
+  - rhel
+
+requires: []
+
+conflicts: []
+
+tags:
+  - network
+  - sysctl
+  - routing
+
+profiles:
+  - standard
+  - strict
+  - high-security
+
+role_constraints:
+  excluded:
+    - container-host
+    - vpn-server
+    - reverse-proxy
+
+check:
+  handler: sysctl.value
+  params:
+    key: net.ipv4.ip_forward
+    expected: "0"
+
+remediation:
+  handler: sysctl.value
+  params:
+    key: net.ipv4.ip_forward
+    value: "0"
+
+verify:
+  handler: sysctl.value
+
+rollback:
+  handler: sysctl.restore_previous
+
+impact:
+  level: medium
+  description: >
+    IPv4 forwarding is disabled.
+
+lockout_risk: LOW
+
+requires_confirmation: true

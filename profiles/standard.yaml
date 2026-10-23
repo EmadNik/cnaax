@@ -1,0 +1,14 @@
+name: standard
+
+description: >
+  Standard server security posture suitable for many production systems.
+
+inherits:
+  - basic
+
+rules:
+  - CNAAX-SSH-001
+  - CNAAX-SSH-003
+  - CNAAX-SSH-004
+  - CNAAX-NET-001
+  - CNAAX-FW-001

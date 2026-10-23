@@ -1,0 +1,29 @@
+name: cnaax-profile-schema
+description: >
+  Schema definition for CNAAX security profiles.
+
+required_fields:
+  - name
+  - rules
+
+optional_fields:
+  - description
+  - inherits
+
+validation_rules:
+  - Profile names must be unique.
+  - Referenced rules must exist.
+  - Duplicate rule references are rejected.
+  - Circular inheritance is rejected.
+  - Unknown rule IDs are rejected.
+
+examples:
+  - basic
+  - standard
+  - strict
+  - high-security
+  - custom/my-server
+
+notes:
+  - Profiles are editable without modifying the engine.
+  - Custom profiles may be added under profiles/custom/.
