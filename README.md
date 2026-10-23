@@ -27,7 +27,7 @@ It reports whether selected controls passed, failed, were unsupported, or were n
 
 ## Supported systems
 
-CNAAX Beta 1.0.0 targets modern systemd-based Linux systems, especially:
+CNAAX Beta 0.0.1 targets modern systemd-based Linux systems, especially:
 
 - Debian
 - Ubuntu
@@ -35,6 +35,47 @@ CNAAX Beta 1.0.0 targets modern systemd-based Linux systems, especially:
 - RHEL-compatible distributions
 
 Unsupported conditions are reported explicitly.
+
+## Install
+
+CNAAX ships a small installer that builds the binary (fast, incremental) and
+installs rules and profiles next to it:
+
+```sh
+sudo make install          # root install: /usr/local/bin/cnaax + /usr/share/cnaax
+./scripts/install.sh --help
+./scripts/install.sh --uninstall
+```
+
+Defaults follow privileges. A root install places the binary in
+`/usr/local/bin`, data in `/usr/share/cnaax` and pre-creates
+`/var/lib/cnaax`. A user install places the binary in `~/.local/bin` and data
+in `~/.local/share/cnaax`; the binary resolves these locations automatically
+and honors `CNAAX_RULES_DIR`, `CNAAX_PROFILES_DIR` and `XDG_DATA_HOME`.
+
+Custom locations are supported with `--prefix`, `--bin-dir` and `--data-dir`.
+The installer verifies the build and validates the installed rules and
+profiles before reporting success.
+
+## Server roles
+
+Rules can be constrained to or excluded from server roles:
+
+- `generic-server` (default)
+- `web-server`
+- `database-server`
+- `reverse-proxy`
+- `bastion`
+- `container-host`
+- `vpn-server`
+
+Unknown roles are rejected with an error. This is deliberate: a misspelled
+role must not silently turn role-constrained rules into NOT_APPLICABLE
+findings and weaken the audit.
+
+```sh
+./bin/cnaax audit --profile standard --role web-server
+```
 
 ## Build
 

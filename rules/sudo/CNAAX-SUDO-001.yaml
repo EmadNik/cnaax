@@ -36,6 +36,7 @@ profiles:
 check:
   handler: file.permission
   params:
+    compare: restrictive
     path: /etc/sudoers
     mode: "0440"
     uid: 0

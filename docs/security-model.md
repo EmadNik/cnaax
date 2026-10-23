@@ -29,4 +29,15 @@ CNAAX uses heuristics such as:
 - selected SSH restriction
 - role context
 
+## Role validation
+
+CNAAX rejects unknown server roles before any evaluation. A misspelled role
+must not silently mark role-constrained rules as NOT_APPLICABLE and weaken
+the audit.
+
+## Rule of restriction
+
+Permission remediation only removes access. CNAAX never widens file
+permissions to reach an advertised mode.
+
 This is a risk-reduction mechanism, not a guarantee.

@@ -4,11 +4,13 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/cnaax/cnaax/internal/app"
+	"github.com/cnaax/cnaax/internal/model"
+	"github.com/cnaax/cnaax/internal/version"
 )
-
-const version = "CNAAX Beta 0.0.1"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -33,6 +35,19 @@ func main() {
 		os.Exit(1)
 	}
 
+	// The version and help commands must not require an application
+	// context (they would otherwise create state directories and fail on
+	// unsuitable environments).
+	switch cmd {
+	case "version":
+		fmt.Println(version.Human)
+		return
+
+	case "help", "-h", "--help":
+		usage()
+		return
+	}
+
 	cfg := app.Config{
 		RulesDir:    *rulesDir,
 		ProfilesDir: *profilesDir,
@@ -52,41 +67,60 @@ func main() {
 
 	switch cmd {
 	case "detect":
-		err = application.Detect()
+		if err = requireNoArgs(cmd, fs.Args()); err == nil {
+			err = application.Detect()
+		}
 
 	case "audit":
-		err = application.Audit()
+		if err = requireNoArgs(cmd, fs.Args()); err == nil {
+			err = application.Audit()
+		}
 
 	case "plan":
-		err = application.Plan()
+		if err = requireNoArgs(cmd, fs.Args()); err == nil {
+			err = application.Plan()
+		}
 
 	case "apply":
-		err = application.Apply()
+		if err = requireNoArgs(cmd, fs.Args()); err == nil {
+			err = application.Apply()
+		}
 
 	case "verify":
-		err = application.Verify()
+		if err = requireNoArgs(cmd, fs.Args()); err == nil {
+			err = application.Verify()
+		}
 
 	case "rollback":
 		if fs.NArg() < 1 {
 			fmt.Fprintln(os.Stderr, "Usage: cnaax rollback <transaction-id>")
 			os.Exit(2)
 		}
-		err = application.Rollback(fs.Arg(0))
+		if err = requireNoArgs(cmd, fs.Args()[1:]); err == nil {
+			err = application.Rollback(fs.Arg(0))
+		}
 
 	case "history":
-		err = application.History()
+		if err = requireNoArgs(cmd, fs.Args()); err == nil {
+			err = application.History()
+		}
 
 	case "show":
 		if fs.NArg() < 1 {
 			fmt.Fprintln(os.Stderr, "Usage: cnaax show <transaction-id>")
 			os.Exit(2)
 		}
-		err = application.Show(fs.Arg(0))
+		if err = requireNoArgs(cmd, fs.Args()[1:]); err == nil {
+			err = application.Show(fs.Arg(0))
+		}
 
 	case "rules":
 		sub := "list"
 		if fs.NArg() > 0 {
 			sub = fs.Arg(0)
+		}
+		if err = requireNoArgs(cmd, fs.Args()[1:]); err != nil {
+			break
 		}
 		switch sub {
 		case "list":
@@ -102,6 +136,9 @@ func main() {
 		if fs.NArg() > 0 {
 			sub = fs.Arg(0)
 		}
+		if err = requireNoArgs(cmd, fs.Args()[1:]); err != nil {
+			break
+		}
 		switch sub {
 		case "list":
 			err = application.ProfileList()
@@ -111,16 +148,9 @@ func main() {
 			err = fmt.Errorf("unknown profile subcommand %q", sub)
 		}
 
-	case "version":
-		fmt.Println(version)
-
-	case "help", "-h", "--help":
-		usage()
-
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown command %q\n", cmd)
+		err = fmt.Errorf("unknown command %q", cmd)
 		usage()
-		os.Exit(2)
 	}
 
 	if err != nil {
@@ -129,23 +159,37 @@ func main() {
 	}
 }
 
+func unexpectedArgs(cmd string, args []string) error {
+	return fmt.Errorf("unexpected argument(s) for %q: %v (flags must come before positional arguments)", cmd, args)
+}
+
+func requireNoArgs(cmd string, args []string) error {
+	if len(args) > 0 {
+		return unexpectedArgs(cmd, args)
+	}
+	return nil
+}
+
 func usage() {
-	fmt.Println(version)
+	fmt.Println(version.Human)
 	fmt.Println()
 	fmt.Println("Usage:")
 	fmt.Println("  cnaax detect")
 	fmt.Println("  cnaax audit [--profile standard] [--role generic-server] [--json]")
-	fmt.Println("  cnaax plan [--profile strict] [--dry-run]")
-	fmt.Println("  cnaax apply [--safe] [--dry-run] [--yes]")
-	fmt.Println("  cnaax verify")
-	fmt.Println("  cnaax rollback <transaction-id>")
-	fmt.Println("  cnaax history")
-	fmt.Println("  cnaax show <transaction-id>")
-	fmt.Println("  cnaax rules list")
-	fmt.Println("  cnaax rules validate")
-	fmt.Println("  cnaax profile list")
-	fmt.Println("  cnaax profile validate")
+	fmt.Println("  cnaax plan [--profile strict] [--dry-run] [--json]")
+	fmt.Println("  cnaax apply [--safe] [--dry-run] [--yes] [--role generic-server]")
+	fmt.Println("  cnaax verify [--json]")
+	fmt.Println("  cnaax rollback <transaction-id> [--json]")
+	fmt.Println("  cnaax history [--json]")
+	fmt.Println("  cnaax show <transaction-id> [--json]")
+	fmt.Println("  cnaax rules list|validate [--rules DIR]")
+	fmt.Println("  cnaax profile list|validate [--profiles DIR]")
 	fmt.Println("  cnaax version")
+	fmt.Println()
+	fmt.Println("Flags are parsed in Go standard form and must be given before positional")
+	fmt.Println("arguments, for example: cnaax rollback --json <transaction-id>.")
+	fmt.Println()
+	fmt.Printf("Valid roles: %s\n", strings.Join(model.KnownRoles, ", "))
 }
 
 func defaultRulesDir() string {
@@ -155,7 +199,7 @@ func defaultRulesDir() string {
 	if info, err := os.Stat("rules"); err == nil && info.IsDir() {
 		return "rules"
 	}
-	return "/usr/share/cnaax/rules"
+	return systemRulesDir()
 }
 
 func defaultProfilesDir() string {
@@ -165,5 +209,32 @@ func defaultProfilesDir() string {
 	if info, err := os.Stat("profiles"); err == nil && info.IsDir() {
 		return "profiles"
 	}
-	return "/usr/share/cnaax/profiles"
+	return systemProfilesDir()
+}
+
+// systemRulesDir resolves the installed rules location. System-wide installs
+// use /usr/share/cnaax; user installs use the XDG data home
+// (~/.local/share/cnaax by default).
+func systemRulesDir() string {
+	return filepath.Join(systemDataDir(), "rules")
+}
+
+func systemProfilesDir() string {
+	return filepath.Join(systemDataDir(), "profiles")
+}
+
+func systemDataDir() string {
+	if os.Geteuid() == 0 {
+		return "/usr/share/cnaax"
+	}
+
+	if v := os.Getenv("XDG_DATA_HOME"); v != "" {
+		return filepath.Join(v, "cnaax")
+	}
+
+	home, err := os.UserHomeDir()
+	if err != nil || home == "" {
+		return "/usr/share/cnaax"
+	}
+	return filepath.Join(home, ".local", "share", "cnaax")
 }

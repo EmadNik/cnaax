@@ -21,7 +21,7 @@ func Discover(ctx context.Context, runner run.Runner) model.SystemSnapshot {
 	snap.OS = readOSRelease()
 	snap.Kernel = readKernel(ctx, runner)
 	snap.Systemd = dirExists("/run/systemd/system")
-	snap.PackageManager = detectPackageManager()
+	snap.PackageManager = detectPackageManager(snap.OS.ID, snap.OS.IDLike, fileExists)
 	snap.Users = parsePasswd()
 	snap.Services = listServices(ctx, runner)
 	snap.Firewall = detectFirewall(ctx, runner)
@@ -102,21 +102,77 @@ func fileExists(path string) bool {
 	return err == nil
 }
 
-func detectPackageManager() string {
+// detectPackageManager resolves the package manager from the distribution
+// identity first. Foreign package tools that merely happen to be installed
+// (for example dpkg on a Fedora host) must not shadow the native manager.
+func detectPackageManager(id string, idLike string, exists func(string) bool) string {
+	id = strings.ToLower(strings.TrimSpace(id))
+	idLike = strings.ToLower(strings.TrimSpace(idLike))
+
 	switch {
-	case fileExists("/usr/bin/apt") || fileExists("/usr/bin/apt-get") || fileExists("/usr/bin/dpkg"):
-		return "dpkg/apt"
-	case fileExists("/usr/bin/dnf"):
+	case oneOf(id, idLike, "fedora", "rhel", "rocky", "almalinux", "centos", "ol", "amzn"):
+		switch {
+		case exists("/usr/bin/dnf"):
+			return "dnf"
+		case exists("/usr/bin/yum"):
+			return "yum"
+		case exists("/usr/bin/rpm"):
+			return "rpm"
+		}
+	case oneOf(id, idLike, "debian", "ubuntu", "linuxmint", "kali", "pop", "elementary"):
+		switch {
+		case exists("/usr/bin/apt") || exists("/usr/bin/apt-get") || exists("/usr/bin/dpkg"):
+			return "dpkg/apt"
+		}
+	case oneOf(id, idLike, "alpine"):
+		if exists("/sbin/apk") || exists("/usr/sbin/apk") {
+			return "apk"
+		}
+	case oneOf(id, idLike, "opensuse", "suse", "sled", "sles"):
+		if exists("/usr/bin/zypper") {
+			return "zypper"
+		}
+	case oneOf(id, idLike, "arch", "manjaro"):
+		if exists("/usr/bin/pacman") {
+			return "pacman"
+		}
+	}
+
+	// Unknown distribution: probe candidates in a sensible order.
+	switch {
+	case exists("/usr/bin/dnf"):
 		return "dnf"
-	case fileExists("/usr/bin/yum"):
+	case exists("/usr/bin/apt") || exists("/usr/bin/apt-get") || exists("/usr/bin/dpkg"):
+		return "dpkg/apt"
+	case exists("/usr/bin/yum"):
 		return "yum"
-	case fileExists("/usr/bin/rpm"):
-		return "rpm"
-	case fileExists("/sbin/apk"):
+	case exists("/sbin/apk") || exists("/usr/sbin/apk"):
 		return "apk"
+	case exists("/usr/bin/zypper"):
+		return "zypper"
+	case exists("/usr/bin/pacman"):
+		return "pacman"
+	case exists("/usr/bin/rpm"):
+		return "rpm"
 	default:
 		return "unknown"
 	}
+}
+
+func oneOf(id string, idLike string, keys ...string) bool {
+	for _, k := range keys {
+		if id == k {
+			return true
+		}
+		if idLike != "" {
+			for _, part := range strings.Fields(idLike) {
+				if part == k {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 func parsePasswd() []model.UserInfo {

@@ -38,6 +38,10 @@ func LoadDir(dir string) (map[string]model.Profile, error) {
 			return err
 		}
 
+		// Folded description scalars keep a trailing newline; normalize it
+		// so listings and JSON output stay clean.
+		p.Description = strings.TrimSpace(p.Description)
+
 		if err := p.Validate(); err != nil {
 			return fmt.Errorf("%s: %w", path, err)
 		}

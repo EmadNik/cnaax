@@ -37,6 +37,7 @@ profiles:
 check:
   handler: file.permission
   params:
+    compare: restrictive
     path: /etc/shadow
     mode: "0640"
     uid: 0

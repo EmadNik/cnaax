@@ -90,6 +90,29 @@ func ValidRisk(r Risk) bool {
 	return false
 }
 
+// KnownRoles lists the server roles CNAAX recognises. Rules may constrain
+// themselves to or exclude any of these roles. Unknown roles are rejected so
+// that a typo cannot silently turn rules into NOT_APPLICABLE findings.
+var KnownRoles = []string{
+	"generic-server",
+	"web-server",
+	"database-server",
+	"reverse-proxy",
+	"bastion",
+	"container-host",
+	"vpn-server",
+}
+
+func ValidRole(role string) bool {
+	role = strings.ToLower(strings.TrimSpace(role))
+	for _, known := range KnownRoles {
+		if role == known {
+			return true
+		}
+	}
+	return false
+}
+
 type RoleConstraints struct {
 	Allowed  []string `yaml:"allowed,omitempty" json:"allowed,omitempty"`
 	Excluded []string `yaml:"excluded,omitempty" json:"excluded,omitempty"`
@@ -275,6 +298,10 @@ type PlanAction struct {
 	Service     string `json:"service,omitempty"`
 	Key         string `json:"key,omitempty"`
 	Value       string `json:"value,omitempty"`
+	// Restrict marks mode changes as permission restrictions only: the
+	// applied mode is the intersection of the current and advertised mode,
+	// so CNAAX never widens existing permissions.
+	Restrict bool `json:"restrict,omitempty"`
 }
 
 type PlanItem struct {
@@ -292,7 +319,7 @@ type PlanItem struct {
 type Backup struct {
 	ID           string    `json:"id"`
 	OriginalPath string    `json:"original_path"`
-	BackupPath   string    `json:"backup_path"`
+	BackupPath   string    `json:"backup_path,omitempty"`
 	Mode         string    `json:"mode,omitempty"`
 	UID          int       `json:"uid"`
 	GID          int       `json:"gid"`
@@ -301,27 +328,31 @@ type Backup struct {
 }
 
 type TxItem struct {
-	RuleID      string       `json:"rule_id"`
-	Description string       `json:"description,omitempty"`
-	Status      Status       `json:"status"`
-	Actions     []PlanAction `json:"actions,omitempty"`
-	Backups     []string     `json:"backups,omitempty"`
-	VerifyStatus Status      `json:"verify_status,omitempty"`
-	Error       string       `json:"error,omitempty"`
+	RuleID       string       `json:"rule_id"`
+	Description  string       `json:"description,omitempty"`
+	Status       Status       `json:"status"`
+	Actions      []PlanAction `json:"actions,omitempty"`
+	Backups      []string     `json:"backups,omitempty"`
+	CreatedFiles []string     `json:"created_files,omitempty"`
+	VerifyStatus Status       `json:"verify_status,omitempty"`
+	Error        string       `json:"error,omitempty"`
 }
 
 type Transaction struct {
-	ID              string    `json:"id"`
-	StartedAt       time.Time `json:"started_at"`
-	CompletedAt     time.Time `json:"completed_at,omitempty"`
-	Profile         string    `json:"profile,omitempty"`
-	Role            string    `json:"role,omitempty"`
-	SystemFingerprint string  `json:"system_fingerprint,omitempty"`
-	DryRun          bool      `json:"dry_run"`
-	Safe            bool      `json:"safe"`
-	Status          Status    `json:"status"`
-	Items           []TxItem  `json:"items,omitempty"`
-	Backups         []Backup  `json:"backups,omitempty"`
+	ID                string    `json:"id"`
+	StartedAt         time.Time `json:"started_at"`
+	CompletedAt       time.Time `json:"completed_at,omitempty"`
+	Profile           string    `json:"profile,omitempty"`
+	Role              string    `json:"role,omitempty"`
+	SystemFingerprint string    `json:"system_fingerprint,omitempty"`
+	DryRun            bool      `json:"dry_run"`
+	Safe              bool      `json:"safe"`
+	Status            Status    `json:"status"`
+	Items             []TxItem  `json:"items,omitempty"`
+	Backups           []Backup  `json:"backups,omitempty"`
+	// CreatedFiles lists regular files that did not exist before the
+	// transaction and were created by it. Rollback removes them.
+	CreatedFiles []string `json:"created_files,omitempty"`
 }
 
 type Summary struct {

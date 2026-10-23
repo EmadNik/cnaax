@@ -1,4 +1,4 @@
-.PHONY: build test fmt vet clean
+.PHONY: build test fmt vet clean install uninstall
 
 build:
 	go build -o bin/cnaax ./cmd/cnaax
@@ -11,6 +11,12 @@ fmt:
 
 vet:
 	go vet ./...
+
+install:
+	./scripts/install.sh
+
+uninstall:
+	./scripts/install.sh --uninstall
 
 clean:
 	rm -rf bin

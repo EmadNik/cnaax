@@ -3,6 +3,7 @@ package engine
 import (
 	"bufio"
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -21,13 +22,13 @@ import (
 )
 
 var checkHandlers = map[string]bool{
-	"file.permission": true,
-	"sshd.config":     true,
-	"sysctl.value":    true,
-	"users.uid0":      true,
-	"service.active":  true,
+	"file.permission":  true,
+	"sshd.config":      true,
+	"sysctl.value":     true,
+	"users.uid0":       true,
+	"service.active":   true,
 	"firewall.backend": true,
-	"systemd.failed":  true,
+	"systemd.failed":   true,
 }
 
 var remediationHandlers = map[string]bool{
@@ -258,23 +259,46 @@ func (e *Engine) checkFilePermission(rule model.Rule, cr model.CheckResult) mode
 	}
 
 	currentMode := info.Mode().Perm()
-	current := fmt.Sprintf("mode=%04o uid=%d gid=%d", currentMode, st.Uid, st.Gid)
 
 	failures := []string{}
 	expectedParts := []string{}
+	modeCompare := strings.ToLower(paramString(rule.Check.Params, "compare", "equals"))
+	if modeCompare != "equals" && modeCompare != "restrictive" {
+		cr.Status = model.StatusError
+		cr.Error = fmt.Sprintf("invalid compare %q, expected \"equals\" or \"restrictive\"", modeCompare)
+		return cr
+	}
+	if modeCompare == "" {
+		modeCompare = "equals"
+	}
 
+	expectedMode := uint32(0)
 	if modeStr := paramString(rule.Check.Params, "mode", ""); modeStr != "" {
-		expectedParts = append(expectedParts, "mode="+modeStr)
-		expectedMode, err := strconv.ParseUint(modeStr, 8, 32)
+		parsed, err := strconv.ParseUint(modeStr, 8, 32)
 		if err != nil {
 			cr.Status = model.StatusError
 			cr.Error = fmt.Sprintf("invalid mode %q", modeStr)
 			return cr
 		}
-		if uint32(currentMode) != uint32(expectedMode) {
-			failures = append(failures, fmt.Sprintf("mode is %04o, expected %s", currentMode, modeStr))
+		expectedMode = uint32(parsed)
+
+		if modeCompare == "restrictive" {
+			expectedParts = append(expectedParts, "mode<="+modeStr)
+			// Restrictive comparison: the file must not grant any permission
+			// beyond the advertised mode. Modes at least as restrictive as
+			// the expectation are compliant, so CNAAX never widens access.
+			if uint32(currentMode)&^expectedMode != 0 {
+				failures = append(failures, fmt.Sprintf("mode is %04o, expected no more permissive than %s", currentMode, modeStr))
+			}
+		} else {
+			expectedParts = append(expectedParts, "mode="+modeStr)
+			if uint32(currentMode) != expectedMode {
+				failures = append(failures, fmt.Sprintf("mode is %04o, expected %s", currentMode, modeStr))
+			}
 		}
 	}
+
+	current := fmt.Sprintf("mode=%04o uid=%d gid=%d", currentMode, st.Uid, st.Gid)
 
 	if uid, ok := paramInt(rule.Check.Params, "uid"); ok {
 		expectedParts = append(expectedParts, fmt.Sprintf("uid=%d", uid))
@@ -655,14 +679,28 @@ func (e *Engine) PlanRule(ctx context.Context, rule model.Rule, snap model.Syste
 
 	switch rule.Remediation.Handler {
 	case "file.permission":
-		action := e.filePermissionAction(rule)
-		if action.Path != "" {
-			item.Actions = append(item.Actions, action)
-			item.AffectedFiles = append(item.AffectedFiles, action.Path)
-			item.RollbackAvailable = true
-		} else {
+		path := e.filePermissionPath(rule)
+		if path == "" {
 			item.Warnings = append(item.Warnings, "file.permission remediation requires path")
+			return item
 		}
+
+		exists, err := e.FS.Exists(path)
+		if err != nil {
+			item.Warnings = append(item.Warnings, fmt.Sprintf("cannot inspect %s: %v", path, err))
+			return item
+		}
+		if !exists {
+			// A missing path cannot be chmod'ed. Plan a warning instead of
+			// failing the whole transaction midway during apply.
+			item.Warnings = append(item.Warnings, fmt.Sprintf("%s does not exist; permission remediation skipped", path))
+			return item
+		}
+
+		action := e.filePermissionAction(rule, path)
+		item.Actions = append(item.Actions, action)
+		item.AffectedFiles = append(item.AffectedFiles, action.Path)
+		item.RollbackAvailable = true
 
 	case "sshd.config":
 		key := paramString(rule.Remediation.Params, "key", paramString(rule.Check.Params, "key", ""))
@@ -673,8 +711,9 @@ func (e *Engine) PlanRule(ctx context.Context, rule model.Rule, snap model.Syste
 			return item
 		}
 
-		if !e.sshDropinSupported() {
-			item.Warnings = append(item.Warnings, "SSH drop-in configuration is not supported by the current sshd_config")
+		supported, dropinReason := e.sshDropinStatus()
+		if !supported {
+			item.Warnings = append(item.Warnings, dropinReason)
 			return item
 		}
 
@@ -733,19 +772,32 @@ func (e *Engine) PlanRule(ctx context.Context, rule model.Rule, snap model.Syste
 	return item
 }
 
-func (e *Engine) filePermissionAction(rule model.Rule) model.PlanAction {
+func (e *Engine) filePermissionPath(rule model.Rule) string {
+	params := rule.Remediation.Params
+	if len(params) == 0 {
+		params = rule.Check.Params
+	}
+	return paramString(params, "path", paramString(rule.Check.Params, "path", ""))
+}
+
+func (e *Engine) filePermissionAction(rule model.Rule, path string) model.PlanAction {
 	params := rule.Remediation.Params
 	if len(params) == 0 {
 		params = rule.Check.Params
 	}
 
+	// The check drives enforcement semantics: a restrictive comparison means
+	// mode changes may only remove permissions, never add them.
+	restrict := strings.ToLower(strings.TrimSpace(paramString(rule.Check.Params, "compare", "equals"))) == "restrictive"
+
 	action := model.PlanAction{
 		Type:        "file_permission",
-		Description: fmt.Sprintf("Correct permissions on %s", paramString(params, "path", "")),
-		Path:        paramString(params, "path", paramString(rule.Check.Params, "path", "")),
+		Description: fmt.Sprintf("Correct permissions on %s", path),
+		Path:        path,
 		Mode:        paramString(params, "mode", paramString(rule.Check.Params, "mode", "")),
 		UID:         -1,
 		GID:         -1,
+		Restrict:    restrict,
 	}
 
 	if uid, ok := paramInt(params, "uid"); ok {
@@ -769,10 +821,13 @@ func sanitizeKey(key string) string {
 	return key
 }
 
-func (e *Engine) sshDropinSupported() bool {
-	data, err := e.FS.ReadFile("/etc/ssh/sshd_config")
+// sshDropinStatus reports whether the running sshd configuration includes the
+// drop-in directory, plus a human-readable reason when it cannot be used.
+func (e *Engine) sshDropinStatus() (bool, string) {
+	path := "/etc/ssh/sshd_config"
+	data, err := e.FS.ReadFile(path)
 	if err != nil {
-		return false
+		return false, fmt.Sprintf("cannot read %s to verify SSH drop-in support (run as root)", path)
 	}
 
 	sc := bufio.NewScanner(strings.NewReader(string(data)))
@@ -782,11 +837,11 @@ func (e *Engine) sshDropinSupported() bool {
 			continue
 		}
 		if strings.HasPrefix(line, "Include") && strings.Contains(line, "/etc/ssh/sshd_config.d") {
-			return true
+			return true, ""
 		}
 	}
 
-	return false
+	return false, "SSH main configuration does not include /etc/ssh/sshd_config.d"
 }
 
 func (e *Engine) ApplyPlan(ctx context.Context, opts ApplyOptions, snap model.SystemSnapshot, items []model.PlanItem) (*model.Transaction, error) {
@@ -860,6 +915,8 @@ func (e *Engine) applyItem(ctx context.Context, tx *model.Transaction, txDir str
 
 	paths := affectedPaths(item.Actions)
 
+	created := []string{}
+
 	for _, path := range paths {
 		exists, err := e.FS.Exists(path)
 		if err != nil {
@@ -877,14 +934,20 @@ func (e *Engine) applyItem(ctx context.Context, tx *model.Transaction, txDir str
 			}
 			tx.Backups = append(tx.Backups, backup)
 			txItem.Backups = append(txItem.Backups, backup.ID)
+		} else {
+			// The path does not exist yet and will be created by the action.
+			// Record it so rollback can remove it again.
+			created = append(created, path)
 		}
 	}
+	tx.CreatedFiles = append(tx.CreatedFiles, created...)
+	txItem.CreatedFiles = created
 
 	for _, action := range item.Actions {
 		if err := e.applyAction(ctx, action); err != nil {
 			txItem.Error = err.Error()
 
-			if rbErr := e.rollbackItem(tx, txItem.Backups); rbErr != nil {
+			if rbErr := e.rollBackItem(tx, txItem.Backups, txItem.CreatedFiles); rbErr != nil {
 				txItem.Status = model.StatusRollbackFailed
 				txItem.Error = fmt.Sprintf("apply failed: %v; rollback failed: %v", err, rbErr)
 			} else {
@@ -908,7 +971,7 @@ func (e *Engine) applyItem(ctx context.Context, tx *model.Transaction, txDir str
 		return txItem
 	}
 
-	if rbErr := e.rollbackItem(tx, txItem.Backups); rbErr != nil {
+	if rbErr := e.rollBackItem(tx, txItem.Backups, txItem.CreatedFiles); rbErr != nil {
 		txItem.Status = model.StatusRollbackFailed
 		txItem.Error = fmt.Sprintf("verification failed and rollback failed: %v", rbErr)
 	} else {
@@ -998,13 +1061,42 @@ func (e *Engine) applyAction(ctx context.Context, action model.PlanAction) error
 			return fmt.Errorf("file_permission action requires path")
 		}
 
+		exists, err := e.FS.Exists(action.Path)
+		if err != nil {
+			return fmt.Errorf("cannot inspect %s: %w", action.Path, err)
+		}
+		if !exists {
+			return fmt.Errorf("%s does not exist; cannot fix permissions", action.Path)
+		}
+
 		if action.Mode != "" {
-			mode, err := strconv.ParseUint(action.Mode, 8, 32)
+			expected, err := strconv.ParseUint(action.Mode, 8, 32)
 			if err != nil {
 				return fmt.Errorf("invalid mode %q: %w", action.Mode, err)
 			}
-			if err := e.FS.Chmod(action.Path, os.FileMode(mode)); err != nil {
-				return fmt.Errorf("chmod failed for %s: %w", action.Path, err)
+
+			target := os.FileMode(expected)
+
+			if action.Restrict {
+				// Restrictive rules only remove permissions. The applied mode
+				// is the intersection of the current and advertised mode, so
+				// CNAAX never widens access (for example turning a 0000
+				// /etc/shadow into group-readable 0640).
+				info, statErr := e.FS.Stat(action.Path)
+				if statErr != nil {
+					return fmt.Errorf("cannot stat %s before chmod: %w", action.Path, statErr)
+				}
+				target = info.Mode().Perm() & os.FileMode(expected)
+			}
+
+			info, statErr := e.FS.Stat(action.Path)
+			if statErr != nil {
+				return fmt.Errorf("cannot stat %s before chmod: %w", action.Path, statErr)
+			}
+			if info.Mode().Perm() != target {
+				if err := e.FS.Chmod(action.Path, target); err != nil {
+					return fmt.Errorf("chmod failed for %s: %w", action.Path, err)
+				}
 			}
 		}
 
@@ -1052,8 +1144,8 @@ func (e *Engine) applyAction(ctx context.Context, action model.PlanAction) error
 }
 
 func (e *Engine) applySSHSetting(ctx context.Context, key, value string) error {
-	if !e.sshDropinSupported() {
-		return fmt.Errorf("SSH drop-in directory is not included by /etc/ssh/sshd_config")
+	if supported, reason := e.sshDropinStatus(); !supported {
+		return fmt.Errorf("SSH drop-in configuration unavailable: %s", reason)
 	}
 
 	path := "/etc/ssh/sshd_config.d/00-cnaax.conf"
@@ -1160,7 +1252,9 @@ func (e *Engine) applySysctl(ctx context.Context, key, value, path string) error
 	return nil
 }
 
-func (e *Engine) rollbackItem(tx *model.Transaction, backupIDs []string) error {
+// rollBackItem restores the item's backups and removes files the item
+// created during this transaction.
+func (e *Engine) rollBackItem(tx *model.Transaction, backupIDs []string, createdFiles []string) error {
 	idSet := map[string]bool{}
 	for _, id := range backupIDs {
 		idSet[id] = true
@@ -1177,6 +1271,27 @@ func (e *Engine) rollbackItem(tx *model.Transaction, backupIDs []string) error {
 		}
 	}
 
+	return removeCreatedFiles(e.FS, createdFiles)
+}
+
+// removeCreatedFiles deletes regular files that were newly created by a
+// transaction, in reverse order of creation.
+func removeCreatedFiles(fsys fsutil.FS, createdFiles []string) error {
+	for i := len(createdFiles) - 1; i >= 0; i-- {
+		info, err := fsys.Stat(createdFiles[i])
+		if err != nil {
+			if os.IsNotExist(err) {
+				continue
+			}
+			return fmt.Errorf("cannot inspect %s: %w", createdFiles[i], err)
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("refusing to remove non-regular file %s", createdFiles[i])
+		}
+		if err := fsys.Remove(createdFiles[i]); err != nil {
+			return fmt.Errorf("cannot remove created file %s: %w", createdFiles[i], err)
+		}
+	}
 	return nil
 }
 
@@ -1213,7 +1328,14 @@ func (e *Engine) Rollback(ctx context.Context, transactionID string) (*model.Tra
 		}
 	}
 
-	if hasSSHBackup(tx.Backups) {
+	if err := e.removeCreatedFiles(tx.CreatedFiles); err != nil {
+		tx.Status = model.StatusRollbackFailed
+		tx.CompletedAt = time.Now().UTC()
+		_ = e.saveTransaction(tx)
+		return tx, fmt.Errorf("rollback failed while removing created files: %w", err)
+	}
+
+	if hasSSHBackup(tx.Backups) || hasSSHPath(tx.CreatedFiles) {
 		_ = e.validateSSHConfig(ctx)
 		_ = e.reloadSSH(ctx)
 	}
@@ -1226,6 +1348,20 @@ func (e *Engine) Rollback(ctx context.Context, transactionID string) (*model.Tra
 	}
 
 	return tx, nil
+}
+
+// removeCreatedFiles removes files created by a transaction.
+func (e *Engine) removeCreatedFiles(createdFiles []string) error {
+	return removeCreatedFiles(e.FS, createdFiles)
+}
+
+func hasSSHPath(paths []string) bool {
+	for _, p := range paths {
+		if strings.HasPrefix(p, "/etc/ssh/") {
+			return true
+		}
+	}
+	return false
 }
 
 func hasSSHBackup(backups []model.Backup) bool {
@@ -1298,11 +1434,21 @@ func (e *Engine) ListTransactions() ([]model.Transaction, error) {
 	return out, nil
 }
 
+// newID generates a transaction identifier. The random component prevents
+// collisions for identifiers generated within the same microsecond by the
+// same process.
 func newID() string {
 	now := time.Now().UTC()
-	return fmt.Sprintf("%s-%d-%06d",
+
+	var randBytes [3]byte
+	if _, err := rand.Read(randBytes[:]); err != nil {
+		// rand must work on Linux; fall back to the nanosecond remainder.
+		return fmt.Sprintf("%s-%d-%06d", now.Format("20060102T150405Z"), os.Getpid(), now.UnixNano()%1000000)
+	}
+
+	return fmt.Sprintf("%s-%d-%s",
 		now.Format("20060102T150405Z"),
 		os.Getpid(),
-		now.UnixNano()%1000000,
+		hex.EncodeToString(randBytes[:]),
 	)
 }
