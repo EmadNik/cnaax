@@ -27,7 +27,7 @@ It reports whether selected controls passed, failed, were unsupported, or were n
 
 ## Supported systems
 
-CNAAX Beta 0.0.1 targets modern systemd-based Linux systems, especially:
+CNAAX Beta 1.0.0 targets modern systemd-based Linux systems, especially:
 
 - Debian
 - Ubuntu
