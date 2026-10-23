@@ -1,8 +1,11 @@
-# CNAAX Beta 0.0.1
+# CNAAX 1.2
 
 CNAAX is a Linux security auditing and hardening foundation.
 
 It is designed as a structured security engine, not a collection of shell commands.
+
+The full project documentation lives in [WIKI.md](WIKI.md) and the
+[docs/wiki](docs/wiki) pages.
 
 ## What CNAAX does
 
@@ -27,7 +30,7 @@ It reports whether selected controls passed, failed, were unsupported, or were n
 
 ## Supported systems
 
-CNAAX Beta 0.0.1 targets modern systemd-based Linux systems, especially:
+CNAAX 1.2 targets modern systemd-based Linux systems, especially:
 
 - Debian
 - Ubuntu
@@ -162,7 +165,7 @@ Rollback failures are reported explicitly.
 
 ## Limitations
 
-Beta 0.0.1 is a foundation.
+CNAAX 1.2 is a foundation.
 
 The following areas are intentionally limited:
 

@@ -3,7 +3,7 @@
 package version
 
 // Human is the user-facing version string.
-const Human = "CNAAX Beta 0.0.1"
+const Human = "CNAAX 1.2"
 
 // Short is the bare version number.
-const Short = "0.0.1"
+const Short = "1.2"

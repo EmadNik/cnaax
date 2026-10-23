@@ -19,6 +19,7 @@ import (
 	"github.com/cnaax/cnaax/internal/fsutil"
 	"github.com/cnaax/cnaax/internal/model"
 	"github.com/cnaax/cnaax/internal/run"
+	"github.com/cnaax/cnaax/internal/version"
 )
 
 var checkHandlers = map[string]bool{
@@ -759,7 +760,7 @@ func (e *Engine) PlanRule(ctx context.Context, rule model.Rule, snap model.Syste
 
 	default:
 		if strings.TrimSpace(rule.Remediation.Handler) != "" {
-			item.Warnings = append(item.Warnings, fmt.Sprintf("Remediation handler %q is not implemented in Beta 0.0.1.", rule.Remediation.Handler))
+			item.Warnings = append(item.Warnings, fmt.Sprintf("Remediation handler %q is not implemented in CNAAX %s.", rule.Remediation.Handler, version.Short))
 		} else {
 			item.Warnings = append(item.Warnings, "No remediation is defined for this rule.")
 		}
