@@ -42,12 +42,14 @@ Unsupported conditions are reported explicitly.
 ## Install
 
 CNAAX ships a small installer that builds the binary (fast, incremental) and
-installs rules and profiles next to it:
+installs rules and profiles next to it. Every installed file is recorded in
+manifests, so the uninstaller removes exactly what was installed — never a
+guessed set:
 
 ```sh
 sudo make install          # root install: /usr/local/bin/cnaax + /usr/share/cnaax
 ./scripts/install.sh --help
-./scripts/install.sh --uninstall
+sudo ./scripts/uninstall.sh
 ```
 
 Defaults follow privileges. A root install places the binary in
@@ -57,8 +59,14 @@ in `~/.local/share/cnaax`; the binary resolves these locations automatically
 and honors `CNAAX_RULES_DIR`, `CNAAX_PROFILES_DIR` and `XDG_DATA_HOME`.
 
 Custom locations are supported with `--prefix`, `--bin-dir` and `--data-dir`.
-The installer verifies the build and validates the installed rules and
-profiles before reporting success.
+Reinstalling reconciles the data directory: rule/profile files that a previous
+release shipped but this one no longer does are pruned. The installer verifies
+the build and validates the installed rules and profiles before reporting
+success.
+
+The transaction state (`/var/lib/cnaax` or `~/.local/state/cnaax`) survives
+uninstall so applied changes can still be rolled back. `scripts/uninstall.sh
+--purge` removes it as well, after an interactive confirmation.
 
 ## Server roles
 
@@ -90,6 +98,7 @@ make build
 ## Basic usage
 
 ```sh
+./bin/cnaax tui            # interactive full-screen dashboard
 ./bin/cnaax detect
 ./bin/cnaax audit --profile standard
 ./bin/cnaax plan --profile strict --dry-run
@@ -98,6 +107,16 @@ sudo ./bin/cnaax apply --profile standard --safe
 ./bin/cnaax show <transaction-id>
 ./bin/cnaax rollback <transaction-id>
 ```
+
+The TUI is read-only: use `Tab` / `Shift-Tab` or `a` `d` `p` `b` `t` to
+switch views, `Enter` / `Space` to expand details, `f` to filter findings,
+and `?` for the full key map. It adapts to the terminal size and never
+applies changes.
+
+Color follows the terminal: human-readable output is themed when the
+terminal supports it, `--no-color` disables styling for a single run, and
+`NO_COLOR` (or `CNAAX_NO_COLOR`) disables it for good. JSON output is never
+colored.
 
 ## Safety model
 
@@ -173,7 +192,7 @@ The following areas are intentionally limited:
 - package vulnerability intelligence is not implemented
 - MAC policy generation is not implemented
 - remote systems are not supported
-- TUI is not implemented
+- the TUI covers inspect + plan surfaces only (no apply from the TUI)
 - full CIS/STIG compliance mapping is not claimed
 
 ## Development

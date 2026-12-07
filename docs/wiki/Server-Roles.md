@@ -7,15 +7,15 @@ or remediate it.
 
 ## Valid roles
 
-| Role | Documented in rules as |
-|------|------------------------|
-| `generic-server` | default role; allowed by the SSH rules |
-| `web-server` | allowed by the SSH rules |
-| `database-server` | allowed by the SSH rules |
-| `reverse-proxy` | allowed by the SSH rules; excluded by the ip_forward rule |
-| `bastion` | allowed by the SSH rules |
-| `container-host` | allowed only by rules without an allowlist; excluded by the ip_forward rule |
-| `vpn-server` | excluded by the ip_forward rule |
+| Role              | Documented in rules as                                                      |
+| ----------------- | --------------------------------------------------------------------------- |
+| `generic-server`  | default role; allowed by the SSH rules                                      |
+| `web-server`      | allowed by the SSH rules                                                    |
+| `database-server` | allowed by the SSH rules                                                    |
+| `reverse-proxy`   | allowed by the SSH rules; excluded by the ip_forward rule                   |
+| `bastion`         | allowed by the SSH rules                                                    |
+| `container-host`  | allowed only by rules without an allowlist; excluded by the ip_forward rule |
+| `vpn-server`      | excluded by the ip_forward rule                                             |
 
 Role matching is case-insensitive; the default is `generic-server`.
 

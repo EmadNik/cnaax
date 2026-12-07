@@ -1,239 +1,466 @@
 #!/bin/sh
-# CNAAX installer and uninstaller.
 #
-# Default locations:
-#   root : binary /usr/local/bin/cnaax, data /usr/share/cnaax, state /var/lib/cnaax
-#   user : binary ~/.local/bin/cnaax,   data ~/.local/share/cnaax
+# CNAAX installer.
+#
+# Installs the cnaax binary plus its rules and profiles into either the
+# system locations (run as root) or the user XDG locations. The exact set of
+# installed files is recorded in manifests that scripts/uninstall.sh
+# consumes, so removal always matches what was really installed, never a
+# guessed set.
 #
 # Usage:
-#   scripts/install.sh [--prefix DIR] [--bin-dir DIR] [--data-dir DIR] [--no-build]
-#   scripts/install.sh --uninstall [--prefix DIR | --bin-dir DIR | --data-dir DIR]
+#   scripts/install.sh [--prefix DIR] [--bin-dir DIR] [--data-dir DIR]
+#                      [--state-dir DIR] [--no-build] [--help]
+#
+# Defaults:
+#   root : binary /usr/local/bin/cnaax, data /usr/share/cnaax,
+#          state /var/lib/cnaax
+#   user : binary ~/.local/bin/cnaax, data ~/.local/share/cnaax,
+#          state ~/.local/state/cnaax
+#
+# Exit codes: 0 success, 1 failure, 2 usage error.
 
 set -eu
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 REPO_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
 
-DEFAULT_PREFIX="/usr/local"
-USER_PREFIX=$(cd "${XDG_DATA_HOME:-$HOME/.local/share}/.." 2>/dev/null && pwd || echo "$HOME/.local")
+GO_MIN_MAJOR=1
+GO_MIN_MINOR=24
 
 PREFIX=""
-PREFIX_GIVEN=0
 BIN_DIR=""
 DATA_DIR=""
-STATE_DIR="/var/lib/cnaax"
+STATE_DIR=""
 DO_BUILD=1
-UNINSTALL=0
 
-log() {
-	printf '%s\n' "$*"
+step() {
+	printf '%s\n' "==> $*"
 }
 
-die() {
-	printf 'install.sh: error: %s\n' "$*" >&2
+fail() {
+	printf 'install.sh: %s\n' "error: $*" >&2
 	exit 1
 }
 
+detail() {
+	printf '%s\n' "    $*"
+}
+
+pathhint() {
+	printf '%s\n' "    $*"
+}
+
 usage() {
-	cat <<EOF
-Install the CNAAX auditing tool and its rule/profile data.
+	cat <<'EOF'
+Usage: install.sh [options]
+
+Install the CNAAX auditing tool, its rule catalog and its profiles.
 
 Options:
-  --prefix DIR     Installation prefix (default: /usr/local for root, ~/.local for user)
-  --bin-dir DIR    Directory for the cnaax binary (default: PREFIX/bin)
-  --data-dir DIR   Directory for rules and profiles (default: root /usr/share/cnaax,
-                   user ~/.local/share/cnaax, or PREFIX/share/cnaax with explicit --prefix)
-  --no-build       Reuse the existing ./bin/cnaax binary instead of building
-  --uninstall      Remove the installed binary and CNAAX data directory
-  -h, --help       Show this help
+  --prefix DIR      Installation prefix
+                    (default: /usr/local for root, ~/.local for user)
+  --bin-dir DIR     Directory for the cnaax binary (default: PREFIX/bin)
+  --data-dir DIR    Directory for rules and profiles
+                    (default: /usr/share/cnaax for root,
+                    $XDG_DATA_HOME/cnaax or ~/.local/share/cnaax for user,
+                    PREFIX/share/cnaax with an explicit --prefix)
+  --state-dir DIR   State directory for transactions, backups and the
+                    install manifest
+                    (default: /var/lib/cnaax for root,
+                    $XDG_STATE_HOME/cnaax or ~/.local/state/cnaax for user)
+  --no-build        Reuse the existing ./bin/cnaax binary instead of
+                    building a new one
+  -h, --help        Show this help
+
+Environment overrides honored by the binary itself:
+  CNAAX_RULES_DIR, CNAAX_PROFILES_DIR, CNAAX_COLOR, XDG_DATA_HOME,
+  XDG_STATE_HOME
+
+Removal is handled by scripts/uninstall.sh.
 EOF
 }
 
-need_go() {
-	if ! command -v go >/dev/null 2>&1; then
-		if [ -x "$REPO_DIR/bin/cnaax" ]; then
-			log "note: go not found, reusing existing $REPO_DIR/bin/cnaax"
-			DO_BUILD=0
-			return
-		fi
-		die "go is not installed and no ./bin/cnaax exists (install Go 1.24+ or run: make build)"
+# ---------------------------------------------------------------------------
+# option parsing
+# ---------------------------------------------------------------------------
+
+while [ $# -gt 0 ]; do
+	case $1 in
+	--prefix)
+		[ $# -ge 2 ] || fail "--prefix requires an argument"
+		PREFIX=$2
+		shift 2
+		;;
+	--bin-dir)
+		[ $# -ge 2 ] || fail "--bin-dir requires an argument"
+		BIN_DIR=$2
+		shift 2
+		;;
+	--data-dir)
+		[ $# -ge 2 ] || fail "--data-dir requires an argument"
+		DATA_DIR=$2
+		shift 2
+		;;
+	--state-dir)
+		[ $# -ge 2 ] || fail "--state-dir requires an argument"
+		STATE_DIR=$2
+		shift 2
+		;;
+	--no-build)
+		DO_BUILD=0
+		shift
+		;;
+	--uninstall)
+		printf 'install.sh: %s\n' "note: removal moved to scripts/uninstall.sh" >&2
+		shift
+		exec "$SCRIPT_DIR/uninstall.sh" "$@"
+		;;
+	-h|--help)
+		usage
+		exit 0
+		;;
+	*)
+		usage >&2
+		printf 'install.sh: %s\n' "error: unknown option $1" >&2
+		exit 2
+		;;
+	esac
+done
+
+IS_ROOT=0
+if [ "$(id -u)" -eq 0 ]; then
+	IS_ROOT=1
+fi
+
+TMPDIR=$(mktemp -d 2>/dev/null || mktemp -d -t cnaax)
+trap 'rm -rf "$TMPDIR"' EXIT
+
+# ---------------------------------------------------------------------------
+# default locations
+# ---------------------------------------------------------------------------
+
+resolve_defaults() {
+	if [ "$IS_ROOT" -eq 1 ]; then
+		DEFAULT_PREFIX=/usr/local
+		DEFAULT_DATA_DIR=/usr/share/cnaax
+		DEFAULT_STATE_DIR=/var/lib/cnaax
+	else
+		case "${XDG_DATA_HOME:-}" in
+		"") DEFAULT_PREFIX="$HOME/.local" ;;
+		*)   DEFAULT_PREFIX=$(cd "${XDG_DATA_HOME%/}" 2>/dev/null && cd .. && pwd || printf '%s/.local' "$HOME") ;;
+		esac
+		DEFAULT_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/cnaax"
+		DEFAULT_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/cnaax"
 	fi
+}
+
+resolve_defaults
+
+if [ -z "$PREFIX" ]; then
+	PREFIX=$DEFAULT_PREFIX
+fi
+
+if [ -z "$BIN_DIR" ]; then
+	BIN_DIR="$PREFIX/bin"
+fi
+
+if [ -z "$DATA_DIR" ]; then
+	if [ "$IS_ROOT" -eq 1 ]; then
+		DATA_DIR=$DEFAULT_DATA_DIR
+	else
+		# A user install with an explicit prefix keeps its data next to
+		# the prefix unless XDG_DATA_HOME redirects it.
+		DATA_DIR="$PREFIX/share/cnaax"
+	fi
+fi
+
+if [ -z "$STATE_DIR" ]; then
+	STATE_DIR=$DEFAULT_STATE_DIR
+fi
+
+# ---------------------------------------------------------------------------
+# prerequisite checks
+# ---------------------------------------------------------------------------
+
+need_repo() {
+	for probe in cmd/cnaax rules profiles; do
+		if [ ! -e "$REPO_DIR/$probe" ]; then
+			fail "incomplete CNAAX repository at $REPO_DIR (missing $probe)"
+		fi
+	done
+}
+
+need_util() {
+	if ! command -v "$1" >/dev/null 2>&1; then
+		fail "required utility '$1' not found on PATH"
+	fi
+}
+
+check_go_version() {
+	description=$(go version 2>/dev/null || printf 'unknown')
+	token=$(printf '%s' "$description" | cut -d' ' -f3)
+	case $token in
+	go[0-9]*.*)
+		ver=${token#go}
+		major=${ver%%.*}
+		rest=${ver#*.}
+		minor=${rest%%[a-z]*}
+
+		case $major in
+		''|*[!0-9]*) return 0 ;;
+		esac
+		case $minor in
+		''|*[!0-9]*) return 0 ;;
+		esac
+
+		if [ "$major" -gt "$GO_MIN_MAJOR" ]; then
+			return 0
+		fi
+		if [ "$major" -eq "$GO_MIN_MAJOR" ] && [ "$minor" -ge "$GO_MIN_MINOR" ]; then
+			return 0
+		fi
+		fail "Go ${GO_MIN_MAJOR}.${GO_MIN_MINOR}+ required, found $description"
+		;;
+	*)
+		# Unrecognized version string: continue and let the build produce an
+		# explicit error if it is genuinely too old.
+		return 0
+		;;
+	esac
 }
 
 build_binary() {
-	log "Building cnaax (go build is cached, this is fast)"
-	( cd "$REPO_DIR" && go build -trimpath -ldflags "-s -w" -o bin/cnaax ./cmd/cnaax )
+	need_util go
+	check_go_version
+
+	detail "go build ./cmd/cnaax (colored audit output, no codegen)"
+	(
+		cd "$REPO_DIR"
+		CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o "$TMPDIR/cnaax" ./cmd/cnaax
+	) || fail "go build failed"
+
+	"$TMPDIR/cnaax" version >/dev/null || fail "built binary does not appear to be executable"
+
+	# Stage into the repository so --no-build reinstallations and make
+	# targets see the fresh artifact.
+	cp "$TMPDIR/cnaax" "$REPO_DIR/bin/cnaax.next" || fail "cannot stage bin/cnaax.next"
+	mv -f "$REPO_DIR/bin/cnaax.next" "$REPO_DIR/bin/cnaax" || fail "cannot finalize bin/cnaax"
+	detail "built bin/cnaax"
 }
 
-install_tree() {
-	# install_tree SRC DEST  -- copies *.yaml/*.yml preserving the layout
-	src_dir=$1
-	dst_dir=$2
+copy_file_tree() {
+	# copy_file_tree SRC DST RELPREFIX MANIFEST
+	# Copies YAML files preserving relative layout and appends each
+	# installed file (relative to DST, prefixed by RELPREFIX) to MANIFEST.
+	src=$1
+	dst=$2
+	relprefix=$3
+	manifest=$4
 
-	mkdir -p "$dst_dir"
-	find "$src_dir" -type f \( -name '*.yaml' -o -name '*.yml' \) -print | while IFS= read -r file; do
-		rel=${file#"$src_dir"/}
-		target_dir=$dst_dir/$(dirname "$rel")
-		mkdir -p "$target_dir"
-		cp -p "$file" "$dst_dir/$rel"
-	done
-}
-
-uninstall_paths() {
-	bin_dir=$1
-	data_dir=$2
-
-	if [ -e "$bin_dir/cnaax" ]; then
-		rm -f "$bin_dir/cnaax"
-		log "Removed $bin_dir/cnaax"
-	else
-		log "note: $bin_dir/cnaax not found (nothing to remove)"
+	if [ ! -d "$src" ]; then
+		fail "missing $src"
 	fi
 
-	case $data_dir in
-	*/cnaax)
-		if [ -d "$data_dir" ]; then
-			rm -rf "$data_dir"
-			log "Removed $data_dir"
-		else
-			log "note: $data_dir not found (nothing to remove)"
+	mkdir -p "$dst"
+
+	find "$src" -type f \( -name '*.yaml' -o -name '*.yml' \) >"$TMPDIR/files" || true
+
+	copied=0
+	while IFS= read -r path; do
+		[ -n "$path" ] || continue
+		rel=${path#"$src"/}
+		dir=$(dirname "$rel")
+		mkdir -p "$dst/$dir"
+		cp -p "$path" "$dst/$rel"
+		printf '%s/%s\n' "$relprefix" "$rel" >>"$manifest"
+		copied=$((copied + 1))
+	done <"$TMPDIR/files"
+
+	if [ "$copied" -eq 0 ]; then
+		fail "no YAML files found under $src"
+	fi
+}
+
+# ---------------------------------------------------------------------------
+# main
+# ---------------------------------------------------------------------------
+
+banner() {
+	printf 'CNAAX installer\n'
+	printf '%s\n' "==============================="
+}
+
+# A populated destination that predates CNAAX is refused: manuals and other
+# project files must never be mixed into the CNAAX data directory.
+check_data_dir_safety() {
+	if [ -d "$DATA_DIR" ] && [ ! -f "$DATA_DIR/.manifest" ]; then
+		foreign=$(find "$DATA_DIR" -type f \
+			! -name '*.yaml' ! -name '*.yml' ! -name '.manifest*' 2>/dev/null |
+			grep -v -e '/\.manifest' | wc -l | tr -d ' ')
+		if [ "$foreign" -gt 0 ]; then
+			fail "$DATA_DIR already contains $foreign non-CNAAX file(s); refusing to merge. Choose a different --data-dir or clean it first."
 		fi
-		;;
+	fi
+}
+
+# Ensure required utilities are present before mutating anything.
+need_repo
+need_util id
+need_util dirname
+need_util basename
+need_util find
+need_util cp
+need_util mv
+need_util grep
+need_util cut
+need_util wc
+need_util sed
+need_util date
+
+banner
+
+if [ "$DO_BUILD" -eq 1 ]; then
+	step "Building cnaax"
+	build_binary
+else
+	if [ ! -x "$REPO_DIR/bin/cnaax" ]; then
+		fail "--no-build requires ./bin/cnaax to already exist (run: make build)"
+	fi
+	step "Reusing existing ./bin/cnaax"
+fi
+
+# Target writability is checked before anything is installed so failures
+# surface before partial state.
+step "Preparing destinations"
+
+if ! mkdir -p "$BIN_DIR" "$DATA_DIR" 2>/dev/null; then
+	if [ "$IS_ROOT" -eq 0 ]; then
+		fail "cannot create $BIN_DIR or $DATA_DIR (try running with sudo)"
+	fi
+	fail "cannot create $BIN_DIR or $DATA_DIR"
+fi
+
+mkdir -p "$STATE_DIR/transactions" 2>/dev/null || fail "cannot create $STATE_DIR"
+if [ "$IS_ROOT" -eq 1 ]; then
+	chmod 0700 "$STATE_DIR" "$STATE_DIR/transactions" 2>/dev/null || true
+fi
+
+check_data_dir_safety
+
+step "Installing binary"
+
+TARGET="$BIN_DIR/cnaax"
+TVTMP="$BIN_DIR/.cnaax.tmp.$$"
+cp -p "$REPO_DIR/bin/cnaax" "$TVTMP" || fail "cannot copy binary into $BIN_DIR"
+chmod 0755 "$TVTMP" || fail "cannot chmod binary"
+mv -f "$TVTMP" "$TARGET" || fail "cannot finalize $TARGET"
+detail "installed $TARGET"
+
+step "Installing rules and profiles"
+
+MANIFEST="$DATA_DIR/.manifest"
+PREV_MANIFEST="$DATA_DIR/.manifest.prev"
+rm -f "$PREV_MANIFEST"
+if [ -f "$MANIFEST" ]; then
+	mv -f "$MANIFEST" "$PREV_MANIFEST"
+fi
+
+MANIFEST_NEW="$DATA_DIR/.manifest.new"
+: >"$MANIFEST_NEW"
+
+copy_file_tree "$REPO_DIR/rules" "$DATA_DIR/rules" "rules" "$MANIFEST_NEW"
+copy_file_tree "$REPO_DIR/profiles" "$DATA_DIR/profiles" "profiles" "$MANIFEST_NEW"
+
+# Reconcile: drop files that a previous install laid down but this release
+# no longer ships. Only manifest-recorded paths are considered.
+if [ -f "$PREV_MANIFEST" ]; then
+	removed=0
+	while IFS= read -r rel; do
+		case $rel in
+		rules/*|profiles/*) ;;
+		*) continue ;;
+		esac
+
+		if grep -qxF "$rel" "$MANIFEST_NEW"; then
+			continue
+		fi
+		if [ -f "$DATA_DIR/$rel" ]; then
+			rm -f "$DATA_DIR/$rel"
+			removed=$((removed + 1))
+			detail "removed stale $rel"
+		fi
+	done <"$PREV_MANIFEST"
+	if [ "$removed" -gt 0 ]; then
+		detail "$removed stale file(s) pruned"
+	fi
+fi
+
+mv -f "$MANIFEST_NEW" "$MANIFEST"
+rm -f "$PREV_MANIFEST"
+
+inst_count=$(wc -l <"$MANIFEST" | tr -d ' ')
+detail "$inst_count file(s) installed and recorded in $MANIFEST"
+
+step "Recording install manifest"
+
+STATE_MANIFEST="$STATE_DIR/install-manifest"
+{
+	printf 'version=1\n'
+	printf 'bin=%s\n' "$TARGET"
+	printf 'data=%s\n' "$DATA_DIR"
+	printf 'state=%s\n' "$STATE_DIR"
+	printf 'installed=%s\n' "$(date +%Y-%m-%dT%H:%M:%S%z 2>/dev/null || date 2>/dev/null || echo unknown)"
+} >"$STATE_MANIFEST" 2>/dev/null || true
+detail "$STATE_MANIFEST"
+
+step "Verifying installation"
+
+if ! "$TARGET" version >/dev/null 2>&1; then
+	fail "installed binary at $TARGET does not run"
+fi
+detail "binary runs"
+
+if ! CNAAX_RULES_DIR="$DATA_DIR/rules" "$TARGET" rules validate >/dev/null 2>&1; then
+	fail "installed rules failed validation (rules dir: $DATA_DIR/rules)"
+fi
+detail "rules validate"
+
+if ! CNAAX_PROFILES_DIR="$DATA_DIR/profiles" "$TARGET" profile validate >/dev/null 2>&1; then
+	fail "installed profiles failed validation (profiles dir: $DATA_DIR/profiles)"
+fi
+detail "profiles validate"
+
+if CNAAX_RULES_DIR="$DATA_DIR/rules" CNAAX_PROFILES_DIR="$DATA_DIR/profiles" "$TARGET" detect >/dev/null 2>&1; then
+	detail "detect runs"
+else
+	printf 'install.sh: %s\n' "note: detect produced limited output (expected under non-privileged or restricted shells)" >&2
+fi
+
+step "Install complete"
+
+VERSION=$(cat "$REPO_DIR/VERSION" 2>/dev/null || printf 'unknown')
+detail "$VERSION installed at:"
+detail "  binary:  $TARGET"
+detail "  data:    $DATA_DIR/rules, $DATA_DIR/profiles"
+detail "  state:   $STATE_DIR"
+
+if [ "$IS_ROOT" -eq 0 ]; then
+	case ":$PATH:" in
+	*":$BIN_DIR:"*) ;;
 	*)
-		log "note: refusing to remove unexpected data dir $data_dir"
+		printf '%s\n' ""
+		pathhint "note: $BIN_DIR is not on your \$PATH. Add it with:"
+		pathhint "      export PATH=\"$BIN_DIR:\$PATH\""
 		;;
 	esac
+fi
 
-	# Prune directories that are now empty (rmdir never removes content).
-	share_dir=$(dirname "$data_dir")
-	if [ "$share_dir" != "/" ] && [ -d "$share_dir" ]; then
-		rmdir "$share_dir" 2>/dev/null || true
-	fi
-	if [ "$bin_dir" != "/" ] && [ -d "$bin_dir" ]; then
-		rmdir "$bin_dir" 2>/dev/null || true
-	fi
-}
-
-main() {
-	while [ $# -gt 0 ]; do
-		case $1 in
-		--prefix)
-			[ $# -ge 2 ] || die "--prefix requires an argument"
-			PREFIX=$2
-			PREFIX_GIVEN=1
-			shift 2
-			;;
-		--bin-dir)
-			[ $# -ge 2 ] || die "--bin-dir requires an argument"
-			BIN_DIR=$2
-			shift 2
-			;;
-		--data-dir)
-			[ $# -ge 2 ] || die "--data-dir requires an argument"
-			DATA_DIR=$2
-			shift 2
-			;;
-		--no-build)
-			DO_BUILD=0
-			shift
-			;;
-		--uninstall)
-			UNINSTALL=1
-			shift
-			;;
-		-h | --help)
-			usage
-			exit 0
-			;;
-		*)
-			die "unknown option $1 (use --help)"
-			;;
-		esac
-	done
-
-	# Defaults depend on privileges. The Go binary resolves the same default
-	# data locations, so user installs work without extra configuration.
-	if [ "$(id -u)" -eq 0 ]; then
-		[ -n "$PREFIX" ] || PREFIX=$DEFAULT_PREFIX
-	else
-		[ -n "$PREFIX" ] || PREFIX="$USER_PREFIX"
-	fi
-	[ -n "$BIN_DIR" ] || BIN_DIR="$PREFIX/bin"
-	if [ -z "$DATA_DIR" ]; then
-		if [ "$(id -u)" -eq 0 ]; then
-			DATA_DIR="/usr/share/cnaax"
-		elif [ "$PREFIX_GIVEN" -eq 1 ]; then
-			DATA_DIR="$PREFIX/share/cnaax"
-		else
-			DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/cnaax"
-		fi
-	fi
-
-	if [ "$UNINSTALL" -eq 1 ]; then
-		uninstall_paths "$BIN_DIR" "$DATA_DIR"
-		log "Uninstall complete."
-		return 0
-	fi
-
-	# Sanity checks
-	[ -d "$REPO_DIR/cmd/cnaax" ] || die "incomplete CNAAX repository at $REPO_DIR"
-	command -v install >/dev/null 2>&1 || die "'install' utility is required"
-	command -v find >/dev/null 2>&1 || die "'find' utility is required"
-
-	if [ "$DO_BUILD" -eq 1 ]; then
-		need_go
-		build_binary
-	elif [ ! -x "$REPO_DIR/bin/cnaax" ]; then
-		die "--no-build requires an existing $REPO_DIR/bin/cnaax (run: make build)"
-	fi
-
-	log "Installing:"
-	log "  binary -> $BIN_DIR/cnaax"
-	log "  rules   -> $DATA_DIR/rules"
-	log "  profiles -> $DATA_DIR/profiles"
-
-	mkdir -p "$BIN_DIR" "$DATA_DIR"
-	install -m 0755 "$REPO_DIR/bin/cnaax" "$BIN_DIR/cnaax.new" && mv -f "$BIN_DIR/cnaax.new" "$BIN_DIR/cnaax"
-
-	install_tree "$REPO_DIR/rules" "$DATA_DIR/rules"
-	install_tree "$REPO_DIR/profiles" "$DATA_DIR/profiles"
-
-	# Pre-created state directory for privileged runs. The engine also
-	# creates it on demand; doing it here keeps permissions explicit.
-	if [ "$(id -u)" -eq 0 ]; then
-		mkdir -p "$STATE_DIR/transactions"
-		chmod 0700 "$STATE_DIR" "$STATE_DIR/transactions"
-		log "  state   -> $STATE_DIR"
-	fi
-
-	# Verification: installed binary must be runnable and the installed
-	# rules and profiles must validate cleanly.
-	log "Verifying installation"
-	"$BIN_DIR/cnaax" version >/dev/null
-
-	CNAAX_RULES_DIR="$DATA_DIR/rules" CNAAX_PROFILES_DIR="$DATA_DIR/profiles" \
-		"$BIN_DIR/cnaax" rules validate
-	CNAAX_RULES_DIR="$DATA_DIR/rules" CNAAX_PROFILES_DIR="$DATA_DIR/profiles" \
-		"$BIN_DIR/cnaax" profile validate
-
-	"$BIN_DIR/cnaax" detect >/dev/null 2>&1 && log "  detect: ok" || log "  detect: limited (run from an account that can inspect the system)"
-
-	log "Install complete."
-	if [ "$(id -u)" -ne 0 ]; then
-		case ":$PATH:" in
-		*":$BIN_DIR:"*) ;;
-		*)
-			log "note: $BIN_DIR is not in your PATH. Add it:"
-			log "      export PATH=\"$BIN_DIR:\$PATH\""
-			;;
-		esac
-	fi
-	log ""
-	log "Next steps:"
-	log "  $BIN_DIR/cnaax detect"
-	log "  $BIN_DIR/cnaax audit --profile standard"
-	log "  sudo $BIN_DIR/cnaax plan --profile strict --dry-run"
-	log "  sudo $BIN_DIR/cnaax apply --profile standard --safe"
-}
-
-main "$@"
+printf '%s\n' ""
+step "Next steps"
+printf '  cnaax detect\n'
+printf '  cnaax audit --profile standard\n'
+printf '  sudo cnaax plan --profile strict --dry-run\n'
+printf '  sudo cnaax apply --profile standard --safe\n'
+printf '%s\n' ""
+printf 'To uninstall, run: scripts/uninstall.sh\n'

@@ -36,6 +36,7 @@ controls passed, failed, were unsupported, or were not applicable.
 make build
 
 # Audit
+./bin/cnaax tui                   # interactive dashboard (Tab to switch views, ? for help)
 ./bin/cnaax detect
 ./bin/cnaax audit --profile standard --role web-server
 ./bin/cnaax audit --profile strict --json
@@ -48,6 +49,9 @@ sudo ./bin/cnaax apply --profile standard --safe
 sudo ./bin/cnaax history
 sudo ./bin/cnaax show <transaction-id>
 sudo ./bin/cnaax rollback <transaction-id>
+
+# Remove
+./scripts/uninstall.sh            # keeps transaction state for rollback
 ```
 
 ## Design principles

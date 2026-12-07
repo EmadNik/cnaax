@@ -4,7 +4,8 @@
 
 - Go 1.24 or newer (skip this if you already have a built binary)
 - Linux host; runtime targets are systemd distributions
-- Coreutils (`install`, `find`) for the installer
+- Coreutils (`cp`, `mv`, `find`) for the installer; POSIX `sh` for
+  install/uninstall
 
 ## Build
 
@@ -26,7 +27,7 @@ sh scripts/dev-check.sh   # build + tests + rule and profile validation
 
 ```sh
 sudo make install     # equivalently: sudo ./scripts/install.sh
-make uninstall        # equivalently: ./scripts/install.sh --uninstall
+sudo make uninstall   # equivalently: sudo ./scripts/uninstall.sh
 ```
 
 The installer:
@@ -34,10 +35,19 @@ The installer:
 1. Builds the binary with `go build -trimpath -ldflags "-s -w"` (incremental
    and cached, typically ~1 s warm). With `--no-build` it reuses
    `./bin/cnaax` instead.
-2. Installs the binary and the rule/profile trees next to it.
+2. Installs the binary atomically (staged under `.cnaax.tmp.$$`, then renamed)
+   and copies the rule/profile trees.
 3. Pre-creates the state directory for privileged runs.
 4. **Verifies** the installation and fails on error: `cnaax version`,
    `rules validate`, `profile validate`, and a `detect` smoke test.
+
+The exact set of installed files is recorded in two manifests:
+
+- `$DATA_DIR/.manifest` — every rule/profile file copied into the data
+  directory. Reinstalling uses the previous manifest to **reconcile**: files a
+  prior install laid down but this release no longer ships are pruned.
+- `$STATE_DIR/install-manifest` — the binary, data and state locations the
+  uninstaller reads to find the installation without re-deriving paths.
 
 ### Locations
 
@@ -53,8 +63,22 @@ Finer control:
 ./scripts/install.sh --bin-dir /opt/cnaax/bin --data-dir /opt/cnaax/data
 ```
 
-Uninstall removes the binary, the CNAAX data directory, and prunes directories
-that became empty. The transaction history (`state`) is preserved on purpose.
+### Uninstaller
+
+`scripts/uninstall.sh` reads the install manifest (or the same default
+locations, or explicit `--bin-dir/--data-dir/--state-dir` overrides) and
+removes:
+
+- the binary and any stale `.cnaax.tmp.*` staging file,
+- exactly the rule/profile files the data manifest recorded (files CNAAX did
+  not install are left untouched),
+- directories that became empty — never shared XDG roots such as
+  `~/.local/share`, and never a wholesale directory if it still holds files
+  CNAAX did not create.
+
+The transaction state is preserved by design so applied changes can still be
+rolled back; `--purge` (interactive confirmation, or `--yes`) removes the
+state directory too. Repeated runs are idempotent.
 
 ## Default directory resolution (runtime)
 

@@ -16,7 +16,7 @@ install:
 	./scripts/install.sh
 
 uninstall:
-	./scripts/install.sh --uninstall
+	./scripts/uninstall.sh
 
 clean:
 	rm -rf bin

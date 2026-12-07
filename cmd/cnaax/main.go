@@ -9,6 +9,8 @@ import (
 
 	"github.com/cnaax/cnaax/internal/app"
 	"github.com/cnaax/cnaax/internal/model"
+	"github.com/cnaax/cnaax/internal/tui"
+	"github.com/cnaax/cnaax/internal/ui"
 	"github.com/cnaax/cnaax/internal/version"
 )
 
@@ -29,10 +31,16 @@ func main() {
 	dryRun := fs.Bool("dry-run", false, "preview changes without applying them")
 	safe := fs.Bool("safe", false, "apply only controls accepted by the centralized safety policy")
 	yes := fs.Bool("yes", false, "assume confirmation for permitted operations")
+	noColor := fs.Bool("no-color", false, "disable terminal colors (also honors NO_COLOR)")
 
 	if err := fs.Parse(os.Args[2:]); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
+	}
+
+	// Apply --no-color before any command, including help and version.
+	if *noColor {
+		ui.NoColor()
 	}
 
 	// The version and help commands must not require an application
@@ -57,6 +65,7 @@ func main() {
 		DryRun:      *dryRun,
 		Safe:        *safe,
 		Yes:         *yes,
+		NoColor:     *noColor,
 	}
 
 	application, err := app.New(cfg)
@@ -148,6 +157,11 @@ func main() {
 			err = fmt.Errorf("unknown profile subcommand %q", sub)
 		}
 
+	case "tui":
+		if err = requireNoArgs(cmd, fs.Args()); err == nil {
+			err = tui.Run(cfg)
+		}
+
 	default:
 		err = fmt.Errorf("unknown command %q", cmd)
 		usage()
@@ -171,9 +185,9 @@ func requireNoArgs(cmd string, args []string) error {
 }
 
 func usage() {
-	fmt.Println(version.Human)
+	ui.Banner(version.Human)
 	fmt.Println()
-	fmt.Println("Usage:")
+	fmt.Println("  " + ui.SectionTitle("Usage"))
 	fmt.Println("  cnaax detect")
 	fmt.Println("  cnaax audit [--profile standard] [--role generic-server] [--json]")
 	fmt.Println("  cnaax plan [--profile strict] [--dry-run] [--json]")
@@ -184,12 +198,15 @@ func usage() {
 	fmt.Println("  cnaax show <transaction-id> [--json]")
 	fmt.Println("  cnaax rules list|validate [--rules DIR]")
 	fmt.Println("  cnaax profile list|validate [--profiles DIR]")
+	fmt.Println("  cnaax tui [--profile standard] [--role generic-server]")
 	fmt.Println("  cnaax version")
 	fmt.Println()
-	fmt.Println("Flags are parsed in Go standard form and must be given before positional")
-	fmt.Println("arguments, for example: cnaax rollback --json <transaction-id>.")
+	fmt.Println("  " + ui.Faint.S("Tab switches TUI views · ? opens help · q twice quits"))
 	fmt.Println()
-	fmt.Printf("Valid roles: %s\n", strings.Join(model.KnownRoles, ", "))
+	fmt.Println("  Flags are parsed in Go standard form and must be given before positional")
+	fmt.Println("  arguments, for example: cnaax rollback --json <transaction-id>.")
+	fmt.Println()
+	fmt.Printf("  Valid roles: %s\n", strings.Join(model.KnownRoles, ", "))
 }
 
 func defaultRulesDir() string {

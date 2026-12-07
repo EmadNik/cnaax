@@ -1,7 +1,6 @@
 package app
 
 import (
-	"bufio"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -10,7 +9,6 @@ import (
 	"sort"
 	"strings"
 	"syscall"
-	"time"
 
 	"github.com/cnaax/cnaax/internal/engine"
 	"github.com/cnaax/cnaax/internal/fsutil"
@@ -19,6 +17,7 @@ import (
 	"github.com/cnaax/cnaax/internal/rules"
 	"github.com/cnaax/cnaax/internal/run"
 	"github.com/cnaax/cnaax/internal/sysinfo"
+	"github.com/cnaax/cnaax/internal/ui"
 	"github.com/cnaax/cnaax/internal/version"
 )
 
@@ -31,6 +30,7 @@ type Config struct {
 	DryRun      bool
 	Safe        bool
 	Yes         bool
+	NoColor     bool
 }
 
 type App struct {
@@ -43,6 +43,11 @@ type App struct {
 func New(cfg Config) (*App, error) {
 	fs := fsutil.OSFS{}
 	runner := run.ExecRunner{}
+
+	if cfg.NoColor {
+		ui.NoColor()
+	}
+	ui.SetVersion(version.Human)
 
 	stateDir, err := ensureStateDir()
 	if err != nil {
@@ -166,51 +171,46 @@ func (a *App) Detect() error {
 		return printJSON(snap)
 	}
 
-	fmt.Println(version.Human)
-	fmt.Println("----------------------------------------")
-	fmt.Printf("OS: %s\n", valueOrUnknown(snap.OS.Pretty))
-	fmt.Printf("Distribution ID: %s\n", valueOrUnknown(snap.OS.ID))
-	fmt.Printf("Kernel: %s\n", valueOrUnknown(snap.Kernel.Release))
-	fmt.Printf("Architecture: %s\n", valueOrUnknown(snap.Kernel.Architecture))
-	fmt.Printf("Hostname: %s\n", valueOrUnknown(snap.Kernel.Hostname))
-	fmt.Printf("Systemd: %t\n", snap.Systemd)
-	fmt.Printf("Package manager: %s\n", valueOrUnknown(snap.PackageManager))
-	fmt.Printf("SSH server installed: %t\n", snap.SSH.ServerInstalled)
-	fmt.Printf("Firewall backend: %s\n", valueOrUnknown(snap.Firewall.Backend))
-	fmt.Printf("Firewall state: %s\n", valueOrUnknown(snap.Firewall.State))
-	fmt.Printf("SELinux: %s\n", valueOrUnknown(snap.MAC.SELinux))
-	fmt.Printf("AppArmor: %s\n", valueOrUnknown(snap.MAC.AppArmor))
-
+	ui.Detect(snap, version.Human)
 	return nil
 }
 
-func valueOrUnknown(s string) string {
-	if strings.TrimSpace(s) == "" {
-		return "NOT AVAILABLE"
+func (a *App) Audit() error {
+	report, err := a.ComputeAudit()
+	if err != nil {
+		return err
 	}
-	return s
+
+	if a.cfg.JSON {
+		return printJSON(report)
+	}
+
+	ui.Audit(report, version.Human)
+	return nil
 }
 
-func (a *App) Audit() error {
+// ComputeAudit runs the audit pipeline and returns the report without
+// rendering it. It is shared by the audit command and the TUI.
+func (a *App) ComputeAudit() (model.AuditReport, error) {
 	if err := a.requireValidRole(); err != nil {
-		return err
+		return model.AuditReport{}, err
 	}
 
 	ctx := context.Background()
 
 	ruleList, err := a.LoadRules()
 	if err != nil {
-		return err
+		return model.AuditReport{}, err
 	}
 
 	profiles, err := a.LoadProfiles()
 	if err != nil {
-		return err
+		return model.AuditReport{}, err
 	}
 
 	selectedIDs, err := a.selectedRuleIDs(a.cfg.Profile, ruleList, profiles)
 	if err != nil {
-		return err
+		return model.AuditReport{}, err
 	}
 
 	ruleMap := a.ruleMap(ruleList)
@@ -227,14 +227,24 @@ func (a *App) Audit() error {
 		results = append(results, res)
 	}
 
-	report := buildAuditReport(snap, a.cfg.Profile, a.cfg.Role, results)
+	return buildAuditReport(snap, a.cfg.Profile, a.cfg.Role, results), nil
+}
 
-	if a.cfg.JSON {
-		return printJSON(report)
-	}
+// OrUnknown proxies the ui helper for callers that still need it.
+func valueOrUnknown(s string) string {
+	return ui.OrUnknown(s)
+}
 
-	printAuditReport(report)
-	return nil
+// ComputePlan builds the remediation plan without rendering it. It is shared
+// by the plan command, apply, and the TUI.
+func (a *App) ComputePlan() ([]model.PlanItem, model.SystemSnapshot, error) {
+	return a.planItems()
+}
+
+// ComputeHistory returns the recorded transactions. It is shared by the
+// history command and the TUI.
+func (a *App) ComputeHistory() ([]model.Transaction, error) {
+	return a.engine.ListTransactions()
 }
 
 func (a *App) planItems() ([]model.PlanItem, model.SystemSnapshot, error) {
@@ -292,7 +302,7 @@ func (a *App) Plan() error {
 		return printJSON(items)
 	}
 
-	printPlan(items, a.cfg.DryRun)
+	ui.Plan(items, a.cfg.DryRun)
 	return nil
 }
 
@@ -309,7 +319,7 @@ func (a *App) Apply() error {
 	}
 
 	if a.cfg.DryRun {
-		printPlan(items, true)
+		ui.Plan(items, true)
 		return nil
 	}
 
@@ -321,8 +331,7 @@ func (a *App) Apply() error {
 		if a.cfg.JSON {
 			return printJSON([]model.PlanItem{})
 		}
-		fmt.Println("CNAAX Hardening Plan")
-		fmt.Println("----------------------------------------")
+		ui.PlanHeader(a.cfg.DryRun)
 		fmt.Println("No changes to apply.")
 		return nil
 	}
@@ -361,7 +370,7 @@ func (a *App) Apply() error {
 		return err
 	}
 
-	printTransaction(tx)
+	ui.Transaction(tx)
 	return nil
 }
 
@@ -385,7 +394,7 @@ func (a *App) Rollback(transactionID string) error {
 		return err
 	}
 
-	printTransaction(tx)
+	ui.Transaction(tx)
 	return nil
 }
 
@@ -399,23 +408,7 @@ func (a *App) History() error {
 		return printJSON(txns)
 	}
 
-	if len(txns) == 0 {
-		fmt.Println("No CNAAX transactions found.")
-		return nil
-	}
-
-	fmt.Println("CNAAX transaction history")
-	fmt.Println("----------------------------------------")
-
-	for _, tx := range txns {
-		fmt.Printf("%s  %-22s  profile=%s  role=%s\n",
-			tx.ID,
-			tx.Status,
-			valueOrUnknown(tx.Profile),
-			valueOrUnknown(tx.Role),
-		)
-	}
-
+	ui.HistoryTable(txns)
 	return nil
 }
 
@@ -433,7 +426,7 @@ func (a *App) Show(transactionID string) error {
 		return printJSON(tx)
 	}
 
-	printTransaction(tx)
+	ui.Transaction(tx)
 	return nil
 }
 
@@ -447,13 +440,7 @@ func (a *App) RulesList() error {
 		return printJSON(ruleList)
 	}
 
-	fmt.Println("CNAAX rules")
-	fmt.Println("----------------------------------------")
-
-	for _, rule := range ruleList {
-		fmt.Printf("%-18s %-10s %-8s %s\n", rule.ID, rule.Category, rule.Severity, rule.Name)
-	}
-
+	ui.RulesTable(ruleList)
 	return nil
 }
 
@@ -463,8 +450,7 @@ func (a *App) RulesValidate() error {
 		return err
 	}
 
-	fmt.Printf("Validated %d rules.\n", len(ruleList))
-	fmt.Println("No invalid rules detected.")
+	ui.ValidationOK("Validated all rules", len(ruleList))
 	return nil
 }
 
@@ -478,19 +464,7 @@ func (a *App) ProfileList() error {
 		return printJSON(profiles)
 	}
 
-	names := []string{}
-	for name := range profiles {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-
-	fmt.Println("CNAAX profiles")
-	fmt.Println("----------------------------------------")
-
-	for _, name := range names {
-		fmt.Printf("%-16s %s\n", name, profiles[name].Description)
-	}
-
+	ui.ProfilesTable(profiles)
 	return nil
 }
 
@@ -516,8 +490,7 @@ func (a *App) ProfileValidate() error {
 		}
 	}
 
-	fmt.Printf("Validated %d profiles.\n", len(profiles))
-	fmt.Println("No invalid profiles detected.")
+	ui.ValidationOK(fmt.Sprintf("Validated %d profiles", len(profiles)), len(profiles))
 	return nil
 }
 
@@ -651,31 +624,17 @@ func filterSafe(items []model.PlanItem) []model.PlanItem {
 }
 
 func confirmItem(item model.PlanItem) (bool, error) {
-	fmt.Println("----------------------------------------")
-	fmt.Printf("CONFIRMATION REQUIRED: %s\n", item.Rule.ID)
-	fmt.Printf("Name: %s\n", item.Rule.Name)
-	fmt.Printf("Security severity: %s\n", item.Rule.Severity)
-	fmt.Printf("Change risk: %s\n", item.Rule.ChangeRisk)
-	fmt.Printf("Lockout risk: %s\n", item.Check.LockoutRisk)
-	fmt.Printf("Rollback available: %t\n", item.RollbackAvailable)
+	ui.ConfirmDivider()
+	ui.ConfirmHeader(item.Rule.ID)
+	ui.KV("Name", item.Rule.Name)
+	ui.KV("Security severity", ui.Severity(string(item.Rule.Severity)))
+	ui.KV("Change risk", ui.Risk(string(item.Rule.ChangeRisk)))
+	ui.KV("Lockout risk", ui.Risk(string(item.Check.LockoutRisk)))
+	ui.KV("Rollback available", fmt.Sprintf("%t", item.RollbackAvailable))
 
-	if len(item.Warnings) > 0 {
-		fmt.Println("Warnings:")
-		for _, w := range item.Warnings {
-			fmt.Printf("  - %s\n", w)
-		}
-	}
+	ui.Warnings("Warnings:", item.Warnings)
 
-	fmt.Print("Apply this change? [y/N]: ")
-
-	reader := bufio.NewReader(os.Stdin)
-	answer, err := reader.ReadString('\n')
-	if err != nil {
-		return false, err
-	}
-
-	answer = strings.ToLower(strings.TrimSpace(answer))
-	return answer == "y" || answer == "yes", nil
+	return ui.ConfirmPrompt()
 }
 
 func buildAuditReport(snap model.SystemSnapshot, profile, role string, results []model.CheckResult) model.AuditReport {
@@ -799,18 +758,6 @@ func computeScore(results []model.CheckResult) int {
 	return score
 }
 
-func capitalize(s string) string {
-	s = strings.TrimSpace(s)
-	if s == "" {
-		return s
-	}
-	words := strings.Split(strings.ToLower(s), " ")
-	for i, w := range words {
-		words[i] = strings.ToUpper(w[:1]) + w[1:]
-	}
-	return strings.Join(words, " ")
-}
-
 func printJSON(v interface{}) error {
 	data, err := json.MarshalIndent(v, "", "  ")
 	if err != nil {
@@ -818,150 +765,4 @@ func printJSON(v interface{}) error {
 	}
 	fmt.Println(string(data))
 	return nil
-}
-
-func printAuditReport(report model.AuditReport) {
-	fmt.Println(version.Human)
-	fmt.Println("----------------------------------------")
-	fmt.Printf("System: %s\n", valueOrUnknown(report.System.OS.Pretty))
-	fmt.Printf("Profile: %s\n", valueOrUnknown(report.Profile))
-	fmt.Printf("Role: %s\n", valueOrUnknown(report.Role))
-	fmt.Println()
-	fmt.Println("Assessment summary:")
-	fmt.Printf("  Critical findings: %d\n", report.Summary.Critical)
-	fmt.Printf("  High findings:     %d\n", report.Summary.High)
-	fmt.Printf("  Medium findings:   %d\n", report.Summary.Medium)
-	fmt.Printf("  Low findings:      %d\n", report.Summary.Low)
-	fmt.Println()
-	fmt.Printf("  PASS:            %d\n", report.Summary.Pass)
-	fmt.Printf("  FAIL:            %d\n", report.Summary.Fail)
-	fmt.Printf("  WARN:            %d\n", report.Summary.Warn)
-	fmt.Printf("  NOT_APPLICABLE:  %d\n", report.Summary.NotApplicable)
-	fmt.Printf("  UNSUPPORTED:     %d\n", report.Summary.Unsupported)
-	fmt.Printf("  ERROR:           %d\n", report.Summary.Error)
-	fmt.Printf("  SKIPPED:         %d\n", report.Summary.Skipped)
-	fmt.Println()
-	fmt.Printf("Security score: %d / 100\n", report.Score)
-	fmt.Println("This score is an indicator of evaluated controls only.")
-	fmt.Println("It is not proof that the system is secure.")
-	fmt.Println()
-	fmt.Println("Categories:")
-
-	for _, cat := range report.Categories {
-		fmt.Printf("\n%s\n", capitalize(cat.Category))
-		fmt.Printf("  PASS: %d  FAIL: %d  WARN: %d  UNSUPPORTED: %d\n",
-			cat.Summary.Pass,
-			cat.Summary.Fail,
-			cat.Summary.Warn,
-			cat.Summary.Unsupported,
-		)
-	}
-
-	fmt.Println()
-	fmt.Println("Findings:")
-
-	for _, r := range report.Results {
-		if r.Status == model.StatusPass {
-			continue
-		}
-
-		fmt.Printf("\n%s\n", r.RuleID)
-		fmt.Printf("  Status: %s\n", r.Status)
-		fmt.Printf("  Severity: %s\n", r.Severity)
-		fmt.Printf("  Change risk: %s\n", r.ChangeRisk)
-		fmt.Printf("  Current: %s\n", valueOrUnknown(r.Current))
-		fmt.Printf("  Expected: %s\n", valueOrUnknown(r.Expected))
-		if r.Details != "" {
-			fmt.Printf("  Details: %s\n", r.Details)
-		}
-		if r.Error != "" {
-			fmt.Printf("  Error: %s\n", r.Error)
-		}
-	}
-}
-
-func printPlan(items []model.PlanItem, dryRun bool) {
-	fmt.Println("CNAAX Hardening Plan")
-	fmt.Println("----------------------------------------")
-
-	if dryRun {
-		fmt.Println("Mode: DRY RUN")
-		fmt.Println("No persistent changes will be made.")
-	} else {
-		fmt.Println("Mode: PLAN")
-	}
-
-	if len(items) == 0 {
-		fmt.Println("No remediation actions are required or available.")
-		return
-	}
-
-	for i, item := range items {
-		fmt.Printf("\n%d. %s\n", i+1, item.Rule.ID)
-		fmt.Printf("   %s\n", item.Rule.Name)
-		fmt.Printf("   Security severity: %s\n", item.Rule.Severity)
-		fmt.Printf("   Change risk: %s\n", item.Rule.ChangeRisk)
-		fmt.Printf("   Lockout risk: %s\n", item.Check.LockoutRisk)
-		fmt.Printf("   Current: %s\n", valueOrUnknown(item.Check.Current))
-		fmt.Printf("   Desired: %s\n", valueOrUnknown(item.Check.Expected))
-		fmt.Printf("   Backup required: %t\n", item.BackupRequired)
-		fmt.Printf("   Rollback available: %t\n", item.RollbackAvailable)
-		fmt.Printf("   Confirmation required: %t\n", item.ConfirmationRequired)
-
-		if len(item.AffectedFiles) > 0 {
-			fmt.Println("   Affected files:")
-			for _, f := range item.AffectedFiles {
-				fmt.Printf("     %s\n", f)
-			}
-		}
-
-		if len(item.AffectedServices) > 0 {
-			fmt.Println("   Affected services:")
-			for _, s := range item.AffectedServices {
-				fmt.Printf("     %s\n", s)
-			}
-		}
-
-		if len(item.Actions) == 0 {
-			fmt.Println("   Remediation: NOT AVAILABLE")
-		} else {
-			fmt.Println("   Planned actions:")
-			for _, action := range item.Actions {
-				fmt.Printf("     - %s\n", action.Description)
-			}
-		}
-
-		if len(item.Warnings) > 0 {
-			fmt.Println("   Warnings:")
-			for _, w := range item.Warnings {
-				fmt.Printf("     - %s\n", w)
-			}
-		}
-	}
-}
-
-func printTransaction(tx *model.Transaction) {
-	fmt.Println("CNAAX Transaction")
-	fmt.Println("----------------------------------------")
-	fmt.Printf("ID: %s\n", tx.ID)
-	fmt.Printf("Status: %s\n", tx.Status)
-	fmt.Printf("Profile: %s\n", valueOrUnknown(tx.Profile))
-	fmt.Printf("Role: %s\n", valueOrUnknown(tx.Role))
-	fmt.Printf("Started: %s\n", tx.StartedAt.Format(time.RFC3339))
-	if !tx.CompletedAt.IsZero() {
-		fmt.Printf("Completed: %s\n", tx.CompletedAt.Format(time.RFC3339))
-	}
-	fmt.Printf("Dry run: %t\n", tx.DryRun)
-	fmt.Printf("Safe mode: %t\n", tx.Safe)
-	fmt.Printf("Backups: %d\n", len(tx.Backups))
-	fmt.Println()
-
-	for _, item := range tx.Items {
-		fmt.Printf("%s\n", item.RuleID)
-		fmt.Printf("  Status: %s\n", item.Status)
-		fmt.Printf("  Verify: %s\n", item.VerifyStatus)
-		if item.Error != "" {
-			fmt.Printf("  Error: %s\n", item.Error)
-		}
-	}
 }
