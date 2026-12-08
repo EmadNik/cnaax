@@ -1,3 +1,17 @@
+<p align="center">
+  <a href="index.html">
+    <img src="assets/cnaax-logo.png" alt="CNAAX — Security Audit &amp; Hardening" width="420">
+  </a>
+</p>
+
+<p align="center">
+  <strong>CNAAX Wiki</strong> ·
+  <a href="index.html">Home</a> ·
+  <a href="fa/Profiles.md" lang="fa" dir="rtl">فارسی</a>
+</p>
+
+---
+
 # Profiles
 
 Profiles are named rule collections. They are pure data — no engine logic —
@@ -17,6 +31,12 @@ names also fail explicitly — `plan --profile nonexistent` never silently
 audits something else. The special name `all` (case-insensitive) selects
 every loaded rule.
 
+```sh
+cnaax audit --profile standard
+cnaax audit --profile all
+cnaax plan --profile high-security --dry-run
+```
+
 ## Shipped profiles
 
 | Profile | Inherits | Own rules |
@@ -31,8 +51,19 @@ every loaded rule.
 | `bastion` | strict | — |
 | `container-host` | basic | SSH-001, SSH-003, SSH-004, FW-001 |
 
-Effective rule sets: `basic` = 6 rules, `standard` = 11, `strict` =
-`high-security` = 12, `container-host` = 10.
+Effective rule sets:
+
+| Profile | Rules | Notes |
+|---------|-------|-------|
+| `basic` | 6 | Lowest-risk baseline. |
+| `standard` | 11 | Adds SSH hardening, forwarding, firewall detection. |
+| `strict` | 12 | Adds `PasswordAuthentication no`. |
+| `high-security` | 12 | Same set as strict. |
+| `web` | 11 | Standard set. |
+| `database` | 11 | Standard set. |
+| `proxy` | 11 | Standard set. |
+| `bastion` | 12 | Strict set. |
+| `container-host` | 10 | Basic + four standard rules; network exclusions apply by role. |
 
 Note: `container-host` includes CNAAX-SSH-001, whose allowed-role list does
 not contain `container-host` — so under `--role container-host` that rule is
@@ -54,6 +85,8 @@ rules:
 
 - Names must be unique across all profile files.
 - Nothing is removed by inheritance: a child only adds rules.
+- Inheritance cycles are detected and rejected.
+- A profile may live in a subdirectory; loading is recursive.
 
 Validate at any time:
 
@@ -65,5 +98,31 @@ Validate at any time:
 ## Profiles vs roles
 
 Profiles choose **which rules** are considered; roles choose **whether a
-given rule applies to this server type**. Read more in
-[Server Roles](Server-Roles.md).
+given rule applies to this server type**. They are orthogonal and not
+cross-checked:
+
+```sh
+# valid: the profile selects rules, the role filters applicability
+cnaax audit --profile database --role bastion
+```
+
+Read more in [Server Roles](Server-Roles.md).
+
+## Operational guidance
+
+| Goal | Start with |
+|------|------------|
+| First deployment, minimal risk | `basic` |
+| General production server | `standard` |
+| Managed server with SSH keys | `strict` |
+| Controlled, high-assurance environment | `high-security` |
+| Role-specific server | the matching `server/` profile |
+
+> Profiles are starting points, not compliance certificates. Review the
+> effective rule set with `cnaax profile list` before applying anything.
+
+## See also
+
+- [Rule Catalog](Rule-Catalog.md) — what each rule does
+- [Server Roles](Server-Roles.md) — role semantics
+- [CLI Reference](CLI-Reference.md) — `--profile` behavior

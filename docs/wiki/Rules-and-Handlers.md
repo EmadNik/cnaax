@@ -1,7 +1,21 @@
+<p align="center">
+  <a href="index.html">
+    <img src="assets/cnaax-logo.png" alt="CNAAX — Security Audit &amp; Hardening" width="420">
+  </a>
+</p>
+
+<p align="center">
+  <strong>CNAAX Wiki</strong> ·
+  <a href="index.html">Home</a> ·
+  <a href="fa/Rules-and-Handlers.md" lang="fa" dir="rtl">فارسی</a>
+</p>
+
+---
+
 # Rules & Handlers
 
-Rules are YAML documents, loaded recursively from the rules directory.
-Rule IDs are stable, API-like identifiers and must be unique. Rules stay
+Rules are YAML documents, loaded recursively from the rules directory. Rule
+IDs are stable, API-like identifiers and must be unique. Rules stay
 data-driven: adding or editing a rule never requires modifying Go code.
 
 ## Rule schema
@@ -59,13 +73,37 @@ lockout_risk: MEDIUM           # LOW MEDIUM HIGH CRITICAL — likelihood of losi
 requires_confirmation: true
 ```
 
-Validation performed at load time:
+### Field notes
 
-- `id`, `name`, `category`, `check.handler` must be present
-- `severity` and `change_risk` must be from the documented sets
-- duplicate rule IDs are rejected
+| Field | Required | Purpose |
+|-------|----------|---------|
+| `id` | yes | Stable unique identifier (`CNAAX-<CAT>-<NNN>` convention). |
+| `name` | yes | Short human-readable title. |
+| `description` | recommended | Explains why the control matters and what it observes. |
+| `category` | yes | Grouping key used by reports and the rule tree. |
+| `severity` | yes | Finding severity: `INFO`, `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`. |
+| `change_risk` | yes | Operational danger of the remediation. |
+| `lockout_risk` | no | Likelihood of losing administrative access. |
+| `supported_platforms` | no | `os-release` `ID`/`ID_LIKE` allowlist. |
+| `requires` | no | Facilities that must exist (`openssh-server`, `systemd`). |
+| `role_constraints` | no | Role allow/exclude lists. |
+| `check` | yes | Check handler and parameters. |
+| `remediation` | no | Remediation handler; omit for audit-only rules. |
+| `verify` / `rollback` | no | Declarative metadata; the engine still verifies by re-running the check and rolls back from its own backups. |
+| `impact` | recommended | Human-readable consequence summary. |
+| `requires_confirmation` | no | Forces an interactive confirmation. |
+
+## Validation at load time
+
+- `id`, `name`, `category`, `check.handler` must be present.
+- `severity` and `change_risk` must be from the documented sets.
+- Duplicate rule IDs are rejected.
 - `check.handler` and a non-empty `remediation.handler` must be known
-  handlers of the engine
+  handlers of the engine.
+- Profile references are validated separately by `profile validate`.
+
+A malformed rule fails the load. CNAAX does not partially interpret a rule
+file or silently drop it.
 
 ## Check handlers
 
@@ -100,6 +138,12 @@ occurrence wins**, mirroring sshd semantics of an `Include` at the top.
 `compare` may be `equals` (default), `lte`, or `gte` (numeric comparison for
 knobs like `MaxAuthTries`).
 
+### sysctl.value specifics
+
+The key is translated to a `/proc/sys` path (`net.ipv4.ip_forward` →
+`/proc/sys/net/ipv4/ip_forward`). Values are compared as exact strings after
+trimming whitespace. If the key is absent, the status is `UNSUPPORTED`.
+
 ## Remediation handlers
 
 | Handler | Produces action | Effect |
@@ -115,6 +159,16 @@ Rules whose remediation handler is empty or unknown to the planner stay
 audit-only: the plan lists them with `Remediation: NOT AVAILABLE` and a
 warning.
 
+## Safety metadata
+
+- **`change_risk`** answers “how dangerous is it to change this?”
+- **`lockout_risk`** answers “could this remove my own access?”
+- **`requires_confirmation`** forces an explicit `y` even outside `--safe`.
+- **`impact`** explains the consequence to the operator.
+
+Safe mode and confirmation logic consume this metadata; they do not
+re-derive it from the handler.
+
 ## Adding a rule
 
 1. Create `rules/<category>/CNAAX-<CAT>-<NNN>.yaml` with a stable ID.
@@ -129,3 +183,13 @@ warning.
 ./bin/cnaax rules validate
 ./bin/cnaax profile validate
 ```
+
+6. Audit it against a representative host and confirm the observed/expected
+   values in the output.
+
+## See also
+
+- [Rule Catalog](Rule-Catalog.md) — the 12 shipped rules
+- [Profiles](Profiles.md) — selecting rule sets
+- [Server Roles](Server-Roles.md) — role constraints
+- [Safety Model](Safety-Model.md) — how risk metadata is enforced

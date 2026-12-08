@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="docs/wiki/index.html">
+    <img src="docs/wiki/assets/cnaax-logo.png" alt="CNAAX — Security Audit &amp; Hardening" width="420">
+  </a>
+</p>
+
 # CNAAX 1.2
 
 CNAAX is a Linux security auditing and hardening foundation.
@@ -5,7 +11,10 @@ CNAAX is a Linux security auditing and hardening foundation.
 It is designed as a structured security engine, not a collection of shell commands.
 
 The full project documentation lives in [WIKI.md](WIKI.md) and the
-[docs/wiki](docs/wiki) pages.
+[docs/wiki](docs/wiki) pages. Open the visual, bilingual hub at
+[`docs/wiki/index.html`](docs/wiki/index.html) — it includes an English/Persian
+language toggle, a cream/night theme toggle, and the Shield-X logotype. Every
+topic has a complete English page and a complete Persian (`فارسی`) page.
 
 ## What CNAAX does
 

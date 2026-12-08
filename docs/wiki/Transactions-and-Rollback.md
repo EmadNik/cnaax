@@ -1,8 +1,22 @@
+<p align="center">
+  <a href="index.html">
+    <img src="assets/cnaax-logo.png" alt="CNAAX — Security Audit &amp; Hardening" width="420">
+  </a>
+</p>
+
+<p align="center">
+  <strong>CNAAX Wiki</strong> ·
+  <a href="index.html">Home</a> ·
+  <a href="fa/Transactions-and-Rollback.md" lang="fa" dir="rtl">فارسی</a>
+</p>
+
+---
+
 # Transactions & Rollback
 
 ## Lifecycle
 
-```
+```text
 apply --safe
       │
       ├── cnaax.lock acquired (stale locks recovered)
@@ -52,6 +66,14 @@ created; rollback removes them again (never directories, only regular
 files). This holds for the SSH drop-in `/etc/ssh/sshd_config.d/00-cnaax.conf`
 and `/etc/sysctl.d/99-cnaax-*.conf` alike.
 
+```text
+<state>/transactions/<ID>/
+├── transaction.json          # incrementally saved
+└── backups/
+    ├── etc/ssh/sshd_config.d/00-cnaax.conf
+    └── etc/sysctl.d/99-cnaax-net.ipv4.ip_forward.conf
+```
+
 ## Verification
 
 After applying an item, the engine re-runs the rule's **check** handler. A
@@ -82,3 +104,29 @@ Guarantees and limits:
   are involved
 - if any restore fails, the run stops there and the transaction is marked
   `ROLLBACK_FAILED`
+- rollback does not restore deleted packages, users, or services — CNAAX
+  never deletes those in the first place
+
+## Crash safety
+
+| Moment of crash | Result |
+|-----------------|--------|
+| Before the transaction directory exists | No state change. |
+| After backup, before mutation | Backups exist; the item remains `PENDING`. Safe to inspect and roll back. |
+| Mid-mutation | The item is `PENDING`/`FAILED`; backups are complete and rollback restores them. |
+| After apply, before verify | Verification is re-run on rollback; the recorded backup is authoritative. |
+
+## Operational checklist
+
+1. `cnaax audit` and read the findings.
+2. `cnaax plan --dry-run` and read every warning.
+3. Start with `--safe` or a single low-risk item.
+4. Verify with `cnaax audit` or `cnaax verify`.
+5. Keep the transaction ID until you are satisfied.
+6. Roll back with `cnaax rollback <id>` if anything regresses.
+
+## See also
+
+- [Safety Model](Safety-Model.md) — confirmations and safe mode
+- [CLI Reference](CLI-Reference.md) — `history`, `show`, `rollback`
+- [Troubleshooting](Troubleshooting.md) — failed transactions and locks

@@ -1,3 +1,17 @@
+<p align="center">
+  <a href="index.html">
+    <img src="assets/cnaax-logo.png" alt="CNAAX — Security Audit &amp; Hardening" width="420">
+  </a>
+</p>
+
+<p align="center">
+  <strong>CNAAX Wiki</strong> ·
+  <a href="index.html">Home</a> ·
+  <a href="fa/CLI-Reference.md" lang="fa" dir="rtl">فارسی</a>
+</p>
+
+---
+
 # CLI Reference
 
 ## Commands
@@ -18,6 +32,34 @@
 | `cnaax version`, `cnaax help` | Version tag / usage |
 
 `version` and `help` work without touching state directories.
+
+### Examples
+
+```sh
+# Read-only inspection
+cnaax detect
+cnaax audit --profile standard --role web-server
+cnaax rules list
+cnaax profile list
+cnaax tui
+
+# Machine-readable output
+cnaax detect --json > snapshot.json
+cnaax audit --profile strict --json > audit.json
+cnaax plan --profile standard --json > plan.json
+cnaax history --json
+
+# Privileged lifecycle
+sudo cnaax plan --profile strict --dry-run
+sudo cnaax apply --profile standard --safe
+sudo cnaax history
+sudo cnaax show <transaction-id>
+sudo cnaax rollback <transaction-id>
+
+# Data validation without touching the host
+cnaax rules validate
+cnaax profile validate
+```
 
 ### Interactive TUI
 
@@ -46,6 +88,9 @@ disabled by the same rules as the CLI (see below). Layout adapts to the
 terminal size; below 46 × 10 it shows a resize notice instead of a cramped
 frame.
 
+> The TUI is strictly read-only. It has no apply or rollback key and never
+> asks for a privilege escalation.
+
 ## Flags
 
 Flags use standard Go parsing and must be given **before** positional
@@ -56,7 +101,7 @@ arguments (e.g. `cnaax rollback --json <id>`).
 | `--rules DIR`, `--profiles DIR` | all app commands | override the data directories (see [Install & Build](Install-and-Build.md)) |
 | `--profile NAME` | audit, plan, apply | profile to select; the special name `all` selects every rule |
 | `--role ROLE` | audit, plan, apply | server role; validated against [known roles](Server-Roles.md), default `generic-server` |
-| `--json` | detect, audit, plan, rules list, profile list, history, show | machine-readable output (never colored) |
+| `--json` | detect, audit, verify, plan, rules list, profile list, history, show | machine-readable output (never colored) |
 | `--no-color` | all human-readable output | disable ANSI styling for a single run |
 | `--dry-run` | plan, apply | preview; for `apply` no transaction state is persisted |
 | `--safe` | apply | keep only items accepted by the centralized safety policy (see [Safety Model](Safety-Model.md)) |
@@ -75,7 +120,9 @@ for `TERM=dumb`, and when any of the standard signals apply:
 - `CNAAX_NO_COLOR=1` does the same, scoped to CNAAX.
 - `CLICOLOR=0` disables color.
 - `CNAAX_COLOR=1` or `CLICOLOR_FORCE=1` force color on, even when the output
-  is not a terminal (useful for pagers/`grep --color=always` pipelines).
+  is not a terminal (useful for pagers or `grep --color=always` pipelines).
+
+JSON output is never colored, regardless of these variables.
 
 ## Exit codes
 
@@ -85,13 +132,18 @@ for `TERM=dumb`, and when any of the standard signals apply:
 | `1` | runtime error (invalid role, unreadable data, failed transaction, …) |
 | `2` | usage error (unknown command, missing positional argument) |
 
+An audit that finds failures is a successful audit. Automation should parse
+the report or JSON, not rely on the exit code, to decide whether controls
+failed.
+
 ## JSON output shapes
 
-- `detect —json` → `SystemSnapshot` (os, kernel, systemd, package manager,
+- `detect --json` → `SystemSnapshot` (os, kernel, systemd, package manager,
   services, users, firewall, ssh, MAC, filesystems, `collected_at`).
 - `audit --json` → `AuditReport`: `generated_at`, `system`, `profile`, `role`,
   `results[]`, `summary` (per-status counts + per-severity finding counts),
-  `categories[]`, `score` (0–100).
+  `categories[]`, `score` (0–100). `verify` is the same audit pass, so
+  `verify --json` emits the identical shape.
 - `plan --json` → array of `PlanItem` (rule, check, actions, affected files /
   services, warnings, confirmation flag).
 - `history --json` → array of `Transaction`.
@@ -124,3 +176,10 @@ Run audits with `sudo` (or as root) for full fidelity: SSH main config, CNI
 directories, and some firewall state are unreadable to unprivileged users.
 Without privileges, checks fall back to sshd built-in defaults and clearly
 report the limitation.
+
+## See also
+
+- [Server Roles](Server-Roles.md) — valid roles and strict validation
+- [Profiles](Profiles.md) — how `--profile` resolves
+- [Safety Model](Safety-Model.md) — what `--safe` keeps
+- [Transactions & Rollback](Transactions-and-Rollback.md) — `history`, `show`, `rollback`

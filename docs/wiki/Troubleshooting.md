@@ -1,3 +1,17 @@
+<p align="center">
+  <a href="index.html">
+    <img src="assets/cnaax-logo.png" alt="CNAAX — Security Audit &amp; Hardening" width="420">
+  </a>
+</p>
+
+<p align="center">
+  <strong>CNAAX Wiki</strong> ·
+  <a href="index.html">Home</a> ·
+  <a href="fa/Troubleshooting.md" lang="fa" dir="rtl">فارسی</a>
+</p>
+
+---
+
 # Troubleshooting
 
 ## "unknown server role …"
@@ -63,3 +77,52 @@ Rules/profiles are resolved as `--flags` → env vars (`CNAAX_RULES_DIR` /
 locations (`/usr/share/cnaax` for root, `~/.local/share/cnaax` else). Running
 from a repository checkout silently prefers the checkout — that is a dev
 convenience, not a bug.
+
+## Installer and uninstaller issues
+
+| Symptom | Explanation | Action |
+|---------|-------------|--------|
+| `--no-build requires ./bin/cnaax` | No prebuilt artifact | `make build` or omit `--no-build` |
+| `already contains N non-CNAAX file(s)` | The data directory has foreign files and no CNAAX manifest | Use a dedicated `--data-dir` |
+| `cannot write install manifest` | The state directory is not writable | Fix permissions or choose `--state-dir` |
+| Uninstall cannot find the installation | Default state directory differs from install time | Pass `--state-dir` (and `--bin-dir`/`--data-dir` if needed) |
+| State remains after uninstall | Preserved for rollback by design | `make uninstall-purge` or `--purge --yes` |
+| Path with spaces misbehaved | Fixed in current scripts; old versions split on spaces | Update the scripts |
+
+## TUI looks wrong
+
+- Below `46 × 10` the TUI shows a resize notice instead of a cramped frame.
+- If color is missing, check `NO_COLOR`, `TERM=dumb`, and `--no-color`.
+- If keys do nothing, make sure the terminal has focus and is not in a
+  multiplexer copy mode.
+- `q` is armed on the first press and quits on the second; `Ctrl-C` quits
+  immediately.
+
+## "Why is a rule NOT_APPLICABLE?"
+
+Three independent reasons, checked in order:
+
+1. the platform is not in `supported_platforms`;
+2. the selected role is not allowed or is explicitly excluded;
+3. a required facility (`openssh-server`, `systemd`) is absent.
+
+The report's details string tells you which one applied.
+
+## Still stuck?
+
+Collect the following before asking for help:
+
+```sh
+cnaax version
+cnaax detect --json > snapshot.json
+cnaax audit --profile standard --json > audit.json
+cnaax history --json > history.json
+```
+
+Do not paste secrets or full configuration files into public issues.
+
+## See also
+
+- [Install & Build](Install-and-Build.md) — installer details
+- [CLI Reference](CLI-Reference.md) — flags and exit codes
+- [Safety Model](Safety-Model.md) — lock and confirmation behavior

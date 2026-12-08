@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-lang="en" data-theme="cream">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CNAAX Wiki · Security Audit &amp; Hardening</title>
+  <meta name="description" content="CNAAX 1.2 documentation: a data-driven Linux security auditing and hardening engine with YAML rules, profiles, server roles, verified changes, and rollback. Bilingual English and Persian wiki.">
+  <meta name="theme-color" content="#FAF0DF">
+  <link rel="icon" href="assets/cnaax-logo.png" type="image/png">
+  <link rel="stylesheet" href="assets/wiki.css">
+  <script>
+    /* Apply the saved language/theme before first paint to avoid a flash. */
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var t = params.get("theme") || localStorage.getItem("cnaax-wiki-theme");
+        if (t === "night" || t === "cream") document.documentElement.dataset.theme = t;
+        var l = params.get("lang") || localStorage.getItem("cnaax-wiki-lang");
+        if (l === "fa" || l === "en") {
+          document.documentElement.dataset.lang = l;
+          document.documentElement.lang = l;
+          document.documentElement.dir = l === "fa" ? "rtl" : "ltr";
+        }
+      } catch (e) { /* storage may be unavailable */ }
+    })();
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="CNAAX wiki home">
+        <span class="logo-badge">
+          <img src="assets/cnaax-logo.png" alt="CNAAX Shield-X wordmark"
+               width="1254" height="313" decoding="async" fetchpriority="high">
+        </span>
+        <span class="brand-text">
+          <strong>CNAAX</strong>
+          <small>
+            <span class="en">Security Audit &amp; Hardening</span>
+            <span class="fa" lang="fa">ممیزی و سخت‌سازی امنیت</span>
+          </small>
+        </span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a href="#overview"><span class="en">Overview</span><span class="fa">نمای کلی</span></a>
+        <a href="#workflow"><span class="en">Workflow</span><span class="fa">گردش کار</span></a>
+        <a href="#topics"><span class="en">Topics</span><span class="fa">موضوع‌ها</span></a>
+        <a href="#quickstart"><span class="en">Quick start</span><span class="fa">شروع سریع</span></a>
+        <a href="Install-and-Build.md" data-href-en="Install-and-Build.md" data-href-fa="fa/Install-and-Build.md">
+          <span class="en">Install</span><span class="fa">نصب</span>
+        </a>
+        <a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" type="button" data-lang-toggle aria-pressed="false" aria-label="Switch to Persian">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9Z"></path>
+          </svg>
+          <span class="label-when-en">فارسی</span>
+          <span class="label-when-fa">English</span>
+        </button>
+
+        <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to night theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
+          </svg>
+          <span class="btn-text label-when-en theme-when-cream">Night</span>
+          <span class="btn-text label-when-en theme-when-night">Cream</span>
+          <span class="btn-text label-when-fa theme-when-cream">شب</span>
+          <span class="btn-text label-when-fa theme-when-night">کرم</span>
+        </button>
+
+        <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================================================================ HERO -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="en">CNAAX 1.2 · Linux security foundation</span>
+            <span class="fa">CNAAX 1.2 · بنیاد امنیت لینوکس</span>
+          </p>
+
+          <h1>
+            <span class="en">Security you can audit.<br><span class="outline">Fixes you can undo.</span></span>
+            <span class="fa">امنیتی که می‌توانید ممیزی کنید.<br><span class="outline">تغییراتی که می‌توانید بازگردانید.</span></span>
+          </h1>
+
+          <p class="lede">
+            <span class="en">CNAAX is a structured, data-driven auditing and hardening engine — not a loose collection of shell commands. YAML rules, inheritable profiles, server roles, explicit plans, verified changes, and transaction-scoped rollback.</span>
+            <span class="fa">CNAAX یک موتور ساخت‌یافته و داده‌محور برای ممیزی و سخت‌سازی است؛ نه مجموعه‌ای پراکنده از فرمان‌های پوسته. قواعد YAML، پروفایل‌های ارث‌بر، نقش‌های سرور، برنامه‌های صریح، تغییرات تأییدشده و بازگردانی در محدوده تراکنش.</span>
+          </p>
+
+          <div class="hero-badges" aria-label="Project facts">
+            <span class="pill pill--solid"><span class="dot"></span>v1.2</span>
+            <span class="pill">Go 1.24+</span>
+            <span class="pill">systemd Linux</span>
+            <span class="pill">MIT</span>
+          </div>
+
+          <div class="hero-cta">
+            <a class="btn btn--primary" href="Architecture.md" data-href-en="Architecture.md" data-href-fa="fa/Architecture.md">
+              <span class="en">Start with the architecture</span><span class="fa">شروع با معماری</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="btn" href="Install-and-Build.md" data-href-en="Install-and-Build.md" data-href-fa="fa/Install-and-Build.md">
+              <span class="en">Install &amp; build</span><span class="fa">نصب و ساخت</span>
+            </a>
+          </div>
+
+          <div class="hero-code" aria-label="Quick command preview">
+            <header aria-hidden="true"><span></span><span></span><span></span></header>
+            <pre><code><span class="c"># inspect, then decide</span>
+<span class="p">$</span> cnaax detect
+<span class="p">$</span> cnaax audit --profile standard --role web-server
+<span class="p">$</span> sudo cnaax plan --profile strict --dry-run
+<span class="p">$</span> sudo cnaax apply --profile standard --safe
+<span class="c"># every change is a transaction you can roll back</span></code></pre>
+          </div>
+        </div>
+
+        <figure class="logo-stage">
+          <img src="assets/cnaax-logo.png" alt="CNAAX Shield-X wordmark" width="1254" height="313" decoding="async">
+          <figcaption>
+            <span class="en">Audit · Plan · Apply · Verify · Rollback</span>
+            <span class="fa" lang="fa">ممیزی · برنامه · اعمال · تأیید · بازگردانی</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- =============================================================== STATS -->
+    <section class="stats" aria-label="CNAAX at a glance">
+      <div class="wrap stats-grid">
+        <div class="stat">
+          <b>12</b>
+          <span><span class="en">Audit rules</span><span class="fa">قاعده ممیزی</span></span>
+        </div>
+        <div class="stat">
+          <b>09</b>
+          <span><span class="en">Shipped profiles</span><span class="fa">پروفایل همراه</span></span>
+        </div>
+        <div class="stat">
+          <b>07</b>
+          <span><span class="en">Server roles</span><span class="fa">نقش سرور</span></span>
+        </div>
+        <div class="stat">
+          <b>100%</b>
+          <span><span class="en">Data-driven rules</span><span class="fa">قواعد داده‌محور</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ OVERVIEW -->
+    <section class="section" id="overview">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker"><span class="en">01 · Overview</span><span class="fa">۰۱ · نمای کلی</span></p>
+            <h2>
+              <span class="en">A security engine,<br>not a script collection.</span>
+              <span class="fa">یک موتور امنیتی،<br>نه مجموعه‌ای از اسکریپت‌ها.</span>
+            </h2>
+          </div>
+          <p>
+            <span class="en">CNAAX separates policy from mechanism. Rules and profiles are data; the engine owns evaluation, planning, mutation, verification, and rollback. The CLI never makes a security decision on its own.</span>
+            <span class="fa">CNAAX سیاست را از سازوکار جدا می‌کند. قواعد و پروفایل‌ها داده هستند؛ موتور مسئول ارزیابی، برنامه‌ریزی، تغییر، تأیید و بازگردانی است. خط فرمان هرگز خودبه‌خود تصمیم امنیتی نمی‌گیرد.</span>
+          </p>
+        </div>
+
+        <div class="bilingual reveal">
+          <div class="en" lang="en">
+            <h3><span class="flag">EN</span> What CNAAX is</h3>
+            <p>CNAAX audits a Linux host against YAML-defined controls, groups those controls into inheritable profiles, and filters them through server roles so a control never contradicts the machine's purpose.</p>
+            <p>When something fails, it builds an explicit plan with typed actions, affected files and services, risk metadata, confirmation requirements, and rollback availability. Applying a plan is locked, backed up, verified, and recorded as a transaction.</p>
+            <ul class="lede-list">
+              <li>Data-driven rules and profiles — no Go changes to add a control.</li>
+              <li>Honest statuses: PASS, FAIL, WARN, N/A, UNSUPPORTED, ERROR, SKIPPED.</li>
+              <li>Restriction-only permission fixes; CNAAX never widens access.</li>
+              <li>Every mutation is reversible from recorded backups.</li>
+            </ul>
+          </div>
+          <div class="fa" lang="fa" dir="rtl">
+            <h3><span class="flag">FA</span> CNAAX چیست</h3>
+            <p>CNAAX یک میزبان لینوکس را بر پایه کنترل‌های تعریف‌شده در YAML ممیزی می‌کند، آن کنترل‌ها را در پروفایل‌های ارث‌بر سازمان می‌دهد و از فیلتر نقش‌های سرور عبور می‌دهد تا هیچ کنترلی با هدف دستگاه در تضاد نباشد.</p>
+            <p>وقتی کنترلی شکست می‌خورد، برنامه‌ای صریح با کنش‌های نوع‌دار، فایل‌ها و سرویس‌های متأثر، فراداده ریسک، الزامات تأیید و امکان بازگردانی ساخته می‌شود. اعمال برنامه با قفل، پشتیبان‌گیری، تأیید و ثبت در قالب تراکنش انجام می‌شود.</p>
+            <ul class="lede-list">
+              <li>قواعد و پروفایل‌های داده‌محور — برای افزودن کنترل نیازی به تغییر Go نیست.</li>
+              <li>وضعیت‌های صادقانه: PASS، FAIL، WARN، N/A، UNSUPPORTED، ERROR، SKIPPED.</li>
+              <li>اصلاح مجوز فقط محدودکننده است؛ CNAAX هرگز دسترسی را باز نمی‌کند.</li>
+              <li>هر تغییر از پشتیبان‌های ثبت‌شده قابل بازگردانی است.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="split" style="margin-top: 1rem;">
+          <div class="panel reveal">
+            <h3><span class="mark">✓</span><span class="en">What it does</span><span class="fa">چه کارهایی می‌کند</span></h3>
+            <ul class="check-list">
+              <li><span class="en">Detects OS, kernel, packages, services, users, firewall, SSH, MAC, and mounts.</span><span class="fa">سیستم‌عامل، کرنل، بسته‌ها، سرویس‌ها، کاربران، فایروال، SSH، MAC و فایل‌سیستم‌ها را شناسایی می‌کند.</span></li>
+              <li><span class="en">Audits with structured rules and produces human or JSON reports.</span><span class="fa">با قواعد ساخت‌یافته ممیزی و گزارش انسانی یا JSON تولید می‌کند.</span></li>
+              <li><span class="en">Plans remediations with explicit safety metadata and dry-run preview.</span><span class="fa">اصلاحات را با فراداده ایمنی صریح و پیش‌نمایش dry-run برنامه‌ریزی می‌کند.</span></li>
+              <li><span class="en">Applies a small, controlled set of changes with backups and verification.</span><span class="fa">مجموعه‌ای کوچک و کنترل‌شده از تغییرات را با پشتیبان و تأیید اعمال می‌کند.</span></li>
+              <li><span class="en">Records transactions and rolls them back on demand.</span><span class="fa">تراکنش‌ها را ثبت و در صورت درخواست بازگردانی می‌کند.</span></li>
+            </ul>
+          </div>
+          <div class="panel reveal">
+            <h3><span class="mark">×</span><span class="en">What it does not claim</span><span class="fa">چه ادعایی نمی‌کند</span></h3>
+            <ul class="check-list cross">
+              <li><span class="en">That a passing audit means the system is secure.</span><span class="fa">اینکه قبولی در ممیزی به معنای امن بودن سیستم است.</span></li>
+              <li><span class="en">Full CIS, STIG, or regulatory compliance.</span><span class="fa">انطباق کامل با CIS، STIG یا الزامات مقرراتی.</span></li>
+              <li><span class="en">Package vulnerability intelligence or remote fleet management.</span><span class="fa">هوش آسیب‌پذیری بسته‌ها یا مدیریت متمرکز ناوگان راه دور.</span></li>
+              <li><span class="en">That lockout heuristics are a guarantee rather than risk reduction.</span><span class="fa">اینکه معیارهای قفل‌شدن تضمین باشند، نه کاهش ریسک.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ WORKFLOW -->
+    <section class="section" id="workflow">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker"><span class="en">02 · Workflow</span><span class="fa">۰۲ · گردش کار</span></p>
+            <h2><span class="en">Five deliberate steps.</span><span class="fa">پنج گام سنجیده.</span></h2>
+          </div>
+          <p>
+            <span class="en">Nothing is mutated until the plan is visible, the risks are explained, and the operator confirms. Failure is conservative: the first hard error stops the run.</span>
+            <span class="fa">تا زمانی که برنامه دیده نشود، ریسک‌ها توضیح داده نشوند و اپراتور تأیید نکند، هیچ تغییری اعمال نمی‌شود. شکست محافظه‌کارانه است: نخستین خطای سخت اجرا را متوقف می‌کند.</span>
+          </p>
+        </div>
+
+        <div class="workflow">
+          <article class="step reveal">
+            <h3><span class="en">Detect</span><span class="fa">شناسایی</span></h3>
+            <p><span class="en">Collect a read-only system snapshot.</span><span class="fa">جمع‌آوری عکس وضعیت فقط‌خواندنی سیستم.</span></p>
+            <span class="cmd">cnaax detect</span>
+          </article>
+          <article class="step reveal">
+            <h3><span class="en">Audit</span><span class="fa">ممیزی</span></h3>
+            <p><span class="en">Evaluate every selected rule in order.</span><span class="fa">ارزیابی هر قاعده انتخاب‌شده به‌ترتیب.</span></p>
+            <span class="cmd">cnaax audit</span>
+          </article>
+          <article class="step reveal">
+            <h3><span class="en">Plan</span><span class="fa">برنامه‌ریزی</span></h3>
+            <p><span class="en">Build typed actions, warnings, and rollback metadata.</span><span class="fa">ساخت کنش‌های نوع‌دار، هشدارها و فراداده بازگردانی.</span></p>
+            <span class="cmd">cnaax plan --dry-run</span>
+          </article>
+          <article class="step reveal">
+            <h3><span class="en">Apply</span><span class="fa">اعمال</span></h3>
+            <p><span class="en">Lock, back up, mutate, verify — inside a transaction.</span><span class="fa">قفل، پشتیبان، تغییر و تأیید — درون یک تراکنش.</span></p>
+            <span class="cmd">cnaax apply --safe</span>
+          </article>
+          <article class="step reveal">
+            <h3><span class="en">Verify / Roll back</span><span class="fa">تأیید / بازگردانی</span></h3>
+            <p><span class="en">Re-run checks; restore backups when requested.</span><span class="fa">اجرای دوباره بررسی‌ها؛ بازگردانی پشتیبان‌ها در صورت درخواست.</span></p>
+            <span class="cmd">cnaax rollback &lt;id&gt;</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== TOPICS -->
+    <section class="section" id="topics">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker"><span class="en">03 · Wiki topics</span><span class="fa">۰۳ · موضوع‌های ویکی</span></p>
+            <h2><span class="en">Everything, in both languages.</span><span class="fa">همه‌چیز، به هر دو زبان.</span></h2>
+          </div>
+          <p>
+            <span class="en">Every topic has a complete English page and an equivalent Persian page. Use the language toggle, or jump directly with the small language link on any card.</span>
+            <span class="fa">هر موضوع یک صفحه کامل انگلیسی و یک صفحه معادل فارسی دارد. از کلید تغییر زبان استفاده کنید یا با پیوند کوچک زبان روی هر کارت مستقیم بروید.</span>
+          </p>
+        </div>
+
+        <div class="topic-grid">
+          <!-- 01 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">01</span><span class="fa">۰۱</span></span><span class="tag"><span class="en">Engine</span><span class="fa">موتور</span></span></div>
+            <h3><span class="en">Architecture</span><span class="fa">معماری</span></h3>
+            <p><span class="en">Layered CLI → application → engine → system abstraction, with the evaluation, planning, and apply pipelines.</span><span class="fa">لایه‌های CLI ← برنامه ← موتور ← انتزاع سیستم، همراه با خط لوله‌های ارزیابی، برنامه‌ریزی و اعمال.</span></p>
+            <div class="card-links">
+              <a href="Architecture.md" data-href-en="Architecture.md" data-href-fa="fa/Architecture.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/Architecture.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="Architecture.md">English ↗</a>
+            </div>
+          </article>
+
+          <!-- 02 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">02</span><span class="fa">۰۲</span></span><span class="tag"><span class="en">Operations</span><span class="fa">عملیات</span></span></div>
+            <h3><span class="en">Install &amp; Build</span><span class="fa">نصب و ساخت</span></h3>
+            <p><span class="en">Installer and uninstaller, make targets, manifests, directory layout, PATH hints, and purge semantics.</span><span class="fa">نصب‌کننده و حذف‌کننده، اهداف make، مانیفست‌ها، چیدمان مسیرها، راهنمای PATH و معنای پاک‌سازی.</span></p>
+            <div class="card-links">
+              <a href="Install-and-Build.md" data-href-en="Install-and-Build.md" data-href-fa="fa/Install-and-Build.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/Install-and-Build.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="Install-and-Build.md">English ↗</a>
+            </div>
+          </article>
+
+          <!-- 03 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">03</span><span class="fa">۰۳</span></span><span class="tag"><span class="en">Reference</span><span class="fa">مرجع</span></span></div>
+            <h3><span class="en">CLI Reference</span><span class="fa">مرجع خط فرمان</span></h3>
+            <p><span class="en">Every command, flag, exit code, TUI key, JSON output shape, color rule, and the score model.</span><span class="fa">همه فرمان‌ها، پرچم‌ها، کدهای خروج، کلیدهای TUI، ساختار خروجی JSON، قاعده رنگ و مدل امتیاز.</span></p>
+            <div class="card-links">
+              <a href="CLI-Reference.md" data-href-en="CLI-Reference.md" data-href-fa="fa/CLI-Reference.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/CLI-Reference.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="CLI-Reference.md">English ↗</a>
+            </div>
+          </article>
+
+          <!-- 04 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">04</span><span class="fa">۰۴</span></span><span class="tag"><span class="en">Data</span><span class="fa">داده</span></span></div>
+            <h3><span class="en">Rules &amp; Handlers</span><span class="fa">قواعد و هندلرها</span></h3>
+            <p><span class="en">The rule YAML schema, load-time validation, check and remediation handlers, parameters, and how to add a rule.</span><span class="fa">ساختار YAML قاعده، اعتبارسنجی هنگام بارگذاری، هندلرهای بررسی و اصلاح، پارامترها و نحوه افزودن قاعده.</span></p>
+            <div class="card-links">
+              <a href="Rules-and-Handlers.md" data-href-en="Rules-and-Handlers.md" data-href-fa="fa/Rules-and-Handlers.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/Rules-and-Handlers.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="Rules-and-Handlers.md">English ↗</a>
+            </div>
+          </article>
+
+          <!-- 05 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">05</span><span class="fa">۰۵</span></span><span class="tag"><span class="en">Catalog</span><span class="fa">فهرست</span></span></div>
+            <h3><span class="en">Rule Catalog</span><span class="fa">فهرست قواعد</span></h3>
+            <p><span class="en">All 12 shipped controls with severity, change risk, lockout risk, remediation status, and profile membership.</span><span class="fa">هر ۱۲ کنترل همراه با شدت، ریسک تغییر، ریسک قفل‌شدن، وضعیت اصلاح و عضویت در پروفایل.</span></p>
+            <div class="card-links">
+              <a href="Rule-Catalog.md" data-href-en="Rule-Catalog.md" data-href-fa="fa/Rule-Catalog.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/Rule-Catalog.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="Rule-Catalog.md">English ↗</a>
+            </div>
+          </article>
+
+          <!-- 06 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">06</span><span class="fa">۰۶</span></span><span class="tag"><span class="en">Data</span><span class="fa">داده</span></span></div>
+            <h3><span class="en">Profiles</span><span class="fa">پروفایل‌ها</span></h3>
+            <p><span class="en">Inheritance, cycle-safe resolution, the shipped profile matrix, effective rule counts, and custom profiles.</span><span class="fa">ارث‌بری، حل ایمن در برابر چرخه، ماتریس پروفایل‌های همراه، شمار قواعد مؤثر و پروفایل‌های سفارشی.</span></p>
+            <div class="card-links">
+              <a href="Profiles.md" data-href-en="Profiles.md" data-href-fa="fa/Profiles.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/Profiles.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="Profiles.md">English ↗</a>
+            </div>
+          </article>
+
+          <!-- 07 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">07</span><span class="fa">۰۷</span></span><span class="tag"><span class="en">Policy</span><span class="fa">سیاست</span></span></div>
+            <h3><span class="en">Server Roles</span><span class="fa">نقش‌های سرور</span></h3>
+            <p><span class="en">Seven roles, allow/exclude semantics, strict validation, and how roles differ from profiles.</span><span class="fa">هفت نقش، معنای مجاز/مستثنی، اعتبارسنجی سخت‌گیرانه و تفاوت نقش با پروفایل.</span></p>
+            <div class="card-links">
+              <a href="Server-Roles.md" data-href-en="Server-Roles.md" data-href-fa="fa/Server-Roles.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/Server-Roles.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="Server-Roles.md">English ↗</a>
+            </div>
+          </article>
+
+          <!-- 08 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">08</span><span class="fa">۰۸</span></span><span class="tag"><span class="en">Safety</span><span class="fa">ایمنی</span></span></div>
+            <h3><span class="en">Safety Model</span><span class="fa">مدل ایمنی</span></h3>
+            <p><span class="en">Safe-mode gate, confirmation rules, lockout heuristics, restriction-only remediation, and concurrency locking.</span><span class="fa">دروازه حالت ایمن، قواعد تأیید، معیارهای قفل‌شدن، اصلاح محدودکننده و قفل هم‌زمانی.</span></p>
+            <div class="card-links">
+              <a href="Safety-Model.md" data-href-en="Safety-Model.md" data-href-fa="fa/Safety-Model.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/Safety-Model.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="Safety-Model.md">English ↗</a>
+            </div>
+          </article>
+
+          <!-- 09 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">09</span><span class="fa">۰۹</span></span><span class="tag"><span class="en">State</span><span class="fa">وضعیت</span></span></div>
+            <h3><span class="en">Transactions &amp; Rollback</span><span class="fa">تراکنش‌ها و بازگردانی</span></h3>
+            <p><span class="en">Lifecycle and statuses, hashed backups, post-apply verification, crash safety, and rollback guarantees and limits.</span><span class="fa">چرخه عمر و وضعیت‌ها، پشتیبان‌های هش‌دار، تأیید پس از اعمال، ایمنی در برابر کرش و تضمین‌ها و محدودیت‌های بازگردانی.</span></p>
+            <div class="card-links">
+              <a href="Transactions-and-Rollback.md" data-href-en="Transactions-and-Rollback.md" data-href-fa="fa/Transactions-and-Rollback.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/Transactions-and-Rollback.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="Transactions-and-Rollback.md">English ↗</a>
+            </div>
+          </article>
+
+          <!-- 10 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">10</span><span class="fa">۱۰</span></span><span class="tag"><span class="en">Help</span><span class="fa">راهنما</span></span></div>
+            <h3><span class="en">Troubleshooting</span><span class="fa">عیب‌یابی</span></h3>
+            <p><span class="en">Role and profile errors, privilege differences, stale locks, rollback surprises, and why scores move.</span><span class="fa">خطاهای نقش و پروفایل، تفاوت دسترسی، قفل‌های کهنه، شگفتی‌های بازگردانی و دلیل تغییر امتیاز.</span></p>
+            <div class="card-links">
+              <a href="Troubleshooting.md" data-href-en="Troubleshooting.md" data-href-fa="fa/Troubleshooting.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/Troubleshooting.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="Troubleshooting.md">English ↗</a>
+            </div>
+          </article>
+
+          <!-- 11 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">11</span><span class="fa">۱۱</span></span><span class="tag"><span class="en">Build</span><span class="fa">ساخت</span></span></div>
+            <h3><span class="en">Development</span><span class="fa">توسعه</span></h3>
+            <p><span class="en">Go 1.24+, package layout, tests and check scripts, adding rules and profiles, and the contribution workflow.</span><span class="fa">Go 1.24+، چیدمان بسته‌ها، تست‌ها و اسکریپت‌های بررسی، افزودن قاعده و پروفایل و روند مشارکت.</span></p>
+            <div class="card-links">
+              <a href="Development.md" data-href-en="Development.md" data-href-fa="fa/Development.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/Development.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="Development.md">English ↗</a>
+            </div>
+          </article>
+
+          <!-- 12 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">12</span><span class="fa">۱۲</span></span><span class="tag"><span class="en">Help</span><span class="fa">راهنما</span></span></div>
+            <h3><span class="en">FAQ</span><span class="fa">پرسش‌های متداول</span></h3>
+            <p><span class="en">Installation, privileges, safe mode, JSON output, TUI limits, supported systems, and rollback questions.</span><span class="fa">نصب، دسترسی‌ها، حالت ایمن، خروجی JSON، محدودیت‌های TUI، سیستم‌های پشتیبانی‌شده و پرسش‌های بازگردانی.</span></p>
+            <div class="card-links">
+              <a href="FAQ.md" data-href-en="FAQ.md" data-href-fa="fa/FAQ.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/FAQ.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="FAQ.md">English ↗</a>
+            </div>
+          </article>
+
+          <!-- 13 -->
+          <article class="card reveal">
+            <div class="card-top"><span class="card-num"><span class="en">13</span><span class="fa">۱۳</span></span><span class="tag"><span class="en">Reference</span><span class="fa">مرجع</span></span></div>
+            <h3><span class="en">Glossary</span><span class="fa">واژه‌نامه</span></h3>
+            <p><span class="en">Rule, profile, role, finding, plan item, handler, snapshot, transaction, lockout risk — defined precisely.</span><span class="fa">قاعده، پروفایل، نقش، یافته، آیتم برنامه، هندلر، عکس وضعیت، تراکنش و ریسک قفل‌شدن — با تعریف دقیق.</span></p>
+            <div class="card-links">
+              <a href="Glossary.md" data-href-en="Glossary.md" data-href-fa="fa/Glossary.md"><span class="en">Read</span><span class="fa">مطالعه</span> <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="mini-lang en" href="fa/Glossary.md" lang="fa">فارسی ↗</a>
+              <a class="mini-lang fa" href="Glossary.md">English ↗</a>
+            </div>
+          </article>
+        </div>
+
+        <noscript>
+          <p class="note" style="margin-top: 1rem;">
+            <span class="en"><strong>JavaScript is disabled.</strong> Use the language links on each card
+            (فارسی / English). Every page has a complete counterpart.</span>
+            <span class="fa">جاوااسکریپت غیرفعال است. از پیوندهای زبان روی هر کارت
+            (فارسی / English) استفاده کنید. هر صفحه یک نسخه کامل در زبان دیگر دارد.</span>
+          </p>
+        </noscript>
+      </div>
+    </section>
+
+    <!-- ========================================================== QUICK START -->
+    <section class="section" id="quickstart">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker"><span class="en">04 · Quick start</span><span class="fa">۰۴ · شروع سریع</span></p>
+            <h2><span class="en">From zero to a verified change.</span><span class="fa">از صفر تا یک تغییر تأییدشده.</span></h2>
+          </div>
+          <p>
+            <span class="en">Build once, audit freely, and only then decide. Privileged commands are explicit; nothing is applied by an audit or by the TUI.</span>
+            <span class="fa">یک‌بار بسازید، آزادانه ممیزی کنید و تنها پس از آن تصمیم بگیرید. فرمان‌های دسترسی‌دار صریح‌اند؛ نه ممیزی و نه TUI چیزی را اعمال نمی‌کنند.</span>
+          </p>
+        </div>
+
+        <div class="quick-grid">
+          <div class="code-card reveal">
+            <header>
+              <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <b>bash · cnaax 1.2</b>
+              <button class="copy-btn" type="button" data-copy="quick-code"><span class="en">Copy</span><span class="fa">کپی</span></button>
+            </header>
+            <pre id="quick-code"><code><span class="c"># 1 · build and install (Go 1.24+)</span>
+sudo make install
+
+<span class="c"># 2 · inspect and audit (read-only)</span>
+cnaax detect
+cnaax audit --profile standard --role web-server
+cnaax audit --profile strict --json &gt; audit.json
+cnaax tui
+
+<span class="c"># 3 · preview, then apply a verified change</span>
+sudo cnaax plan --profile strict --dry-run
+sudo cnaax apply --profile standard --safe
+
+<span class="c"># 4 · inspect and undo</span>
+sudo cnaax history
+sudo cnaax show &lt;transaction-id&gt;
+sudo cnaax rollback &lt;transaction-id&gt;
+
+<span class="c"># 5 · remove the tool, keep rollback state</span>
+sudo make uninstall</code></pre>
+          </div>
+
+          <div class="quick-notes">
+            <div class="note reveal">
+              <h3><span class="en">Fidelity</span><span class="fa">دقت</span></h3>
+              <p><span class="en">Run audits with <code>sudo</code> for full fidelity: SSH main config, CNI directories, and some firewall state are unreadable to unprivileged users. Limitations are reported, never hidden.</span><span class="fa">برای دقت کامل، ممیزی را با <code>sudo</code> اجرا کنید: پیکربندی اصلی SSH، پوشه‌های CNI و بخشی از وضعیت فایروال برای کاربران بدون دسترسی قابل خواندن نیستند. محدودیت‌ها گزارش می‌شوند و پنهان نمی‌مانند.</span></p>
+            </div>
+            <div class="note reveal">
+              <h3><span class="en">The TUI is read-only</span><span class="fa">TUI فقط‌خواندنی است</span></h3>
+              <p><span class="en">The dashboard opens over the same data as the CLI. It never applies changes. Use <kbd>Tab</kbd> to switch views, <kbd>f</kbd> to filter, and <kbd>?</kbd> for the full key map.</span><span class="fa">داشبورد روی همان داده‌های CLI باز می‌شود و هرگز تغییری اعمال نمی‌کند. با <kbd>Tab</kbd> نماها را عوض کنید، با <kbd>f</kbd> فیلتر کنید و با <kbd>?</kbd> نقشه کامل کلیدها را ببینید.</span></p>
+            </div>
+            <div class="note reveal">
+              <h3><span class="en">State survives uninstall</span><span class="fa">وضعیت پس از حذف می‌ماند</span></h3>
+              <p><span class="en">Transactions and backups stay in the state directory so applied changes remain reversible. <code>make uninstall-purge</code> discards them after confirmation.</span><span class="fa">تراکنش‌ها و پشتیبان‌ها در پوشه وضعیت می‌مانند تا تغییرات اعمال‌شده قابل بازگردانی بمانند. <code>make uninstall-purge</code> پس از تأیید آن‌ها را حذف می‌کند.</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ PLATFORMS -->
+    <section class="section" id="platforms">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker"><span class="en">05 · Scope</span><span class="fa">۰۵ · دامنه</span></p>
+            <h2><span class="en">Supported surfaces and honest limits.</span><span class="fa">سطوح پشتیبانی‌شده و محدودیت‌های صادقانه.</span></h2>
+          </div>
+          <p>
+            <span class="en">CNAAX 1.2 targets modern systemd-based Linux hosts. Anything outside the supported surface is reported explicitly instead of being guessed.</span>
+            <span class="fa">CNAAX 1.2 میزبان‌های مدرن لینوکس مبتنی بر systemd را هدف می‌گیرد. هر چیزی خارج از سطح پشتیبانی، به‌جای حدس زدن، صریحاً گزارش می‌شود.</span>
+          </p>
+        </div>
+
+        <div class="split">
+          <div class="panel reveal">
+            <h3><span class="mark">✓</span><span class="en">Supported</span><span class="fa">پشتیبانی‌شده</span></h3>
+            <ul class="check-list">
+              <li><span class="en">Debian and Ubuntu</span><span class="fa">دبیان و اوبونتو</span></li>
+              <li><span class="en">Fedora</span><span class="fa">فدورا</span></li>
+              <li><span class="en">RHEL-compatible distributions</span><span class="fa">توزیع‌های سازگار با RHEL</span></li>
+              <li><span class="en">systemd services and journald</span><span class="fa">سرویس‌های systemd و journald</span></li>
+              <li><span class="en">sshd with drop-in support</span><span class="fa">sshd با پشتیبانی drop-in</span></li>
+              <li><span class="en">sysctl, file permissions, UID 0, firewall detection</span><span class="fa">sysctl، مجوز فایل، UID صفر و شناسایی فایروال</span></li>
+            </ul>
+          </div>
+          <div class="panel reveal">
+            <h3><span class="mark">!</span><span class="en">Deliberately limited in 1.2</span><span class="fa">محدودیت‌های آگاهانه در ۱.۲</span></h3>
+            <ul class="check-list cross">
+              <li><span class="en">Firewall remediation is audit-first only.</span><span class="fa">اصلاح فایروال فعلاً فقط ممیزی است.</span></li>
+              <li><span class="en">No package vulnerability intelligence.</span><span class="fa">هوش آسیب‌پذیری بسته‌ها وجود ندارد.</span></li>
+              <li><span class="en">No MAC policy generation.</span><span class="fa">تولید سیاست MAC وجود ندارد.</span></li>
+              <li><span class="en">No remote or multi-host execution.</span><span class="fa">اجرای راه دور یا چندمیزبانی وجود ندارد.</span></li>
+              <li><span class="en">TUI covers inspect and plan surfaces only.</span><span class="fa">TUI تنها سطوح بازرسی و برنامه‌ریزی را پوشش می‌دهد.</span></li>
+              <li><span class="en">No full CIS/STIG compliance claim.</span><span class="fa">ادعای انطباق کامل با CIS/STIG وجود ندارد.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== PRINCIPLES -->
+    <section class="section" id="principles">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker"><span class="en">06 · Principles</span><span class="fa">۰۶ · اصول</span></p>
+            <h2><span class="en">The rules CNAAX plays by.</span><span class="fa">قواعدی که CNAAX رعایت می‌کند.</span></h2>
+          </div>
+          <p>
+            <span class="en">These are engineering constraints, not marketing claims. They shape every handler, every transaction, and every error message.</span>
+            <span class="fa">این‌ها محدودیت‌های مهندسی هستند، نه ادعای تبلیغاتی. هر هندلر، هر تراکنش و هر پیام خطا را شکل می‌دهند.</span>
+          </p>
+        </div>
+
+        <div class="split">
+          <div class="panel reveal">
+            <h3><span class="mark"><span class="en">01</span><span class="fa">۰۱</span></span><span class="en">Data-driven</span><span class="fa">داده‌محور</span></h3>
+            <p style="color: var(--ink-soft); font-size: 0.9rem;"><span class="en">Rules, profiles, and role constraints are YAML. Adding a control never requires touching Go code, and validation rejects malformed data at load time.</span><span class="fa">قواعد، پروفایل‌ها و محدودیت نقش‌ها YAML هستند. افزودن کنترل نیازی به تغییر کد Go ندارد و اعتبارسنجی داده‌های ناسالم را هنگام بارگذاری رد می‌کند.</span></p>
+          </div>
+          <div class="panel reveal">
+            <h3><span class="mark"><span class="en">02</span><span class="fa">۰۲</span></span><span class="en">Explicit over silent</span><span class="fa">صریح، نه خاموش</span></h3>
+            <p style="color: var(--ink-soft); font-size: 0.9rem;"><span class="en">Unsupported platforms, inapplicable rules, missing privileges, and rollback failures are reported as first-class statuses — never dropped or smoothed over.</span><span class="fa">پلتفرم‌های پشتیبانی‌نشده، قواعد غیرقابل‌اعمال، نبود دسترسی و شکست بازگردانی به‌عنوان وضعیت درجه‌یک گزارش می‌شوند — هرگز حذف یا هموار نمی‌شوند.</span></p>
+          </div>
+          <div class="panel reveal">
+            <h3><span class="mark"><span class="en">03</span><span class="fa">۰۳</span></span><span class="en">Restrictive by default</span><span class="fa">محدودکننده به‌صورت پیش‌فرض</span></h3>
+            <p style="color: var(--ink-soft); font-size: 0.9rem;"><span class="en">Permission remediation only removes access: <code>current &amp; advertised</code>. A stricter file never gets loosened to match a catalog value.</span><span class="fa">اصلاح مجوز فقط دسترسی را حذف می‌کند: <code>current &amp; advertised</code>. فایلی که سخت‌گیرانه‌تر است هرگز برای رسیدن به مقدار کاتالوگ باز نمی‌شود.</span></p>
+          </div>
+          <div class="panel reveal">
+            <h3><span class="mark"><span class="en">04</span><span class="fa">۰۴</span></span><span class="en">Backup → apply → verify → rollback</span><span class="fa">پشتیبان ← اعمال ← تأیید ← بازگردانی</span></h3>
+            <p style="color: var(--ink-soft); font-size: 0.9rem;"><span class="en">Every mutation is backed up with content, mode, ownership, and SHA-256, then verified by re-running the rule's check. Failure restores the item immediately.</span><span class="fa">هر تغییر با محتوا، مجوز، مالکیت و SHA-256 پشتیبان‌گیری و سپس با اجرای دوباره بررسی قاعده تأیید می‌شود. شکست، آیتم را فوراً بازمی‌گرداند.</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== PALETTE -->
+    <section class="section" id="palette">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker"><span class="en">07 · Visual identity</span><span class="fa">۰۷ · هویت بصری</span></p>
+            <h2><span class="en">Black and cream. Nothing else.</span><span class="fa">سیاه و کرم. نه چیز دیگری.</span></h2>
+          </div>
+          <p>
+            <span class="en">The documentation uses exactly two brand colours. Depth, borders, and states are built from opacity and pattern, so the identity stays coherent in both themes and in print.</span>
+            <span class="fa">مستندات دقیقاً از دو رنگ برند استفاده می‌کند. عمق، حاشیه‌ها و حالت‌ها از شفافیت و الگو ساخته می‌شوند تا هویت در هر دو تم و در چاپ منسجم بماند.</span>
+          </p>
+        </div>
+
+        <div class="palette-grid">
+          <div class="swatch swatch--black reveal">
+            <b><span class="en">Black</span><span class="fa">سیاه</span></b>
+            <span>#080808</span>
+          </div>
+          <div class="swatch swatch--cream reveal">
+            <b><span class="en">Cream</span><span class="fa">کرم</span></b>
+            <span>#FAF0DF</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <span class="logo-badge">
+          <img src="assets/cnaax-logo.png" alt="CNAAX Shield-X wordmark" width="1254" height="313" loading="lazy" decoding="async">
+        </span>
+        <p>
+          <span class="en">A Linux security auditing and hardening foundation. Audit what you can see, change only what you can verify, and keep every change reversible.</span>
+          <span class="fa">بنیادی برای ممیزی و سخت‌سازی امنیت لینوکس. آنچه را می‌بینید ممیزی کنید، تنها چیزی را تغییر دهید که می‌توانید تأیید کنید و هر تغییر را قابل بازگردانی نگه دارید.</span>
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Wiki · English</h4>
+        <ul>
+          <li><a href="Architecture.md">Architecture</a></li>
+          <li><a href="Install-and-Build.md">Install &amp; Build</a></li>
+          <li><a href="CLI-Reference.md">CLI Reference</a></li>
+          <li><a href="Rules-and-Handlers.md">Rules &amp; Handlers</a></li>
+          <li><a href="Rule-Catalog.md">Rule Catalog</a></li>
+          <li><a href="Profiles.md">Profiles</a></li>
+          <li><a href="Server-Roles.md">Server Roles</a></li>
+          <li><a href="Safety-Model.md">Safety Model</a></li>
+          <li><a href="Transactions-and-Rollback.md">Transactions &amp; Rollback</a></li>
+          <li><a href="Troubleshooting.md">Troubleshooting</a></li>
+          <li><a href="Development.md">Development</a></li>
+          <li><a href="FAQ.md">FAQ</a></li>
+          <li><a href="Glossary.md">Glossary</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col" lang="fa" dir="rtl">
+        <h4>ویکی · فارسی</h4>
+        <ul>
+          <li><a href="fa/Architecture.md">معماری</a></li>
+          <li><a href="fa/Install-and-Build.md">نصب و ساخت</a></li>
+          <li><a href="fa/CLI-Reference.md">مرجع خط فرمان</a></li>
+          <li><a href="fa/Rules-and-Handlers.md">قواعد و هندلرها</a></li>
+          <li><a href="fa/Rule-Catalog.md">فهرست قواعد</a></li>
+          <li><a href="fa/Profiles.md">پروفایل‌ها</a></li>
+          <li><a href="fa/Server-Roles.md">نقش‌های سرور</a></li>
+          <li><a href="fa/Safety-Model.md">مدل ایمنی</a></li>
+          <li><a href="fa/Transactions-and-Rollback.md">تراکنش‌ها و بازگردانی</a></li>
+          <li><a href="fa/Troubleshooting.md">عیب‌یابی</a></li>
+          <li><a href="fa/Development.md">توسعه</a></li>
+          <li><a href="fa/FAQ.md">پرسش‌های متداول</a></li>
+          <li><a href="fa/Glossary.md">واژه‌نامه</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="wrap footer-bottom">
+      <span>© <span data-year>2026</span> CNAAX Contributors · MIT License</span>
+      <span class="mono">CNAAX 1.2 · #080808 / #FAF0DF</span>
+      <span>
+        <a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a>
+        ·
+        <a href="index.html">Wiki</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="assets/wiki.js" defer></script>
+</body>
+</html>

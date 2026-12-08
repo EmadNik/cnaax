@@ -1,3 +1,18 @@
+<p align="center">
+  <a href="docs/wiki/index.html">
+    <img src="docs/wiki/assets/cnaax-logo.png" alt="CNAAX — Security Audit &amp; Hardening" width="420">
+  </a>
+</p>
+
+<p align="center">
+  <strong>CNAAX Wiki</strong> ·
+  <a href="docs/wiki/index.html">Visual wiki (EN / فارسی)</a> ·
+  <a href="docs/wiki/Architecture.md">English</a> ·
+  <a href="docs/wiki/fa/Architecture.md" lang="fa" dir="rtl">فارسی</a>
+</p>
+
+---
+
 # CNAAX WIKI
 
 CNAAX **1.2** is a Linux security auditing and hardening foundation.
@@ -12,20 +27,28 @@ rolled back.
 **CNAAX does not claim that a system is secure.** It reports whether selected
 controls passed, failed, were unsupported, or were not applicable.
 
+> **Bilingual documentation.** Every topic has a complete English page and a
+> complete Persian (`فارسی`) page. The visual hub at
+> [`docs/wiki/index.html`](docs/wiki/index.html) includes a language toggle,
+> a cream/night theme toggle, and the Shield-X logotype.
+
 ## Pages
 
-| Page | Content |
-|------|---------|
-| [Architecture](docs/wiki/Architecture.md) | Layers, packages, evaluation pipeline, data flow |
-| [Install & Build](docs/wiki/Install-and-Build.md) | Installer, make targets, directory layout, environment variables |
-| [CLI Reference](docs/wiki/CLI-Reference.md) | Every command, flag, and exit code; JSON output shapes |
-| [Rules & Handlers](docs/wiki/Rules-and-Handlers.md) | Rule YAML schema, check/remediation handlers, parameters |
-| [Rule Catalog](docs/wiki/Rule-Catalog.md) | All 12 shipped rules with profiles, severities, and roles |
-| [Profiles](docs/wiki/Profiles.md) | Profile resolution, inheritance, catalog of shipped profiles |
-| [Server Roles](docs/wiki/Server-Roles.md) | Role semantics, constraints, validation |
-| [Safety Model](docs/wiki/Safety-Model.md) | Safe mode, confirmations, lockout heuristics, restriction-only changes |
-| [Transactions & Rollback](docs/wiki/Transactions-and-Rollback.md) | Transaction lifecycle, backups, rollback guarantees |
-| [Troubleshooting](docs/wiki/Troubleshooting.md) | Common symptoms and what they mean |
+| # | English | فارسی |
+|---|---------|-------|
+| 01 | [Architecture](docs/wiki/Architecture.md) | [معماری](docs/wiki/fa/Architecture.md) |
+| 02 | [Install & Build](docs/wiki/Install-and-Build.md) | [نصب و ساخت](docs/wiki/fa/Install-and-Build.md) |
+| 03 | [CLI Reference](docs/wiki/CLI-Reference.md) | [مرجع خط فرمان](docs/wiki/fa/CLI-Reference.md) |
+| 04 | [Rules & Handlers](docs/wiki/Rules-and-Handlers.md) | [قواعد و هندلرها](docs/wiki/fa/Rules-and-Handlers.md) |
+| 05 | [Rule Catalog](docs/wiki/Rule-Catalog.md) | [فهرست قواعد](docs/wiki/fa/Rule-Catalog.md) |
+| 06 | [Profiles](docs/wiki/Profiles.md) | [پروفایل‌ها](docs/wiki/fa/Profiles.md) |
+| 07 | [Server Roles](docs/wiki/Server-Roles.md) | [نقش‌های سرور](docs/wiki/fa/Server-Roles.md) |
+| 08 | [Safety Model](docs/wiki/Safety-Model.md) | [مدل ایمنی](docs/wiki/fa/Safety-Model.md) |
+| 09 | [Transactions & Rollback](docs/wiki/Transactions-and-Rollback.md) | [تراکنش‌ها و بازگردانی](docs/wiki/fa/Transactions-and-Rollback.md) |
+| 10 | [Troubleshooting](docs/wiki/Troubleshooting.md) | [عیب‌یابی](docs/wiki/fa/Troubleshooting.md) |
+| 11 | [Development](docs/wiki/Development.md) | [توسعه](docs/wiki/fa/Development.md) |
+| 12 | [FAQ](docs/wiki/FAQ.md) | [پرسش‌های متداول](docs/wiki/fa/FAQ.md) |
+| 13 | [Glossary](docs/wiki/Glossary.md) | [واژه‌نامه](docs/wiki/fa/Glossary.md) |
 
 ## Quick start
 
@@ -67,3 +90,16 @@ sudo ./bin/cnaax rollback <transaction-id>
   re-running its check; failures automatically restore backups.
 - **No shell interpolation**: external commands are executed with fixed
   argument boundaries.
+
+## Visual identity
+
+The documentation uses two colours and only two colours:
+
+| Token | Hex | Use |
+|-------|-----|-----|
+| Black | `#080808` | Ink, night background, primary controls |
+| Cream | `#FAF0DF` | Paper, day background, inverted text |
+
+The Shield-X logotype is used at its native 1254 × 313 aspect ratio; every
+display size preserves that ratio. See
+[`docs/wiki/index.html`](docs/wiki/index.html) for the visual system.
