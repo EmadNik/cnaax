@@ -29,6 +29,7 @@ GO_MIN_MAJOR=1
 GO_MIN_MINOR=24
 
 PREFIX=""
+PREFIX_SET=0
 BIN_DIR=""
 DATA_DIR=""
 STATE_DIR=""
@@ -90,6 +91,7 @@ while [ $# -gt 0 ]; do
 	--prefix)
 		[ $# -ge 2 ] || fail "--prefix requires an argument"
 		PREFIX=$2
+		PREFIX_SET=1
 		shift 2
 		;;
 	--bin-dir)
@@ -143,13 +145,12 @@ trap 'rm -rf "$TMPDIR"' EXIT
 resolve_defaults() {
 	if [ "$IS_ROOT" -eq 1 ]; then
 		DEFAULT_PREFIX=/usr/local
+		DEFAULT_BIN_DIR=/usr/local/bin
 		DEFAULT_DATA_DIR=/usr/share/cnaax
 		DEFAULT_STATE_DIR=/var/lib/cnaax
 	else
-		case "${XDG_DATA_HOME:-}" in
-		"") DEFAULT_PREFIX="$HOME/.local" ;;
-		*)   DEFAULT_PREFIX=$(cd "${XDG_DATA_HOME%/}" 2>/dev/null && cd .. && pwd || printf '%s/.local' "$HOME") ;;
-		esac
+		DEFAULT_PREFIX="$HOME/.local"
+		DEFAULT_BIN_DIR="$HOME/.local/bin"
 		DEFAULT_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/cnaax"
 		DEFAULT_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/cnaax"
 	fi
@@ -161,17 +162,22 @@ if [ -z "$PREFIX" ]; then
 	PREFIX=$DEFAULT_PREFIX
 fi
 
+# An explicit --prefix places both the binary and the data below that
+# prefix. Without one, use the platform-standard locations, which honor
+# XDG_DATA_HOME/XDG_STATE_HOME independently of the binary location.
 if [ -z "$BIN_DIR" ]; then
-	BIN_DIR="$PREFIX/bin"
+	if [ "$PREFIX_SET" -eq 1 ]; then
+		BIN_DIR="$PREFIX/bin"
+	else
+		BIN_DIR=$DEFAULT_BIN_DIR
+	fi
 fi
 
 if [ -z "$DATA_DIR" ]; then
-	if [ "$IS_ROOT" -eq 1 ]; then
-		DATA_DIR=$DEFAULT_DATA_DIR
-	else
-		# A user install with an explicit prefix keeps its data next to
-		# the prefix unless XDG_DATA_HOME redirects it.
+	if [ "$PREFIX_SET" -eq 1 ]; then
 		DATA_DIR="$PREFIX/share/cnaax"
+	else
+		DATA_DIR=$DEFAULT_DATA_DIR
 	fi
 fi
 
@@ -244,6 +250,7 @@ build_binary() {
 
 	# Stage into the repository so --no-build reinstallations and make
 	# targets see the fresh artifact.
+	mkdir -p "$REPO_DIR/bin" || fail "cannot create $REPO_DIR/bin"
 	cp "$TMPDIR/cnaax" "$REPO_DIR/bin/cnaax.next" || fail "cannot stage bin/cnaax.next"
 	mv -f "$REPO_DIR/bin/cnaax.next" "$REPO_DIR/bin/cnaax" || fail "cannot finalize bin/cnaax"
 	detail "built bin/cnaax"
@@ -312,6 +319,9 @@ need_util basename
 need_util find
 need_util cp
 need_util mv
+need_util mkdir
+need_util rm
+need_util chmod
 need_util grep
 need_util cut
 need_util wc
@@ -334,6 +344,10 @@ fi
 # surface before partial state.
 step "Preparing destinations"
 
+# Refuse a foreign data directory before creating anything else, so a failed
+# install leaves no half-made binary/state directories behind.
+check_data_dir_safety
+
 if ! mkdir -p "$BIN_DIR" "$DATA_DIR" 2>/dev/null; then
 	if [ "$IS_ROOT" -eq 0 ]; then
 		fail "cannot create $BIN_DIR or $DATA_DIR (try running with sudo)"
@@ -345,8 +359,6 @@ mkdir -p "$STATE_DIR/transactions" 2>/dev/null || fail "cannot create $STATE_DIR
 if [ "$IS_ROOT" -eq 1 ]; then
 	chmod 0700 "$STATE_DIR" "$STATE_DIR/transactions" 2>/dev/null || true
 fi
-
-check_data_dir_safety
 
 step "Installing binary"
 
@@ -405,13 +417,15 @@ detail "$inst_count file(s) installed and recorded in $MANIFEST"
 step "Recording install manifest"
 
 STATE_MANIFEST="$STATE_DIR/install-manifest"
-{
+if ! {
 	printf 'version=1\n'
 	printf 'bin=%s\n' "$TARGET"
 	printf 'data=%s\n' "$DATA_DIR"
 	printf 'state=%s\n' "$STATE_DIR"
 	printf 'installed=%s\n' "$(date +%Y-%m-%dT%H:%M:%S%z 2>/dev/null || date 2>/dev/null || echo unknown)"
-} >"$STATE_MANIFEST" 2>/dev/null || true
+} >"$STATE_MANIFEST" 2>/dev/null; then
+	fail "cannot write install manifest $STATE_MANIFEST"
+fi
 detail "$STATE_MANIFEST"
 
 step "Verifying installation"

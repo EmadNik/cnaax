@@ -49,8 +49,13 @@ guessed set:
 ```sh
 sudo make install          # root install: /usr/local/bin/cnaax + /usr/share/cnaax
 ./scripts/install.sh --help
-sudo ./scripts/uninstall.sh
+sudo make uninstall        # keep transaction state for rollback
+sudo make uninstall-purge  # remove state too (confirmation required)
 ```
+
+Makefile variables `PREFIX`, `BIN_DIR`, `DATA_DIR` and `STATE_DIR` pass
+straight through to the scripts, and `ARGS` carries any extra flag:
+`make install PREFIX=/opt/cnaax ARGS=--no-build`.
 
 Defaults follow privileges. A root install places the binary in
 `/usr/local/bin`, data in `/usr/share/cnaax` and pre-creates

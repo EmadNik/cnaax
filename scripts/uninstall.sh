@@ -151,14 +151,17 @@ STATE_MANIFEST=""
 FOUND_VIA=""
 
 find_state_manifest() {
-	# Prefer an explicit override, then the default location.
-	for candidate in ${STATE_DIR:+"$STATE_DIR"} "$DEFAULT_STATE_DIR" ; do
-		if [ -f "$candidate/install-manifest" ]; then
-			STATE_MANIFEST="$candidate/install-manifest"
-			FOUND_VIA="$candidate"
-			return 0
-		fi
-	done
+	# Prefer an explicit override, then the default location. Keep the
+	# checks separate so paths containing spaces stay intact.
+	if [ -n "$STATE_DIR" ] && [ -f "$STATE_DIR/install-manifest" ]; then
+		STATE_MANIFEST="$STATE_DIR/install-manifest"
+		FOUND_VIA="$STATE_DIR"
+		return 0
+	fi
+	if [ -f "$DEFAULT_STATE_DIR/install-manifest" ]; then
+		STATE_MANIFEST="$DEFAULT_STATE_DIR/install-manifest"
+		FOUND_VIA="$DEFAULT_STATE_DIR"
+	fi
 	return 0
 }
 

@@ -201,6 +201,7 @@ func usage() {
 	fmt.Println("  cnaax tui [--profile standard] [--role generic-server]")
 	fmt.Println("  cnaax version")
 	fmt.Println()
+	fmt.Println("  " + ui.Faint.S("Install: make install · Remove: make uninstall (scripts/install.sh, scripts/uninstall.sh)"))
 	fmt.Println("  " + ui.Faint.S("Tab switches TUI views · ? opens help · q twice quits"))
 	fmt.Println()
 	fmt.Println("  Flags are parsed in Go standard form and must be given before positional")

@@ -20,15 +20,26 @@ The binary lands in `bin/cnaax`. For development iteration:
 make test     # go test ./...
 make fmt      # gofmt -w .
 make vet      # go vet ./...
-sh scripts/dev-check.sh   # build + tests + rule and profile validation
+make clean    # remove bin/
+sh scripts/test.sh        # fmt check + vet + tests
+sh scripts/dev-check.sh   # build + vet + tests + rule/profile validation
 ```
 
 ## Installer
 
 ```sh
-sudo make install     # equivalently: sudo ./scripts/install.sh
-sudo make uninstall   # equivalently: sudo ./scripts/uninstall.sh
+sudo make install             # equivalently: sudo ./scripts/install.sh
+sudo make uninstall           # equivalently: sudo ./scripts/uninstall.sh
+sudo make uninstall-purge     # also delete transaction state (prompts)
+
+# Pass destinations or extra flags through make:
+make install PREFIX=/opt/cnaax ARGS=--no-build
+make uninstall STATE_DIR=/opt/cnaax/state ARGS=--yes
 ```
+
+The `make` variables `PREFIX`, `BIN_DIR`, `DATA_DIR`, `STATE_DIR` map to the
+installer options of the same name; `ARGS` is appended verbatim. Empty
+variables keep the privilege-aware defaults.
 
 The installer:
 

@@ -52,6 +52,7 @@ sudo ./bin/cnaax rollback <transaction-id>
 
 # Remove
 ./scripts/uninstall.sh            # keeps transaction state for rollback
+./scripts/uninstall.sh --purge    # remove state too (confirmation required)
 ```
 
 ## Design principles
