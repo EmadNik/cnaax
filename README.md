@@ -1,10 +1,50 @@
 <p align="center">
-  <a href="docs/wiki/index.html">
-    <img src="docs/wiki/assets/cnaax-logo.png" alt="CNAAX — Linux Security Audit &amp; Hardening" width="420">
-  </a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/wiki/assets/cnaax-logo-dark.png">
+    <img src="docs/wiki/assets/cnaax-logo.png" alt="CNAAX — Linux Security Audit &amp; Hardening" width="460">
+  </picture>
 </p>
 
-# CNAAX 1.3.5
+<h1 align="center">CNAAX · Linux Security Audit &amp; Hardening</h1>
+
+<p align="center">
+  <strong>Structured YAML controls · role-aware profiles · safe previews · transactional remediation · verifiable rollback</strong>
+</p>
+
+<p align="center">
+  <a href="docs/release/RELEASE_NOTES.md"><img alt="Release 1.3.5 — First stable release" src="https://img.shields.io/badge/release-1.3.5-2ea043?style=for-the-badge&logo=github"></a>
+  <a href="LICENSE"><img alt="License: CSL 1.0 Draft" src="https://img.shields.io/badge/license-CSL%201.0%20Draft-f0a020?style=for-the-badge"></a>
+  <a href="#supported-systems"><img alt="Platform: Linux x86_64" src="https://img.shields.io/badge/platform-Linux%20x86__64-1f6feb?style=for-the-badge&logo=linux&logoColor=white"></a>
+  <a href="docs/wiki/index.html"><img alt="Docs: English and Persian" src="https://img.shields.io/badge/docs-English%20%2F%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-0f9d9d?style=for-the-badge"></a>
+</p>
+
+> [!IMPORTANT]
+> **CNAAX 1.3.5 · First Stable Release** — A static Rust security engine with 12 validated controls, 9 inheritable profiles, role-aware evaluation, safe-only previews, transactional `apply` with verification and rollback, honest coverage-aware scoring, and reproducible `.deb`, `.rpm`, and `.tar.gz` release packages tested across Debian, Ubuntu, Fedora, and Rocky Linux. Read the [release notes](docs/release/RELEASE_NOTES.md).
+
+<p align="center">
+  <a href="#install"><strong>Install</strong></a> ·
+  <a href="#quick-start"><strong>Quick Start</strong></a> ·
+  <a href="#safety-model"><strong>Safety Model</strong></a> ·
+  <a href="docs/wiki/index.html"><strong>Documentation</strong></a> ·
+  <a href="docs/release/RELEASE_NOTES.md"><strong>Release Notes</strong></a>
+</p>
+
+---
+
+## At a Glance
+
+| | |
+|---|---|
+| **Stable release** | `v1.3.5` — first stable release, [release notes](docs/release/RELEASE_NOTES.md) |
+| **Engine** | Single Rust 2021 crate; static `x86_64-unknown-linux-musl` release binary |
+| **Catalog** | 12 controls — 8 with guarded automation, 4 audit-only |
+| **Policy model** | 9 inheritable profiles, 7 server roles, safe mode, confirmation gates |
+| **Packages** | `.tar.gz`, `.deb`, `.rpm` with `SHA256SUMS` and `PROVENANCE` |
+| **Verification** | Reproducible builds and lifecycle tests on Debian 12, Ubuntu 22.04/24.04, Fedora 44, Rocky Linux 9 |
+| **Documentation** | Bilingual English and Persian (`فارسی`) visual wiki and release guide |
+| **License** | CNAAX Source License (CSL) 1.0 — Draft, [`LICENSE`](LICENSE) |
+
+## Why CNAAX
 
 CNAAX is a Linux security audit and hardening engine. It evaluates a host
 against versioned YAML controls, resolves role-aware profiles, plans every
@@ -19,17 +59,21 @@ place: the engine.
 ## Documentation
 
 The bilingual documentation covers CNAAX 1.3.5 in English and Persian (`فارسی`).
+Every topic has a matching English and Persian page. The HTML site is generated
+from Markdown sources under `docs/wiki/`; see [Development](docs/wiki/development.html)
+for the build workflow.
 
-- **Visual documentation hub:** [`docs/wiki/index.html`](docs/wiki/index.html)
-- **Topic index:** [`WIKI.md`](WIKI.md)
-- **Release package installation, upgrade, and rollback:** [`docs/release/INSTALL.md`](docs/release/INSTALL.md)
-- **License:** [`LICENSE`](LICENSE) and [`docs/wiki/licensing.html`](docs/wiki/licensing.html)
+| Resource | What it covers |
+|---|---|
+| [Documentation hub](docs/wiki/index.html) | The full visual wiki |
+| [Wiki topic index](WIKI.md) | Plain-Markdown topic map |
+| [Release notes](docs/release/RELEASE_NOTES.md) | What shipped in the first stable release |
+| [Install, upgrade & rollback](docs/release/INSTALL.md) | Native packages, portable bundle, verification, and removal |
+| [CLI reference](docs/wiki/CLI-Reference.md) | Commands, flags, JSON shapes, exit codes, and status vocabulary |
+| [Safety model](docs/wiki/Safety-Model.md) | Risks, safe mode, confirmation, lockout protection, and trust boundaries |
+| [Licensing](docs/wiki/Licensing.md) | CNAAX Source License 1.0 — Draft guide |
 
-Every topic has a matching English and Persian page. The HTML site is
-generated from Markdown sources under `docs/wiki/`; see
-[Development](docs/wiki/development.html) for the build workflow.
-
-## What CNAAX does
+## What CNAAX Does
 
 - Detects the operating system and relevant security components.
 - Audits the host against structured, validated rules.
@@ -45,7 +89,7 @@ generated from Markdown sources under `docs/wiki/`; see
 - Verifies applied changes by re-running the control.
 - Records transaction history and supports rollback.
 
-## What CNAAX does not do
+## Scope & Safety Boundaries
 
 CNAAX does not claim that a system is secure. It reports whether the selected
 controls passed, failed, were unsupported, not applicable, errored, or were
@@ -68,33 +112,35 @@ CNAAX 1.3.5 is intentionally narrow:
   toolchain, a tampered binary, or an operator who edits rule data. See the
   [roadmap](docs/wiki/roadmap.html) for prioritized future control coverage.
 
-## Supported systems
+> [!NOTE]
+> Only `apply` and `rollback` mutate the host, and both are transactional.
+> Everything else is read-only or a preview.
 
-CNAAX 1.3.5 targets modern systemd-based Linux systems, especially:
+## Supported Systems
 
-- Debian
-- Ubuntu
-- Fedora
-- RHEL-compatible distributions
-
-Unsupported platforms and unavailable facilities are reported explicitly as
-`UNSUPPORTED` or `NOT_APPLICABLE`; they are never treated as passes.
+CNAAX 1.3.5 targets modern systemd-based Linux systems, especially Debian,
+Ubuntu, Fedora, and RHEL-compatible distributions. Unsupported platforms and
+unavailable facilities are reported explicitly as `UNSUPPORTED` or
+`NOT_APPLICABLE`; they are never treated as passes.
 
 ## Install
 
-### Prebuilt release packages
+> [!TIP]
+> Prebuilt release artifacts include a static binary and validated rules/profiles.
+> They do **not** require Rust, Cargo, or a specific host glibc version.
+
+### Prebuilt Release Packages
 
 `scripts/package-release.sh` builds reproducible Linux x86_64 artifacts from
 a static `x86_64-unknown-linux-musl` binary:
 
-- `cnaax-1.3.5-linux-x86_64.tar.gz` — portable bundle with the binary,
-  rules, profiles, installer/uninstaller, license, README, install guide,
-  version, and provenance.
-- `cnaax_1.3.5-1_amd64.deb` — native package for Debian and Ubuntu.
-- `cnaax-1.3.5-1.x86_64.rpm` — native package for Fedora and
-  RHEL-compatible distributions.
-- `cnaax-1.3.5-linux-x86_64.PROVENANCE`, per-artifact `.sha256` files, and
-  `SHA256SUMS`.
+| Artifact | Purpose |
+|---|---|
+| `cnaax-1.3.5-linux-x86_64.tar.gz` | Portable bundle with binary, rules, profiles, installer/uninstaller, license, README, install guide, version, and provenance |
+| `cnaax_1.3.5-1_amd64.deb` | Native package for Debian and Ubuntu |
+| `cnaax-1.3.5-1.x86_64.rpm` | Native package for Fedora and RHEL-compatible distributions |
+| `cnaax-1.3.5-linux-x86_64.PROVENANCE` | Commit, target, build date, compiler versions, and binary/data tree hashes |
+| `SHA256SUMS` + `*.sha256` | Verification checksums for every artifact |
 
 Verify the checksums before installing:
 
@@ -120,15 +166,16 @@ Native packages install `/usr/bin/cnaax`, rules and profiles under
 `/usr/share/doc/cnaax` (RPM also installs
 `/usr/share/licenses/cnaax/LICENSE`). The static binary does not depend on the
 host glibc version, and non-root audits fall back to the packaged
-`/usr/share/cnaax` data. Package upgrades replace the binary and data trees;
-they do not undo host configuration changes, so use
-`cnaax rollback <transaction-id>` against the preserved state for that.
-Package removal keeps `/var/lib/cnaax` transaction state. See
-[`docs/release/INSTALL.md`](docs/release/INSTALL.md) for verification,
-installation, upgrade, package rollback, uninstall, and package-contents
-details. None of these artifacts requires Rust or Cargo to install.
+`/usr/share/cnaax` data.
 
-### From source
+Package upgrades replace the binary and data trees; they do not undo host
+configuration changes, so use `cnaax rollback <transaction-id>` against the
+preserved state for that. Package removal keeps `/var/lib/cnaax` transaction
+state. See [`docs/release/INSTALL.md`](docs/release/INSTALL.md) for verification,
+installation, upgrade, package rollback, uninstall, and package-contents
+details.
+
+### From Source
 
 The installer builds with locked dependencies and installs the rules and
 profiles beside the binary. Every installed file is recorded in manifests, so
@@ -175,7 +222,7 @@ confirmation. Native packages never own `/var/lib/cnaax`, so package removal
 and purge preserve state; delete it manually only when the history is no
 longer needed.
 
-## Quick start
+## Quick Start
 
 ```sh
 make build                          # cargo build --locked --release -> bin/cnaax
@@ -216,7 +263,7 @@ The TUI is a read-only inspection surface. Use `Tab` / `Shift-Tab` or
 `f` to filter findings, and `?` for the full key map. It never applies changes
 and never requests privilege escalation.
 
-### Real sample audit output
+### Real Sample Audit Output
 
 Actual non-colored output from CNAAX 1.3.5 on a Fedora host as an unprivileged
 user. Findings depend on host configuration; this is not a universal baseline
@@ -257,20 +304,15 @@ with `total`, `evaluated`, `percent`, and per-status counts. Only `PASS`,
 `FAIL`, and `WARN` count as evaluated. A report containing
 `NOT_APPLICABLE`, `UNSUPPORTED`, `ERROR`, or `SKIPPED` is partial coverage:
 the grade is marked `(PARTIAL)` and never says `EXCELLENT`. With no evaluated
-controls, the grade is `NO EVALUATED CONTROLS`. Human output, TUI, and JSON
-all use the same coverage/grade helper.
+controls, the grade is `NO EVALUATED CONTROLS`. Human output, TUI, and JSON all
+use the same coverage/grade helper.
 
-## Server roles
+## Server Roles
 
 Rules can be constrained to or excluded from server roles:
 
-- `generic-server` (default)
-- `web-server`
-- `database-server`
-- `reverse-proxy`
-- `bastion`
-- `container-host`
-- `vpn-server`
+`generic-server` (default) · `web-server` · `database-server` ·
+`reverse-proxy` · `bastion` · `container-host` · `vpn-server`
 
 Unknown roles are rejected with an error. This is deliberate: a misspelled
 role must not silently turn role-constrained rules into `NOT_APPLICABLE`
@@ -280,7 +322,7 @@ findings and weaken the report.
 ./bin/cnaax audit --profile standard --role web-server
 ```
 
-## Safety model
+## Safety Model
 
 CNAAX uses conservative defaults. It does not automatically:
 
@@ -304,7 +346,7 @@ backups. Rollback is an explicit recovery action, not a general undo. See
 [Safety Model](docs/wiki/safety-model.html) and
 [Transactions & Rollback](docs/wiki/transactions-and-rollback.html).
 
-## Rules and profiles
+## Rules & Profiles
 
 Rules are YAML documents with stable IDs, severity, change risk, platform and
 requirement gates, role constraints, a check handler, and optionally a
@@ -318,7 +360,7 @@ audit-only. The shipped profiles are `basic`, `standard`, `strict`,
 See the [Rule Catalog](docs/wiki/rule-catalog.html) and
 [Roadmap](docs/wiki/roadmap.html) for prioritized future coverage.
 
-## Build and test
+## Build & Test
 
 CNAAX is a Rust project built with Cargo and locked dependencies.
 
@@ -362,3 +404,9 @@ from the copyright holder.
 Read the full text in [`LICENSE`](LICENSE). The operational guide is
 [`docs/wiki/licensing.html`](docs/wiki/licensing.html). The license text
 governs in all cases.
+
+---
+
+<p align="center">
+  <sub><strong>CNAAX 1.3.5</strong> — Linux security audit &amp; hardening · <a href="docs/release/RELEASE_NOTES.md">Release notes</a> · <a href="docs/release/INSTALL.md">Install guide</a> · <a href="docs/wiki/index.html">Documentation</a></sub>
+</p>

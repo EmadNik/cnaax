@@ -678,7 +678,7 @@ def search_overlay(lang: str) -> str:
 LANDING = {
     "en": {
         "title": "CNAAX — Linux security audit & hardening",
-        "desc": "CNAAX is a structured Linux security engine: YAML-defined controls, role-aware profiles, explicit remediation plans, and transactional apply with verification and rollback.",
+        "desc": "CNAAX 1.3.5 is the first stable release of a structured Linux security engine: YAML-defined controls, role-aware profiles, explicit remediation plans, and transactional apply with verification and rollback.",
         "nav": [
             ("Overview", "#overview"),
             ("Capabilities", "#capabilities"),
@@ -687,7 +687,7 @@ LANDING = {
             ("Licensing", "licensing.html"),
         ],
         "cta": "Open the docs",
-        "eyebrow": "CNAAX 1.3.5 · Linux security audit & hardening",
+        "eyebrow": "CNAAX 1.3.5 · First stable release · Linux security audit & hardening",
         "h1": "Security hardening,<br><em>engineered as a system.</em>",
         "lede": "CNAAX audits Linux hosts against versioned YAML controls, resolves role-aware profiles, plans every remediation explicitly, and applies a small set of guarded changes inside transactions that can be verified and rolled back.",
         "badges": ["12 controls", "9 profiles", "7 roles", "CSL 1.0 Draft"],
@@ -769,7 +769,7 @@ LANDING = {
     },
     "fa": {
         "title": "CNAAX — ممیزی و سخت‌سازی امنیت لینوکس",
-        "desc": "CNAAX یک موتور ساختاریافته امنیت لینوکس است: کنترل‌های YAML، پروفایل‌های نقش‌آگاه، برنامه‌های اصلاح صریح و اعمال تراکنشی با تأیید و بازگردانی.",
+        "desc": "CNAAX 1.3.5 نخستین انتشار پایدار یک موتور ساختاریافته امنیت لینوکس است: کنترل‌های YAML، پروفایل‌های نقش‌آگاه، برنامه‌های اصلاح صریح و اعمال تراکنشی با تأیید و بازگردانی.",
         "nav": [
             ("نمای کلی", "#overview"),
             ("توانمندی‌ها", "#capabilities"),
@@ -778,7 +778,7 @@ LANDING = {
             ("مجوز", "licensing.html"),
         ],
         "cta": "ورود به مستندات",
-        "eyebrow": "CNAAX 1.3.5 · ممیزی و سخت‌سازی امنیت لینوکس",
+        "eyebrow": "CNAAX 1.3.5 · نخستین انتشار پایدار · ممیزی و سخت‌سازی امنیت لینوکس",
         "h1": "سخت‌سازی امنیت،<br><em>مهندسی‌شده به‌مثابه یک سامانه.</em>",
         "lede": "CNAAX میزبان لینوکس را در برابر کنترل‌های نسخه‌دار YAML ممیزی می‌کند، پروفایل‌های نقش‌آگاه را حل می‌کند، هر اصلاح را صریح برنامه‌ریزی می‌کند و مجموعه‌ای محدود از تغییرات محافظت‌شده را درون تراکنش‌هایی اعمال می‌کند که قابل تأیید و بازگردانی هستند.",
         "badges": ["۱۲ کنترل", "۹ پروفایل", "۷ نقش", "CSL 1.0 Draft"],

@@ -5,8 +5,16 @@
 </p>
 
 <p align="center">
+  <a href="docs/release/RELEASE_NOTES.md"><img alt="Release 1.3.5 — First stable release" src="https://img.shields.io/badge/release-1.3.5-2ea043?style=for-the-badge&logo=github"></a>
+  <a href="LICENSE"><img alt="License: CSL 1.0 Draft" src="https://img.shields.io/badge/license-CSL%201.0%20Draft-f0a020?style=for-the-badge"></a>
+  <a href="docs/wiki/index.html"><img alt="Docs: English and Persian" src="https://img.shields.io/badge/docs-English%20%2F%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-0f9d9d?style=for-the-badge"></a>
+</p>
+
+<p align="center">
   <strong>CNAAX Documentation</strong> ·
   <a href="docs/wiki/index.html">Documentation hub</a> ·
+  <a href="docs/release/RELEASE_NOTES.md">Release notes</a> ·
+  <a href="docs/release/INSTALL.md">Install guide</a> ·
   <a href="README.md">README</a> ·
   <a href="LICENSE">License</a>
 </p>
@@ -15,7 +23,8 @@
 
 # CNAAX Documentation
 
-CNAAX **1.3.5** is a Linux security audit and hardening engine. It evaluates a
+CNAAX **1.3.5** is the first stable release of the Linux security audit and
+hardening engine. It evaluates a
 host against versioned YAML controls, resolves role-aware profiles, plans
 remediations with explicit safety metadata, applies a narrow set of guarded
 changes with backups and verification, and records transactions that can be

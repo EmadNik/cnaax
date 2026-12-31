@@ -1,5 +1,9 @@
 # Install & Build
 
+> **First stable release.** CNAAX 1.3.5 is the first stable release of the
+> Rust-native engine. See the [release notes](https://github.com/EmadNik/cnaax/blob/main/docs/release/RELEASE_NOTES.md)
+> for highlights and verified artifact checksums.
+
 CNAAX ships as a single Rust binary together with two data trees: rules and
 profiles. There is no daemon, no database, and no runtime package manager
 dependency. Installation is therefore a binary copy plus validated YAML data.
