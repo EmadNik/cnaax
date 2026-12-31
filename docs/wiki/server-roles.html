@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light" data-root=".">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server Roles · CNAAX Documentation</title>
+<meta name="description" content="How CNAAX uses server purpose to decide whether a control applies, and why unknown roles are rejected.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="Server Roles · CNAAX Documentation">
+<meta property="og:description" content="How CNAAX uses server purpose to decide whether a control applies, and why unknown roles are rejected.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/cnaax-logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Documentation</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>Server Roles</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">Search</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="fa/server-roles.html" hreflang="fa"><span>فارسی</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>Search</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">Overview</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>Architecture</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Getting started</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>Install &amp; Build</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>CLI Reference</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Core concepts</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>Rules &amp; Handlers</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>Rule Catalog</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>Profiles</span></a></li><li><a class="nav-link is-active" href="server-roles.html" aria-current="page"><span class="nav-index">07</span><span>Server Roles</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Operations</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>Safety Model</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>Transactions &amp; Rollback</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>Troubleshooting</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Reference</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>Development</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>FAQ</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>Roadmap</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>Glossary</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>Licensing</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>License: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg><span>Core concepts</span><span class="eyebrow-sep">/</span><span>07</span></p>
+<h1>Server Roles</h1>
+<p class="page-lede">How CNAAX uses server purpose to decide whether a control applies, and why unknown roles are rejected.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>3 min read</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>A server role tells CNAAX what the host is for. Roles do not add or remove
+rules from a profile; they decide whether a selected rule is applicable. This
+separation lets one <code>standard</code> profile serve a web tier and a database tier
+without pretending their network requirements are identical.</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">cnaax audit --profile standard --role web-server
+</code></pre></div>
+<h2 id="known-roles">Known roles<a class="heading-anchor" href="#known-roles" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Intended host</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>generic-server</code></td>
+<td>Default. A general-purpose Linux server with no specialized network function.</td>
+</tr>
+<tr>
+<td><code>web-server</code></td>
+<td>HTTP/HTTPS front ends and application servers.</td>
+</tr>
+<tr>
+<td><code>database-server</code></td>
+<td>Database hosts.</td>
+</tr>
+<tr>
+<td><code>reverse-proxy</code></td>
+<td>Reverse proxies, load balancers, and ingress tiers.</td>
+</tr>
+<tr>
+<td><code>bastion</code></td>
+<td>Administrative jump hosts.</td>
+</tr>
+<tr>
+<td><code>container-host</code></td>
+<td>Hosts running container workloads, where forwarding and CNI behavior differ.</td>
+</tr>
+<tr>
+<td><code>vpn-server</code></td>
+<td>VPN terminators that legitimately route or forward traffic.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The default is <code>generic-server</code>. The value is matched case-insensitively and
+surrounding whitespace is ignored, so <code>Web-Server</code> and <code>web-server</code> are the
+same role. An empty value falls back to the default.</p>
+<h2 id="strict-validation">Strict validation<a class="heading-anchor" href="#strict-validation" aria-label="Link to this section">#</a></h2>
+<p>An unknown role is rejected before any rule is evaluated:</p>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-text">Error: unknown server role &quot;web&quot; (valid roles: generic-server, web-server,
+database-server, reverse-proxy, bastion, container-host, vpn-server)
+</code></pre></div>
+<p>This is deliberate. If a typo silently selected no role, role-constrained
+rules could become <code>NOT_APPLICABLE</code> and the report would look cleaner than
+the host. The engine refuses the ambiguity instead.</p>
+<p>Role validation applies to <code>audit</code>, <code>verify</code>, <code>plan</code>, <code>apply</code>, and the TUI.
+<code>detect</code>, <code>history</code>, <code>show</code>, and the data inspection commands do not evaluate
+rules and do not need a role.</p>
+<h2 id="how-a-role-is-applied">How a role is applied<a class="heading-anchor" href="#how-a-role-is-applied" aria-label="Link to this section">#</a></h2>
+<p>A rule may declare:</p>
+<div class="code-block" data-lang="yaml"><div class="code-bar"><span class="code-lang">yaml</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-yaml">role_constraints:
+  allowed:
+    - generic-server
+    - web-server
+    - bastion
+  excluded:
+    - container-host
+</code></pre></div>
+<p>Evaluation proceeds in this order:</p>
+<ol>
+<li>If <code>allowed</code> is non-empty, the selected role must appear in it.</li>
+<li>If the role appears in <code>excluded</code>, the rule is not applicable even when it
+   is also allowed.</li>
+<li>Otherwise the rule applies.</li>
+</ol>
+<p>A mismatch produces <code>NOT_APPLICABLE</code> with the reason recorded in <code>details</code>.
+The result remains visible in the report and contributes no score penalty.</p>
+<h2 id="applicability-of-the-shipped-catalog">Applicability of the shipped catalog<a class="heading-anchor" href="#applicability-of-the-shipped-catalog" aria-label="Link to this section">#</a></h2>
+<p>Seven controls have no role constraints and therefore apply to every role:
+<code>CNAAX-USR-001</code>, <code>CNAAX-SUDO-001</code>, <code>CNAAX-FS-001</code>, <code>CNAAX-FS-002</code>,
+<code>CNAAX-SVC-001</code>, <code>CNAAX-LOG-001</code>, and <code>CNAAX-FW-001</code>.</p>
+<p>The SSH controls (<code>CNAAX-SSH-001</code> through <code>CNAAX-SSH-004</code>) are allowed only
+for <code>generic-server</code>, <code>web-server</code>, <code>database-server</code>, <code>reverse-proxy</code>, and
+<code>bastion</code>.</p>
+<p><code>CNAAX-NET-001</code> (IPv4 forwarding) is excluded for <code>container-host</code>,
+<code>vpn-server</code>, and <code>reverse-proxy</code>.</p>
+<p>The resulting full-catalog applicability:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th style="text-align: right;">Applicable controls</th>
+<th>Not applicable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>generic-server</code></td>
+<td style="text-align: right;">12</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>web-server</code></td>
+<td style="text-align: right;">12</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>database-server</code></td>
+<td style="text-align: right;">12</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>bastion</code></td>
+<td style="text-align: right;">12</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>reverse-proxy</code></td>
+<td style="text-align: right;">11</td>
+<td><code>NET-001</code></td>
+</tr>
+<tr>
+<td><code>container-host</code></td>
+<td style="text-align: right;">7</td>
+<td>SSH controls, <code>NET-001</code></td>
+</tr>
+<tr>
+<td><code>vpn-server</code></td>
+<td style="text-align: right;">7</td>
+<td>SSH controls, <code>NET-001</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>This table describes rule-level applicability with <code>--profile all</code>. A profile
+selects a subset first, so the counts in a real run can be lower. For example,
+<code>--profile container-host --role container-host</code> selects ten rules and
+evaluates seven; the three SSH rules in that profile are <code>NOT_APPLICABLE</code>.</p>
+<h2 id="why-container-hosts-differ">Why container hosts differ<a class="heading-anchor" href="#why-container-hosts-differ" aria-label="Link to this section">#</a></h2>
+<p>Container hosts commonly enable IP forwarding and manage firewall rules
+through the container runtime. Disabling forwarding blindly would break pod
+networking, and SSH controls are excluded because many container hosts are
+managed through an orchestrator rather than direct SSH. Rather than guess,
+CNAAX reports those controls as not applicable and leaves the decision to an
+operator who knows the platform.</p>
+<h2 id="why-reverse-proxies-exclude-forwarding">Why reverse proxies exclude forwarding<a class="heading-anchor" href="#why-reverse-proxies-exclude-forwarding" aria-label="Link to this section">#</a></h2>
+<p>A reverse proxy may terminate or route traffic in ways that require
+forwarding, depending on the deployment. The shipped catalog takes the
+conservative path: <code>NET-001</code> is not applied to <code>reverse-proxy</code>, and the
+operator can add a custom rule or profile if the host is a pure HTTP proxy
+that should have forwarding disabled.</p>
+<h2 id="choosing-a-role">Choosing a role<a class="heading-anchor" href="#choosing-a-role" aria-label="Link to this section">#</a></h2>
+<p>Choose the narrowest role that describes the host's primary function:</p>
+<ul>
+<li>A host running both a web front end and a database should use
+  <code>generic-server</code> or a custom rule set; CNAAX does not model multi-role hosts.</li>
+<li>A jump host should be <code>bastion</code>, even if it also runs a web service.</li>
+<li>A Kubernetes node is <code>container-host</code>, not <code>generic-server</code>, because
+  forwarding and SSH expectations differ.</li>
+<li>A WireGuard or OpenVPN endpoint is <code>vpn-server</code>.</li>
+<li>When unsure, use <code>generic-server</code> and read the <code>NOT_APPLICABLE</code> reasons in
+  the report. They tell you exactly which constraints were skipped.</li>
+</ul>
+<h2 id="see-also">See also<a class="heading-anchor" href="#see-also" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="rules-and-handlers.html">Rules &amp; Handlers</a> — <code>role_constraints</code> syntax</li>
+<li><a href="profiles.html">Profiles</a> — selection before applicability</li>
+<li><a href="rule-catalog.html">Rule Catalog</a> — per-rule constraints</li>
+<li><a href="cli-reference.html">CLI Reference</a> — <code>--role</code> parsing and errors</li>
+</ul>
+</article>
+<aside class="toc" aria-label="On this page">
+<div class="toc-inner">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#known-roles">Known roles</a></li>
+<li><a href="#strict-validation">Strict validation</a></li>
+<li><a href="#how-a-role-is-applied">How a role is applied</a></li>
+<li><a href="#applicability-of-the-shipped-catalog">Applicability of the shipped catalog</a></li>
+<li><a href="#why-container-hosts-differ">Why container hosts differ</a></li>
+<li><a href="#why-reverse-proxies-exclude-forwarding">Why reverse proxies exclude forwarding</a></li>
+<li><a href="#choosing-a-role">Choosing a role</a></li>
+<li><a href="#see-also">See also</a></li>
+</ul>
+<a class="toc-top" href="#main">Back to top</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="profiles.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Previous</span><span class="pager-title">Profiles</span></a><a class="pager-link pager-next" href="safety-model.html"><span class="pager-kicker">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">Safety Model</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© 2026 CNAAX Project. All rights reserved.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">Documentation</p><a href="architecture.html">Architecture</a><a href="install-and-build.html">Install &amp; Build</a><a href="cli-reference.html">CLI Reference</a><a href="rules-and-handlers.html">Rules &amp; Handlers</a><a href="rule-catalog.html">Rule Catalog</a></div><div class="footer-col"><p class="footer-title">Operations</p><a href="safety-model.html">Safety Model</a><a href="transactions-and-rollback.html">Transactions &amp; Rollback</a><a href="troubleshooting.html">Troubleshooting</a><a href="development.html">Development</a><a href="licensing.html">Licensing</a></div><div class="footer-col"><p class="footer-title">Project</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">FAQ</a><a href="glossary.html">Glossary</a><a href="licensing.html">License</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>Linux security audit &amp; hardening</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="Search titles, concepts, or commands" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">Esc to close, Enter to open</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

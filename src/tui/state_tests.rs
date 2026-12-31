@@ -16,7 +16,14 @@ fn new_test_tui(h: i32) -> Tui {
         txns: Vec::new(),
         txns_ok: true,
         txns_err: None,
-        rules: vec![Rule { id: "R".into(), name: "name".into(), ..Default::default() }; 20],
+        rules: vec![
+            Rule {
+                id: "R".into(),
+                name: "name".into(),
+                ..Default::default()
+            };
+            20
+        ],
         rules_ok: true,
         rules_err: None,
         rule_by_id: HashMap::new(),

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light" data-root=".">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture · CNAAX Documentation</title>
+<meta name="description" content="How CNAAX separates policy from mechanism: packages, evaluation order, planning, transactional apply, and the constraints that keep the engine auditable.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="Architecture · CNAAX Documentation">
+<meta property="og:description" content="How CNAAX separates policy from mechanism: packages, evaluation order, planning, transactional apply, and the constraints that keep the engine auditable.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/cnaax-logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Documentation</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>Architecture</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">Search</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="fa/architecture.html" hreflang="fa"><span>فارسی</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>Search</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">Overview</p><ul class="nav-list"><li><a class="nav-link is-active" href="architecture.html" aria-current="page"><span class="nav-index">01</span><span>Architecture</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Getting started</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>Install &amp; Build</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>CLI Reference</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Core concepts</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>Rules &amp; Handlers</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>Rule Catalog</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>Profiles</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>Server Roles</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Operations</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>Safety Model</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>Transactions &amp; Rollback</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>Troubleshooting</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Reference</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>Development</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>FAQ</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>Roadmap</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>Glossary</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>Licensing</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>License: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5M3 16l9 5 9-5"></path></svg><span>Overview</span><span class="eyebrow-sep">/</span><span>01</span></p>
+<h1>Architecture</h1>
+<p class="page-lede">How CNAAX separates policy from mechanism: packages, evaluation order, planning, transactional apply, and the constraints that keep the engine auditable.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>6 min read</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>CNAAX is a layered security engine. Higher layers interpret intent and
+present results; they do not decide whether a change is safe. The engine owns
+the rule lifecycle from observation through rollback, and every privileged
+mutation passes through it.</p>
+<p>CNAAX is a coined project name, not an acronym; it has no required expansion.</p>
+<h2 id="layered-design">Layered design<a class="heading-anchor" href="#layered-design" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-text">CLI (src/main.rs)            parse input, dispatch commands, print results
+ ↓
+Application (src/app.rs)     load data, select rules, confirm, lock, report
+ ↓
+Engine (src/engine.rs)       evaluate, plan, back up, apply, verify, roll back
+ ↓
+System abstraction           src/fsutil.rs, src/run.rs, src/sysinfo.rs
+ ↓
+Linux                        files, sysctl, systemd, sshd
+</code></pre></div>
+<blockquote>
+<p><strong>Design rule:</strong> the command line never decides whether a change is safe.
+It asks the engine for a plan and prints it. Safety policy lives in one
+place.</p>
+</blockquote>
+<p>This separation is deliberate. A security tool that embeds policy in its
+output layer eventually develops inconsistent policy. CNAAX keeps evaluation,
+risk classification, safe-mode filtering, confirmation, and rollback in the
+same crate so they can be reviewed together.</p>
+<h2 id="core-modules">Core modules<a class="heading-anchor" href="#core-modules" aria-label="Link to this section">#</a></h2>
+<p>CNAAX is a single Rust crate built with Cargo.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/main.rs</code></td>
+<td>Entrypoint, flag parsing, command dispatch, usage text, default directory resolution.</td>
+</tr>
+<tr>
+<td><code>src/app.rs</code></td>
+<td>Orchestration: data loading, profile selection, safety filter, confirmations, locking, report assembly, exit-code decisions, terminal output.</td>
+</tr>
+<tr>
+<td><code>src/engine.rs</code></td>
+<td>Rule evaluation, applicability checks, planning, backups, typed actions, verification, rollback, transaction persistence.</td>
+</tr>
+<tr>
+<td><code>src/model.rs</code></td>
+<td>Shared types and canonical enumerations for rules, profiles, snapshots, results, coverage, plans, and transactions.</td>
+</tr>
+<tr>
+<td><code>src/rules.rs</code></td>
+<td>Recursive YAML rule loading and validation.</td>
+</tr>
+<tr>
+<td><code>src/policy.rs</code></td>
+<td>Profile loading and cycle-safe inheritance resolution.</td>
+</tr>
+<tr>
+<td><code>src/sysinfo.rs</code></td>
+<td>System discovery: OS, kernel, systemd, package manager, services, users, ports, firewall, SSH, SELinux/AppArmor, filesystems.</td>
+</tr>
+<tr>
+<td><code>src/fsutil.rs</code></td>
+<td>Filesystem abstraction with atomic writes (<code>tempfile</code> + <code>rename</code>) and explicit mode preservation.</td>
+</tr>
+<tr>
+<td><code>src/run.rs</code></td>
+<td>Command execution interface with timeouts; a fake runner is used in tests.</td>
+</tr>
+<tr>
+<td><code>src/ui/</code></td>
+<td>Terminal theming and human-readable rendering.</td>
+</tr>
+<tr>
+<td><code>src/tui/</code></td>
+<td>Read-only interactive dashboard.</td>
+</tr>
+<tr>
+<td><code>src/version.rs</code></td>
+<td>Single source of truth for the version string.</td>
+</tr>
+<tr>
+<td><code>src/util.rs</code></td>
+<td>Small shared helpers.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="evaluation-pipeline">Evaluation pipeline<a class="heading-anchor" href="#evaluation-pipeline" aria-label="Link to this section">#</a></h2>
+<p>For each selected rule, the engine evaluates in a fixed order. The order
+matters: a rule that does not apply to the platform should not produce a
+security finding, and a rule excluded by role should not be remediated.</p>
+<ol>
+<li><strong>Platform support.</strong> <code>supported_platforms</code> is matched against
+   <code>os-release</code> <code>ID</code> and <code>ID_LIKE</code>. No match produces <code>UNSUPPORTED</code>.</li>
+<li><strong>Role applicability.</strong> <code>role_constraints.allowed</code> and <code>.excluded</code> are
+   matched against the selected server role. A mismatch produces
+   <code>NOT_APPLICABLE</code>.</li>
+<li><strong>Requirements.</strong> Entries in <code>requires</code> are checked against the system
+   snapshot. Unmet requirements produce <code>NOT_APPLICABLE</code>.</li>
+<li><strong>Check handler.</strong> The rule's <code>check.handler</code> observes the system and
+   returns a status with current and expected values.</li>
+</ol>
+<p>The resulting status vocabulary is shared by the CLI, the TUI, and JSON:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PASS</code></td>
+<td>The observed state satisfies the control.</td>
+</tr>
+<tr>
+<td><code>FAIL</code></td>
+<td>The observed state violates the control.</td>
+</tr>
+<tr>
+<td><code>WARN</code></td>
+<td>A partial or conditional violation that warrants review.</td>
+</tr>
+<tr>
+<td><code>NOT_APPLICABLE</code></td>
+<td>The role, platform, or a requirement excludes the control.</td>
+</tr>
+<tr>
+<td><code>UNSUPPORTED</code></td>
+<td>A required facility is unavailable or the observation cannot be made.</td>
+</tr>
+<tr>
+<td><code>ERROR</code></td>
+<td>The check itself failed, for example because data was unreadable.</td>
+</tr>
+<tr>
+<td><code>SKIPPED</code></td>
+<td>Evaluation was deliberately not performed.</td>
+</tr>
+</tbody>
+</table></div>
+<p>No status is silently converted into a pass. A <code>NOT_APPLICABLE</code> control is
+visible in the report with a reason, and it contributes no score penalty.</p>
+<h2 id="coverage-and-rating">Coverage and rating<a class="heading-anchor" href="#coverage-and-rating" aria-label="Link to this section">#</a></h2>
+<p>The numeric score and evaluation coverage are separate facts. <code>PASS</code>, <code>FAIL</code>,
+and <code>WARN</code> count as evaluated controls; <code>NOT_APPLICABLE</code>, <code>UNSUPPORTED</code>,
+<code>ERROR</code>, and <code>SKIPPED</code> are reported in coverage but do not count as failed
+evaluations.</p>
+<p><code>AuditReport</code> carries a serialized <code>coverage</code> object (<code>total</code>, <code>evaluated</code>,
+<code>percent</code>, and per-status counts) and a <code>grade</code> string. Human output, TUI, and
+JSON all derive the grade from the same shared helper. A partial-coverage
+result is labelled with <code>(PARTIAL)</code>: for example, a high score with only half
+the selected controls evaluated reports <code>GOOD (PARTIAL)</code>, never <code>EXCELLENT</code>.
+If no controls were evaluated, the grade is <code>NO EVALUATED CONTROLS</code>, not a
+falsely confident rating.</p>
+<h2 id="planning-pipeline">Planning pipeline<a class="heading-anchor" href="#planning-pipeline" aria-label="Link to this section">#</a></h2>
+<p><code>plan</code> and <code>apply</code> evaluate the selected rules and retain only <code>FAIL</code> and
+<code>WARN</code> results. For each retained result the engine builds a <code>PlanItem</code>
+containing:</p>
+<ul>
+<li>typed actions with explicit parameters;</li>
+<li>affected files and services;</li>
+<li>backup and rollback availability;</li>
+<li>confirmation requirements and warnings;</li>
+<li>severity, change risk, lockout risk, and impact metadata from the rule.</li>
+</ul>
+<p>The plan is data, not a shell script. <code>plan</code> prints the items. <code>apply</code>
+performs safe-mode filtering and confirmation, then executes approved items
+inside a transaction. Safe mode is applied in the same ordering as the real
+apply, so <code>apply --safe --dry-run</code> previews exactly what <code>apply --safe</code> would
+consider.</p>
+<h2 id="apply-pipeline">Apply pipeline<a class="heading-anchor" href="#apply-pipeline" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>A lock is acquired in the state directory (<code>cnaax.lock</code>, <code>O_EXCL</code>, mode
+   <code>0600</code>, containing the PID). A lock held by a dead process is recovered.</li>
+<li>The plan is rebuilt and, with <code>--safe</code>, reduced to items accepted by the
+   central safety filter.</li>
+<li>For each item, every existing target file is backed up with content, mode,
+   uid, gid, and SHA-256. Paths that do not exist yet are recorded as created.</li>
+<li>Typed actions execute. On action failure the item's backups are restored
+   and created files are removed immediately.</li>
+<li>The rule's check handler runs again as verification. A failed verification
+   triggers the same item-level rollback.</li>
+<li>The transaction JSON is saved after every item. A crash leaves a readable
+   record and usable backups.</li>
+<li>An item that cannot be applied or verified is rolled back immediately. A
+   cleanly restored item is recorded as <code>ROLLBACK_COMPLETED</code> and the run
+   continues; <code>ERROR</code>, <code>FAILED</code>, or <code>ROLLBACK_FAILED</code> stops the run and marks
+   the transaction <code>FAILED</code>.</li>
+</ol>
+<p><code>apply --dry-run</code> builds and prints the plan without creating transaction
+state.</p>
+<h2 id="data-flow">Data flow<a class="heading-anchor" href="#data-flow" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-text">rules/*.yaml ─────────────┐
+profiles/*.yaml ──────────┼──▶ validation ──▶ selected rules
+system snapshot ──────────┘                         │
+                                                   ▼
+                                        evaluation (statuses)
+                                                   │
+                                      FAIL / WARN ──▶ plan items
+                                                   │
+                                  safety filter + confirmations
+                                                   │
+                                                   ▼
+                                transaction: backup → apply → verify
+                                                   │
+                                                   ▼
+                                          history / rollback
+</code></pre></div>
+<h2 id="design-constraints">Design constraints<a class="heading-anchor" href="#design-constraints" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>No shell interpolation.</strong> Handlers call executables with explicit
+  argument slices; rules cannot inject shell syntax.</li>
+<li><strong>Atomic writes.</strong> File mutations use a temporary file in the target
+  directory followed by <code>rename</code>, so readers never observe a partial write.</li>
+<li><strong>Explicit modes.</strong> Atomic writes and backups apply their intended modes
+  explicitly rather than depending on the process umask.</li>
+<li><strong>Backup before mutation.</strong> Existing files are copied before any action,
+  and their metadata is recorded.</li>
+<li><strong>Verification after mutation.</strong> A change is not considered successful
+  until the rule's check passes.</li>
+<li><strong>Immediate rollback on failure.</strong> An item that fails to apply or verify is
+  restored before the engine continues or aborts.</li>
+<li><strong>Validation at load time.</strong> Malformed rules are rejected instead of being
+  partially interpreted.</li>
+<li><strong>Explicit failure.</strong> Missing profiles, unknown rule references, unknown
+  roles, unreadable data, and unsupported handlers produce errors, not
+  silent defaults.</li>
+</ul>
+<h2 id="trust-boundary-and-limitations">Trust boundary and limitations<a class="heading-anchor" href="#trust-boundary-and-limitations" aria-label="Link to this section">#</a></h2>
+<p>CNAAX assumes a trusted local operator on a Linux host of unknown posture. It
+is designed to reduce accidental lockout, partial writes, stale locks,
+unverifiable changes, and dishonest reporting. It does not protect against a
+malicious root user, a compromised build toolchain, or an operator who edits
+rule files to remove controls. Those are outside its trust boundary.</p>
+<p>CNAAX is not a remote management system, an endpoint agent, an intrusion
+detection system, or a compliance certification. It evaluates the controls it
+is given, on the host where it runs. Its catalog is intentionally small:
+twelve controls in 1.3.5, focused on permissions, SSH, systemd, forwarding, and
+firewall detection. It is not a full CIS/STIG benchmark, does not mutate
+firewall or package state, and audits rather than enforces every available
+security setting. Unprivileged runs have reduced observation fidelity and say
+so in the result details. See <a href="roadmap.html">Roadmap</a> for prioritized coverage
+that may follow in later releases.</p>
+<h2 id="see-also">See also<a class="heading-anchor" href="#see-also" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="rules-and-handlers.html">Rules &amp; Handlers</a> — the rule language and handler behavior</li>
+<li><a href="safety-model.html">Safety Model</a> — the decisions the engine will not make</li>
+<li><a href="transactions-and-rollback.html">Transactions &amp; Rollback</a> — mutation records and recovery</li>
+<li><a href="cli-reference.html">CLI Reference</a> — commands, flags, and output shapes</li>
+<li><a href="roadmap.html">Roadmap</a> — prioritized future coverage</li>
+</ul>
+</article>
+<aside class="toc" aria-label="On this page">
+<div class="toc-inner">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#layered-design">Layered design</a></li>
+<li><a href="#core-modules">Core modules</a></li>
+<li><a href="#evaluation-pipeline">Evaluation pipeline</a></li>
+<li><a href="#coverage-and-rating">Coverage and rating</a></li>
+<li><a href="#planning-pipeline">Planning pipeline</a></li>
+<li><a href="#apply-pipeline">Apply pipeline</a></li>
+<li><a href="#data-flow">Data flow</a></li>
+<li><a href="#design-constraints">Design constraints</a></li>
+<li><a href="#trust-boundary-and-limitations">Trust boundary and limitations</a></li>
+<li><a href="#see-also">See also</a></li>
+</ul>
+<a class="toc-top" href="#main">Back to top</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><span class="pager-link pager-empty"></span><a class="pager-link pager-next" href="install-and-build.html"><span class="pager-kicker">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">Install &amp; Build</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© 2026 CNAAX Project. All rights reserved.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">Documentation</p><a href="architecture.html">Architecture</a><a href="install-and-build.html">Install &amp; Build</a><a href="cli-reference.html">CLI Reference</a><a href="rules-and-handlers.html">Rules &amp; Handlers</a><a href="rule-catalog.html">Rule Catalog</a></div><div class="footer-col"><p class="footer-title">Operations</p><a href="safety-model.html">Safety Model</a><a href="transactions-and-rollback.html">Transactions &amp; Rollback</a><a href="troubleshooting.html">Troubleshooting</a><a href="development.html">Development</a><a href="licensing.html">Licensing</a></div><div class="footer-col"><p class="footer-title">Project</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">FAQ</a><a href="glossary.html">Glossary</a><a href="licensing.html">License</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>Linux security audit &amp; hardening</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="Search titles, concepts, or commands" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">Esc to close, Enter to open</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تراکنش‌ها و بازگردانی · CNAAX Documentation</title>
+<meta name="description" content="آنچه CNAAX پیش، در طول و پس از یک تغییر ثبت می‌کند: شناسه تراکنش، پشتیبان، تأیید، ایمنی کرش و معنای بازگردانی.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="تراکنش‌ها و بازگردانی · CNAAX Documentation">
+<meta property="og:description" content="آنچه CNAAX پیش، در طول و پس از یک تغییر ثبت می‌کند: شناسه تراکنش، پشتیبان، تأیید، ایمنی کرش و معنای بازگردانی.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="../assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/cnaax-logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">پرش به محتوا</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="../assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">مستندات</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>تراکنش‌ها و بازگردانی</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">جستجو</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="../transactions-and-rollback.html" hreflang="en"><span>English</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="تغییر پوسته"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="مخزن GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>جستجو</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">نمای کلی</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>معماری</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">شروع</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>نصب و ساخت</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>مرجع خط فرمان</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مفاهیم اصلی</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>قواعد و هندلرها</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>فهرست قواعد</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>پروفایل‌ها</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>نقش‌های سرور</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">عملیات</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>مدل ایمنی</span></a></li><li><a class="nav-link is-active" href="transactions-and-rollback.html" aria-current="page"><span class="nav-index">09</span><span>تراکنش‌ها و بازگردانی</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>عیب‌یابی</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مرجع</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>توسعه</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>پرسش‌های متداول</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>نقشه راه</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>واژه‌نامه</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>مجوز</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>مجوز: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg><span>عملیات</span><span class="eyebrow-sep">/</span><span>09</span></p>
+<h1>تراکنش‌ها و بازگردانی</h1>
+<p class="page-lede">آنچه CNAAX پیش، در طول و پس از یک تغییر ثبت می‌کند: شناسه تراکنش، پشتیبان، تأیید، ایمنی کرش و معنای بازگردانی.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>5 دقیقه مطالعه</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>هر تغییری که CNAAX انجام می‌دهد به یک تراکنش تعلق دارد. تراکنش یک رکورد JSON از
+آنچه برنامه‌ریزی شد، آنچه پشتیبان‌گیری شد، آنچه اجرا شد، آنچه تأیید شد و در
+شکست چه اتفاقی افتاد است. این ردپای ممیزی است که <code>apply</code> را پس از واقعه قابل
+بازبینی می‌کند.</p>
+<h2 id="section-1">چرخه عمر تراکنش<a class="heading-anchor" href="#section-1" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-text">PENDING
+  │
+  ├─ همه موارد قبول ────────────────────────▶ COMPLETED
+  │
+  ├─ کنش/تأیید مورد شکست، بازیابی موفق ────▶ مورد ROLLBACK_COMPLETED
+  │                                            (اجرا ادامه می‌یابد)
+  │
+  └─ مورد شکست و بازیابی هم شکست ──────────▶ FAILED
+                                               (اجرا متوقف می‌شود)
+</code></pre></div>
+<p><code>COMPLETED</code> یعنی هر مورد یا تأیید را قبول کرده یا تمیز بازگردانی شده است. یعنی
+هر کنترل اصلاح شده، نه؛ وضعیت هر مورد را بازرسی کنید. <code>FAILED</code> یعنی حداقل یک
+مورد به <code>ERROR</code>، <code>FAILED</code> یا <code>ROLLBACK_FAILED</code> رسیده و اجرا متوقف شده است.</p>
+<p>وضعیت‌های تراکنش: <code>PENDING</code>، <code>COMPLETED</code>، <code>FAILED</code>، <code>ROLLBACK_COMPLETED</code>،
+<code>ROLLBACK_FAILED</code>. وضعیت موارد از همان واژگان به‌علاوه <code>PASS</code>، <code>UNSUPPORTED</code> و
+سایر وضعیت‌های مدل ممیزی استفاده می‌کند.</p>
+<h2 id="section-2">هویت و ذخیره‌سازی<a class="heading-anchor" href="#section-2" aria-label="Link to this section">#</a></h2>
+<p>شناسه تراکنش از زمان UTC، PID فرایند و شش کاراکتر هگزادسیمال تصادفی ساخته
+می‌شود:</p>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-text">20261208T164233Z-48121-9f3c07
+</code></pre></div>
+<p>شناسه‌ها برای فایل‌سیستم ایمن‌اند و به ترتیب زمانی مرتب می‌شوند. موتور فقط
+شناسه‌های منطبق با <code>[A-Za-z0-9._-]{1,128}</code> و بدون <code>..</code> را می‌پذیرد، که از
+path traversal از طریق <code>show</code> و <code>rollback</code> جلوگیری می‌کند.</p>
+<p>وضعیت زیر این مسیرها زندگی می‌کند:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>نصب</th>
+<th>پوشه وضعیت</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>سیستمی (root)</td>
+<td><code>/var/lib/cnaax</code></td>
+</tr>
+<tr>
+<td>کاربری</td>
+<td><code>$XDG_STATE_HOME/cnaax</code> یا <code>~/.local/state/cnaax</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>هر تراکنش به این شکل ذخیره می‌شود:</p>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-text">&lt;state&gt;/transactions/&lt;id&gt;.json       رکورد
+&lt;state&gt;/transactions/&lt;id&gt;/backups/   فایل‌های کپی‌شده
+</code></pre></div>
+<p>رکورد JSON پس از هر مورد نوشته می‌شود، نه فقط در پایان. بنابراین crash یا قطع
+برق یک رکورد قابل خواندن از آنچه تا آن لحظه تلاش شده باقی می‌گذارد. پشتیبان‌ها
+تا زمانی که پوشه وضعیت حذف نشود روی دیسک می‌مانند.</p>
+<h2 id="section-3">تراکنش چه ثبت می‌کند<a class="heading-anchor" href="#section-3" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>فیلد</th>
+<th>معنا</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>شناسه تولیدشده.</td>
+</tr>
+<tr>
+<td><code>started_at</code>، <code>completed_at</code></td>
+<td>زمان‌های UTC.</td>
+</tr>
+<tr>
+<td><code>profile</code>، <code>role</code></td>
+<td>انتخاب استفاده‌شده برای اجرا.</td>
+</tr>
+<tr>
+<td><code>system_fingerprint</code></td>
+<td>شناسه سیستم‌عامل، نسخه، release کرنل و hostname.</td>
+</tr>
+<tr>
+<td><code>dry_run</code></td>
+<td>برای تراکنش‌های ذخیره‌شده apply همیشه false است.</td>
+</tr>
+<tr>
+<td><code>safe</code></td>
+<td>اینکه حالت ایمن برنامه را فیلتر کرده یا نه.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>وضعیت تراکنش.</td>
+</tr>
+<tr>
+<td><code>items[]</code></td>
+<td>نتایج هر قاعده، کنش‌ها، پشتیبان‌ها، تأیید و خطاها.</td>
+</tr>
+<tr>
+<td><code>backups[]</code></td>
+<td>هر فایل پشتیبان‌گیری‌شده با فراداده.</td>
+</tr>
+<tr>
+<td><code>created_files[]</code></td>
+<td>فایل‌هایی که پیش از تراکنش وجود نداشتند.</td>
+</tr>
+</tbody>
+</table></div>
+<p>هر ورودی پشتیبان شامل <code>id</code>، <code>original_path</code>، <code>backup_path</code>، <code>mode</code>، <code>uid</code>،
+<code>gid</code>، <code>sha256</code> و <code>created_at</code> است. digest هنگام گرفتن پشتیبان ثبت می‌شود و
+محتوای کپی‌شده را مستند می‌کند.</p>
+<h2 id="section-4">اعمال<a class="heading-anchor" href="#section-4" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>برنامه از یک ممیزی تازه از قواعد انتخاب‌شده دوباره ساخته می‌شود.</li>
+<li>حالت ایمن در صورت <code>--safe</code> آن را فیلتر می‌کند.</li>
+<li>موارد نیازمند تأیید پرسیده می‌شوند؛ موارد ردشده نادیده گرفته می‌شوند.</li>
+<li>برای هر مورد باقی‌مانده، هر مسیر هدف بازرسی می‌شود:
+   - فایل‌های موجود با محتوا، حالت، UID، GID و SHA-256 در پوشه پشتیبان تراکنش
+     کپی می‌شوند؛
+   - مسیرهای ناموجود به‌عنوان فایل ایجادشده ثبت می‌شوند.</li>
+<li>کنش‌های نوع‌دار به ترتیب اجرا می‌شوند.</li>
+<li>بررسی قاعده روی مشاهده تازه دوباره اجرا می‌شود.</li>
+<li>در موفقیت مورد <code>PASS</code> می‌شود؛ در شکست پشتیبان‌ها بازگردانی، فایل‌های
+   ایجادشده حذف و مورد <code>ROLLBACK_COMPLETED</code> یا <code>ROLLBACK_FAILED</code> می‌شود.</li>
+<li>رکورد ذخیره می‌شود. اجرا فقط روی <code>ERROR</code>، <code>FAILED</code> یا <code>ROLLBACK_FAILED</code>
+   متوقف می‌شود.</li>
+</ol>
+<p><code>apply --dry-run</code> برنامه را چاپ و هیچ چیز ذخیره نمی‌کند. <code>plan</code> هرگز پوشه
+تراکنش نمی‌سازد.</p>
+<h2 id="section-5">بازرسی<a class="heading-anchor" href="#section-5" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">cnaax history
+cnaax history --json
+cnaax show &lt;transaction-id&gt;
+cnaax show --json &lt;transaction-id&gt;
+</code></pre></div>
+<p><code>history</code> رکوردها را به ترتیب شناسه، از قدیمی به جدید، فهرست می‌کند. <code>--json</code>
+آرایه کامل تراکنش‌ها را برمی‌گرداند؛ <code>show</code> یکی را. نمای انسانی وضعیت، پروفایل،
+نقش، تعداد موارد، پشتیبان‌ها و نتایج تأیید را خلاصه می‌کند.</p>
+<p><code>show</code> وقتی پوشه وضعیت قابل خواندن باشد به root نیاز ندارد. در نصب سیستمی پوشه
+حالت <code>0700</code> دارد، بنابراین دسترسی خواندن معمولاً به root هم نیاز دارد.</p>
+<h2 id="section-6">بازگردانی<a class="heading-anchor" href="#section-6" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">sudo cnaax rollback &lt;transaction-id&gt;
+</code></pre></div>
+<p>بازگردانی این گام‌ها را به ترتیب انجام می‌دهد:</p>
+<ol>
+<li>بارگذاری و اعتبارسنجی رکورد تراکنش.</li>
+<li>گرفتن همان قفل استفاده‌شده توسط <code>apply</code>.</li>
+<li>بازگردانی هر پشتیبان به ترتیب معکوس تراکنش، با نوشتن اتمیک محتوا، حالت،
+   UID و GID.</li>
+<li>حذف فایل‌های ایجادشده به ترتیب معکوس. فایل‌های غیرمعمولی رد می‌شوند.</li>
+<li>اگر مسیر SSH بازگردانی یا حذف شده باشد، اعتبارسنجی پیکربندی SSH و reload
+   سرویس.</li>
+<li>تنظیم وضعیت تراکنش روی <code>ROLLBACK_COMPLETED</code> و ذخیره آن.</li>
+</ol>
+<p>اگر بازگردانی یا حذفی شکست بخورد، وضعیت <code>ROLLBACK_FAILED</code> می‌شود، خطا
+برمی‌گردد و فرمان با کد غیرصفر خارج می‌شود. بازگردانی جزئی ممکن است؛ رکورد
+حفظ می‌کند کدام پشتیبان‌ها قبلاً بازگردانی شده‌اند چون حلقه در ورودی شکست‌خورده
+متوقف می‌شود.</p>
+<p>بازگردانی صریح است و وضعیت جاری را در نظر نمی‌گیرد. بازگردانی یک تراکنش قدیمی
+پس از ویرایش همان فایل توسط شخص دیگر، آن ویرایش‌های بعدی را با محتوای پشتیبان
+بازنویسی می‌کند. بازگردانی را یک اقدام بازیابی عامدانه بدانید، نه دکمه undo که
+همیشه ایمن است.</p>
+<h2 id="section-7">بازیابی پس از crash<a class="heading-anchor" href="#section-7" aria-label="Link to this section">#</a></h2>
+<p>پوشه وضعیت منبع بازیابی است:</p>
+<ul>
+<li>یک <code>cnaax.lock</code> باقی‌مانده که PID آن مرده است، در اجرای ممتاز بعدی به‌طور
+  خودکار تشخیص و بازیابی می‌شود.</li>
+<li>یک JSON تراکنش که وجود دارد اما <code>completed_at</code> ندارد نشان‌دهنده اجرای
+  قطع‌شده است. <code>show</code> آخرین وضعیت ذخیره‌شده را نمایش می‌دهد.</li>
+<li>پشتیبان‌های آن تراکنش زیر <code>transactions/&lt;id&gt;/backups/</code> می‌مانند و با
+  <code>rollback &lt;id&gt;</code> قابل بازگردانی‌اند، حتی اگر فرایند در میانه مورد مرده باشد.</li>
+<li>اگر خود JSON ناخوانا باشد، <code>history</code> آن رکورد را رد می‌کند. پوشه پشتیبان
+  همچنان روی دیسک است؛ بازیابی به عملیات دستی فایل‌سیستم تبدیل می‌شود.</li>
+</ul>
+<p>هیچ daemon پس‌زمینه و هیچ تعمیر خودکاری وجود ندارد. بازیابی یک اقدام اپراتور
+است، با استفاده از شواهدی که موتور ثبت کرده است.</p>
+<h2 id="section-8">نگهداشت و حذف<a class="heading-anchor" href="#section-8" aria-label="Link to this section">#</a></h2>
+<p>تراکنش‌ها هرگز به‌طور خودکار هرس نمی‌شوند. تا زمانی که پوشه وضعیت حذف نشود
+انباشته می‌شوند:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">sudo make uninstall-purge          # نیازمند تأیید
+sudo ./scripts/uninstall.sh --purge --yes
+</code></pre></div>
+<p>حذف وضعیت قابلیت بازگردانی همه تراکنش‌ها را از بین می‌برد. اگر رکوردهای JSON
+به‌عنوان شواهد لازم‌اند، ابتدا آن‌ها را export کنید. بازنویسی یا حذف پوشه تراکنش
+بازگردانی آن را غیرممکن می‌کند؛ CNAAX تلاش نمی‌کند پشتیبان‌ها را از میزبان فعلی
+بازسازی کند.</p>
+<h2 id="section-9">محدودیت‌های طراحی<a class="heading-anchor" href="#section-9" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>تراکنش دنباله‌ای از موارد مستقل است، نه یک واحد اتمیک همه‌یا‌هیچ. موارد
+  تکمیل‌شده وقتی مورد بعدی شکست بخورد و بازگردانی شود، اعمال‌شده باقی می‌مانند.</li>
+<li>پشتیبان‌ها فایل‌های معمولی‌ای را پوشش می‌دهند که موتور می‌نویسد. snapshot از
+  پوشه‌ها، پایگاه‌های داده یا وضعیت سرویس نمی‌گیرند.</li>
+<li>تأیید هندلر بررسی را دوباره اجرا می‌کند. هندلری که وضعیت پس از تغییر را
+  نمی‌تواند مشاهده کند <code>UNSUPPORTED</code> گزارش می‌کند و مورد از نظر تأیید شکست‌خورده
+  تلقی می‌شود.</li>
+<li>بازگردانی آنچه ثبت شده را برمی‌گرداند. نمی‌تواند فایلی را که بین پشتیبان و
+  بازگردانی توسط فرایند دیگری تغییر کرده بازگرداند.</li>
+<li>موتور نسخه راه دور نگه نمی‌دارد. حفاظت وضعیت به فایل‌سیستم و مجوزهای میزبان
+  وابسته است.</li>
+</ul>
+<h2 id="section-10">جستارهای وابسته<a class="heading-anchor" href="#section-10" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="safety-model.html">مدل ایمنی</a> — فیلتر، تأیید و ریسک قفل</li>
+<li><a href="rules-and-handlers.html">قواعد و هندلرها</a> — کنش‌هایی که ثبت می‌شوند</li>
+<li><a href="cli-reference.html">مرجع خط فرمان</a> — <code>apply</code>، <code>history</code>، <code>show</code>، <code>rollback</code></li>
+<li><a href="troubleshooting.html">عیب‌یابی</a> — خطاهای قفل و بازگردانی</li>
+</ul>
+</article>
+<aside class="toc" aria-label="در این صفحه">
+<div class="toc-inner">
+<p class="toc-title">در این صفحه</p>
+<ul>
+<li><a href="#section-1">چرخه عمر تراکنش</a></li>
+<li><a href="#section-2">هویت و ذخیره‌سازی</a></li>
+<li><a href="#section-3">تراکنش چه ثبت می‌کند</a></li>
+<li><a href="#section-4">اعمال</a></li>
+<li><a href="#section-5">بازرسی</a></li>
+<li><a href="#section-6">بازگردانی</a></li>
+<li><a href="#section-7">بازیابی پس از crash</a></li>
+<li><a href="#section-8">نگهداشت و حذف</a></li>
+<li><a href="#section-9">محدودیت‌های طراحی</a></li>
+<li><a href="#section-10">جستارهای وابسته</a></li>
+</ul>
+<a class="toc-top" href="#main">بازگشت به بالا</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="safety-model.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>قبلی</span><span class="pager-title">مدل ایمنی</span></a><a class="pager-link pager-next" href="troubleshooting.html"><span class="pager-kicker">بعدی<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">عیب‌یابی</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© ۲۰۲۶ پروژه CNAAX. تمام حقوق محفوظ است.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">مستندات</p><a href="architecture.html">معماری</a><a href="install-and-build.html">نصب و ساخت</a><a href="cli-reference.html">مرجع خط فرمان</a><a href="rules-and-handlers.html">قواعد و هندلرها</a><a href="rule-catalog.html">فهرست قواعد</a></div><div class="footer-col"><p class="footer-title">عملیات</p><a href="safety-model.html">مدل ایمنی</a><a href="transactions-and-rollback.html">تراکنش‌ها و بازگردانی</a><a href="troubleshooting.html">عیب‌یابی</a><a href="development.html">توسعه</a><a href="licensing.html">مجوز</a></div><div class="footer-col"><p class="footer-title">پروژه</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">پرسش‌های متداول</a><a href="glossary.html">واژه‌نامه</a><a href="licensing.html">مجوز</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>ممیزی و سخت‌سازی امنیت لینوکس</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="عنوان، مفهوم یا دستور را جستجو کنید" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">برای بستن Esc، برای انتخاب Enter</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

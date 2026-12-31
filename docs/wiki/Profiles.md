@@ -1,128 +1,165 @@
-<p align="center">
-  <a href="index.html">
-    <img src="assets/cnaax-logo.png" alt="CNAAX — Security Audit &amp; Hardening" width="420">
-  </a>
-</p>
-
-<p align="center">
-  <strong>CNAAX Wiki</strong> ·
-  <a href="index.html">Home</a> ·
-  <a href="fa/Profiles.md" lang="fa" dir="rtl">فارسی</a>
-</p>
-
----
-
 # Profiles
 
-Profiles are named rule collections. They are pure data — no engine logic —
-and support inheritance. Profiles live in the profiles directory; server-role
-profiles sit in the `server/` subdirectory.
+A profile is a named selection of rules. Profiles make the catalog operable:
+operators choose a posture by intent (`standard`, `strict`, `web`) instead of
+listing control IDs on every command.
 
-## Resolution
+```yaml
+name: standard
 
-Selecting profile `P` resolves:
+description: >
+  Standard server security posture suitable for many production systems.
 
-1. every ancestor in `inherits` (recursively, cycle-safe)
-2. then `P`'s own `rules`
+inherits:
+  - basic
 
-in that order, deduplicated, preserving order. Every referenced rule must
-exist, or `audit`/`plan`/`apply` fail with an explicit error. Unknown profile
-names also fail explicitly — `plan --profile nonexistent` never silently
-audits something else. The special name `all` (case-insensitive) selects
-every loaded rule.
-
-```sh
-cnaax audit --profile standard
-cnaax audit --profile all
-cnaax plan --profile high-security --dry-run
+rules:
+  - CNAAX-SSH-001
+  - CNAAX-SSH-003
+  - CNAAX-SSH-004
+  - CNAAX-NET-001
+  - CNAAX-FW-001
 ```
+
+Profiles live in the profiles directory (`profiles/` by default), which is
+searched recursively. Each `.yaml` or `.yml` file defines one profile.
+
+## Resolution model
+
+`--profile NAME` resolves as follows:
+
+1. `NAME` is empty or case-insensitively equals `all`: every loaded rule is
+   selected, sorted by rule ID.
+2. Otherwise the profile is looked up by exact, case-sensitive name.
+3. Parents listed in `inherits` are resolved first, depth-first, in the order
+   written.
+4. The profile's own rules are appended in file order.
+5. Duplicate rule IDs are ignored after the first occurrence.
+
+Inheritance is cumulative, not overriding. A child cannot remove a rule that
+a parent selected; use a different profile when the posture differs. The
+shipped `standard` profile, for example, contains six rules from `basic` plus
+five of its own.
+
+Resolution is validated before use. A missing parent, an unknown rule
+reference, or a cycle aborts the command with an error. Nothing is silently
+skipped.
 
 ## Shipped profiles
 
-| Profile | Inherits | Own rules |
-|---------|----------|-----------|
-| `basic` | — | USR-001, SUDO-001, FS-001, FS-002, SVC-001, LOG-001 |
-| `standard` | basic | SSH-001, SSH-003, SSH-004, NET-001, FW-001 |
-| `strict` | standard | SSH-002 |
-| `high-security` | strict | — (everything strict contains) |
-| `web` | standard | — |
-| `database` | standard | — |
-| `proxy` | standard | — |
-| `bastion` | strict | — |
-| `container-host` | basic | SSH-001, SSH-003, SSH-004, FW-001 |
+| Profile | Inherits | Own rules | Resolved | Intended use |
+|---------|----------|-----------|----------|--------------|
+| `basic` | — | 6 | 6 | Conservative baseline with low operational risk. |
+| `standard` | `basic` | 5 | 11 | Default posture for general production servers. |
+| `strict` | `standard` | 1 | 12 | Managed servers with key-based SSH access. |
+| `high-security` | `strict` | 0 | 12 | Alias posture for controlled environments; same rules as strict. |
+| `web` | `standard` | 0 | 11 | General web servers. |
+| `database` | `standard` | 0 | 11 | Database servers. |
+| `proxy` | `standard` | 0 | 11 | Reverse proxies and load balancers. |
+| `bastion` | `strict` | 0 | 12 | Administrative jump hosts. |
+| `container-host` | `basic` | 4 | 10 | Container hosts; excludes IPv4 forwarding. |
 
-Effective rule sets:
+Role constraints still apply after selection. `container-host` selects
+`CNAAX-SSH-001`, `CNAAX-SSH-003`, and `CNAAX-SSH-004`, but those rules allow
+only generic, web, database, reverse-proxy, and bastion roles. Auditing with
+`--profile container-host --role container-host` therefore reports them as
+`NOT_APPLICABLE`. This is intentional: a profile is a rule set, while a role
+is an applicability boundary.
 
-| Profile | Rules | Notes |
-|---------|-------|-------|
-| `basic` | 6 | Lowest-risk baseline. |
-| `standard` | 11 | Adds SSH hardening, forwarding, firewall detection. |
-| `strict` | 12 | Adds `PasswordAuthentication no`. |
-| `high-security` | 12 | Same set as strict. |
-| `web` | 11 | Standard set. |
-| `database` | 11 | Standard set. |
-| `proxy` | 11 | Standard set. |
-| `bastion` | 12 | Strict set. |
-| `container-host` | 10 | Basic + four standard rules; network exclusions apply by role. |
+## Commands
 
-Note: `container-host` includes CNAAX-SSH-001, whose allowed-role list does
-not contain `container-host` — so under `--role container-host` that rule is
-honestly reported as `NOT_APPLICABLE` instead of silently dropped.
+```sh
+cnaax profile list
+cnaax profile list --json
+cnaax profile validate
+cnaax audit --profile strict --role generic-server
+cnaax plan --profile all --dry-run
+```
 
-## Creating profiles
+`profile list` shows each profile's description and rule count. In JSON the
+output is an object keyed by profile name; each value contains `name`,
+`description`, `inherits`, and `rules`.
+
+`profile validate` loads the rule catalog, loads every profile, and resolves
+each one. It fails if any profile references a rule that is not loaded, if a
+parent is missing, if a name is duplicated, or if inheritance is circular.
+It does not modify anything.
+
+`--profile all` bypasses profiles entirely. It is useful for catalog-wide
+audits and for validating a new rule, but it is rarely the right choice for
+day-to-day posture because it selects controls that may not fit the host's
+role.
+
+## Validation rules
+
+A profile is rejected when:
+
+- `name` is empty;
+- two files define the same name;
+- `inherits` names a profile that does not exist;
+- `rules` names a rule that is not loaded;
+- inheritance forms a cycle, directly or indirectly.
+
+A profile is accepted when:
+
+- it inherits rules that are also inherited elsewhere (deduplicated);
+- it lists the same rule twice (deduplicated, not an error);
+- it defines no rules of its own and relies entirely on inheritance;
+- its name contains dots, dashes, or mixed case (names are exact strings).
+
+Empty entries in `rules` are ignored. Whitespace around rule IDs is trimmed.
+
+## Designing a profile
+
+A profile should encode a posture, not a host. Keep these principles:
+
+1. **Start from a parent.** Inherit `basic` or `standard` and add only what
+   the posture requires. Duplicating the parent's list makes drift likely.
+2. **Do not fight role constraints.** If a control is excluded for a role,
+   adding it to the role's profile produces `NOT_APPLICABLE`, not coverage.
+3. **Respect lockout risk.** Adding `CNAAX-SSH-002` to a profile means every
+   apply run will require a confirmation for it. That is appropriate only
+   when key access is already proven.
+4. **Keep names stable.** Profiles are referenced by operators and scripts;
+   renaming one breaks both.
+5. **Validate both trees.** `cnaax profile validate` catches dangling
+   references, but only `cnaax rules validate` catches a malformed new rule
+   before profiles are resolved.
+
+## Adding a profile
 
 ```yaml
-# profiles/custom/my-server.yaml
-name: my-server
+# profiles/server/app-server.yaml
+name: app-server
+
 description: >
-  Baseline plus the controls our servers need.
+  Application servers with standard SSH hardening but no forwarding changes.
+
 inherits:
   - standard
-rules:
-  - CNAAX-SUDO-001
-  # add more IDs
+
+rules: []
 ```
 
-- Names must be unique across all profile files.
-- Nothing is removed by inheritance: a child only adds rules.
-- Inheritance cycles are detected and rejected.
-- A profile may live in a subdirectory; loading is recursive.
-
-Validate at any time:
+The file is picked up on the next command; there is no registry to update.
+Run `cnaax profile validate` and then a dry run:
 
 ```sh
-./bin/cnaax profile validate
-./bin/cnaax audit --profile my-server --role web-server
+cnaax profile validate
+cnaax audit --profile app-server --role generic-server
+cnaax plan --profile app-server --dry-run
 ```
 
-## Profiles vs roles
+## Relationship to rules
 
-Profiles choose **which rules** are considered; roles choose **whether a
-given rule applies to this server type**. They are orthogonal and not
-cross-checked:
-
-```sh
-# valid: the profile selects rules, the role filters applicability
-cnaax audit --profile database --role bastion
-```
-
-Read more in [Server Roles](Server-Roles.md).
-
-## Operational guidance
-
-| Goal | Start with |
-|------|------------|
-| First deployment, minimal risk | `basic` |
-| General production server | `standard` |
-| Managed server with SSH keys | `strict` |
-| Controlled, high-assurance environment | `high-security` |
-| Role-specific server | the matching `server/` profile |
-
-> Profiles are starting points, not compliance certificates. Review the
-> effective rule set with `cnaax profile list` before applying anything.
+Rule files also carry a `profiles` list. That field is declarative metadata
+for readers and the TUI; selection is driven exclusively by the profile
+files. When adding a rule to a profile, edit the profile, not the rule's
+metadata, and keep both consistent for documentation.
 
 ## See also
 
-- [Rule Catalog](Rule-Catalog.md) — what each rule does
-- [Server Roles](Server-Roles.md) — role semantics
+- [Rules & Handlers](Rules-and-Handlers.md) — rule validation and handlers
+- [Rule Catalog](Rule-Catalog.md) — which rules each profile selects
+- [Server Roles](Server-Roles.md) — applicability after selection
 - [CLI Reference](CLI-Reference.md) — `--profile` behavior

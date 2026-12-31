@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نصب و ساخت · CNAAX Documentation</title>
+<meta name="description" content="ساخت CNAAX از کد منبع، نصب برای کاربر یا کل سیستم، مدیریت ارتقا و حذف بدون باقی‌گذاشتن ابهام.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="نصب و ساخت · CNAAX Documentation">
+<meta property="og:description" content="ساخت CNAAX از کد منبع، نصب برای کاربر یا کل سیستم، مدیریت ارتقا و حذف بدون باقی‌گذاشتن ابهام.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="../assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/cnaax-logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">پرش به محتوا</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="../assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">مستندات</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>نصب و ساخت</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">جستجو</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="../install-and-build.html" hreflang="en"><span>English</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="تغییر پوسته"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="مخزن GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>جستجو</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">نمای کلی</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>معماری</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">شروع</p><ul class="nav-list"><li><a class="nav-link is-active" href="install-and-build.html" aria-current="page"><span class="nav-index">02</span><span>نصب و ساخت</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>مرجع خط فرمان</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مفاهیم اصلی</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>قواعد و هندلرها</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>فهرست قواعد</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>پروفایل‌ها</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>نقش‌های سرور</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">عملیات</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>مدل ایمنی</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>تراکنش‌ها و بازگردانی</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>عیب‌یابی</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مرجع</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>توسعه</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>پرسش‌های متداول</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>نقشه راه</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>واژه‌نامه</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>مجوز</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>مجوز: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="m7 9 3 3-3 3M13 15h4"></path></svg><span>شروع</span><span class="eyebrow-sep">/</span><span>02</span></p>
+<h1>نصب و ساخت</h1>
+<p class="page-lede">ساخت CNAAX از کد منبع، نصب برای کاربر یا کل سیستم، مدیریت ارتقا و حذف بدون باقی‌گذاشتن ابهام.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>9 دقیقه مطالعه</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>CNAAX به‌صورت یک باینری Rust همراه با دو درخت داده عرضه می‌شود: قواعد و
+پروفایل‌ها. نه daemon دارد، نه پایگاه داده و نه وابستگی به مدیر بسته در زمان
+اجرا. بنابراین نصب برابر است با کپی باینری به‌همراه داده YAML اعتبارسنجی‌شده.</p>
+<h2 id="section-1">پیش‌نیازها<a class="heading-anchor" href="#section-1" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>پیش‌نیاز</th>
+<th>جزئیات</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rust</td>
+<td>زنجیره stable همراه Cargo برای ساخت از منبع. بسته‌بندی انتشار همچنین به هدف <code>x86_64-unknown-linux-musl</code> نیاز دارد. برای بسته‌ها یا آرشیوهای آماده لازم نیست.</td>
+</tr>
+<tr>
+<td><code>rustfmt</code> / <code>clippy</code></td>
+<td>فقط برای بررسی‌های توسعه؛ برای ساخت یا اجرا لازم نیست.</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>توزیع‌های مدرن مبتنی بر systemd. قواعد عرضه‌شده Debian، Ubuntu، Fedora و سیستم‌های سازگار با RHEL را هدف می‌گیرند.</td>
+</tr>
+<tr>
+<td>پوسته</td>
+<td><code>sh</code> سازگار با POSIX برای نصب‌کننده، حذف‌کننده، بسته‌بندی و اسکریپت‌های تست.</td>
+</tr>
+<tr>
+<td>Coreutils</td>
+<td><code>cp</code>، <code>mv</code>، <code>mkdir</code>، <code>find</code>، <code>chmod</code>، <code>sha256sum</code>، <code>tar</code> و ابزارهای استاندارد برای نصب‌کننده و بسته‌بندی.</td>
+</tr>
+<tr>
+<td>ابزارهای بسته‌بندی</td>
+<td><code>dpkg-deb</code>، <code>rpmbuild</code>، <code>tar</code> و <code>gzip</code> فقط هنگام ساخت بسته‌های انتشار.</td>
+</tr>
+<tr>
+<td>Container runtime</td>
+<td>Podman یا Docker فقط برای <code>scripts/test-packages.sh</code>.</td>
+</tr>
+<tr>
+<td>Make</td>
+<td>اختیاری؛ Makefile یک پوشش راحتی حول Cargo و اسکریپت‌ها است.</td>
+</tr>
+</tbody>
+</table></div>
+<p>crate Rust از crateهای ثالث قفل‌شده ثبت‌شده در <code>Cargo.toml</code> و <code>Cargo.lock</code>
+استفاده می‌کند (از جمله <code>serde</code>، <code>serde_json</code>، <code>serde_yaml</code>، <code>chrono</code>، <code>rand</code>،
+<code>sha2</code> و <code>libc</code>). TUI و styling ترمینال از مدیریت ANSI/termios بدون چارچوب
+خارجی TUI استفاده می‌کنند.</p>
+<h2 id="section-2">ساخت از منبع<a class="heading-anchor" href="#section-2" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">git clone https://github.com/EmadNik/cnaax.git
+cd cnaax
+make build
+</code></pre></div>
+<p><code>make build</code> دستور <code>cargo build --locked --release</code> را اجرا و باینری را در
+<code>bin/cnaax</code> کپی می‌کند. ابتدا <code>bin/</code> را می‌سازد، پس پس از <code>make clean</code> هم کار
+می‌کند.</p>
+<p>اهداف توسعه:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">make build      # cargo build --locked --release -&gt; bin/cnaax
+make test       # cargo test --locked
+make fmt        # cargo fmt
+make vet        # cargo clippy --locked --all-targets -- -D warnings
+make clean      # حذف bin/
+sh scripts/test.sh        # بررسی قالب + clippy قفل‌شده + تست‌های قفل‌شده
+sh scripts/dev-check.sh   # ساخت قفل‌شده + clippy + تست‌ها + اعتبارسنجی قواعد/پروفایل‌ها
+</code></pre></div>
+<p><code>scripts/test.sh</code> وقتی فایلی نیاز به قالب‌بندی داشته باشد با کد غیرصفر خارج
+می‌شود؛ فقط فهرست چاپ نمی‌کند. <code>scripts/dev-check.sh</code> علاوه بر آن داده قواعد و
+پروفایل‌های عرضه‌شده را اعتبارسنجی می‌کند.</p>
+<h2 id="section-3">نصب از بسته‌های آماده<a class="heading-anchor" href="#section-3" aria-label="Link to this section">#</a></h2>
+<p><code>scripts/package-release.sh</code> مصنوعات بازتولیدپذیر Linux x86_64 را از یک باینری
+استاتیک <code>x86_64-unknown-linux-musl</code> می‌سازد:</p>
+<ul>
+<li><code>cnaax-1.3.5-linux-x86_64.tar.gz</code> — آرشیو قابل‌حمل شامل <code>bin/cnaax</code>،
+  <code>rules/</code>، <code>profiles/</code>، <code>scripts/install.sh</code>، <code>scripts/uninstall.sh</code>،
+  <code>LICENSE</code>، <code>README.md</code>، <code>INSTALL.md</code>، <code>VERSION</code> و <code>PROVENANCE</code>؛</li>
+<li><code>cnaax_1.3.5-1_amd64.deb</code> — بسته بومی برای Debian و Ubuntu؛</li>
+<li><code>cnaax-1.3.5-1.x86_64.rpm</code> — بسته بومی برای Fedora و سیستم‌های سازگار با
+  RHEL؛</li>
+<li><code>cnaax-1.3.5-linux-x86_64.PROVENANCE</code>، فایل‌های <code>.sha256</code> هر مصنوع و
+  <code>SHA256SUMS</code>.</li>
+</ul>
+<p><code>PROVENANCE</code> commit، هدف، تاریخ ساخت (<code>SOURCE_DATE_EPOCH</code>)، نسخه کامپایلرها و
+هش درخت باینری/داده را ثبت می‌کند. <code>SOURCE_DATE_EPOCH</code> زمان آرشیو و بسته را
+ثابت می‌کند؛ در غیر این صورت زمان آخرین commit استفاده می‌شود. پیش از نصب همه
+مصنوعات را بررسی کنید:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">(cd dist &amp;&amp; sha256sum -c SHA256SUMS)
+</code></pre></div>
+<p>باینری استاتیک هیچ وابستگی به نسخه glibc میزبان ندارد، بنابراین همان بسته روی
+Debian، Ubuntu، Fedora و انتشارهای سازگار با RHEL اجرا می‌شود.</p>
+<h3 id="section-4">بسته‌های بومی <code>.deb</code> و <code>.rpm</code><a class="heading-anchor" href="#section-4" aria-label="Link to this section">#</a></h3>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">sudo apt install ./dist/cnaax_1.3.5-1_amd64.deb    # Debian/Ubuntu
+sudo dnf install ./dist/cnaax-1.3.5-1.x86_64.rpm   # Fedora/Rocky/RHEL
+</code></pre></div>
+<p>چیدمان بسته:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>مسیر</th>
+<th>محتوا</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/usr/bin/cnaax</code></td>
+<td>باینری استاتیک انتشار.</td>
+</tr>
+<tr>
+<td><code>/usr/share/cnaax/rules</code></td>
+<td>قواعد YAML عرضه‌شده.</td>
+</tr>
+<tr>
+<td><code>/usr/share/cnaax/profiles</code></td>
+<td>پروفایل‌های YAML عرضه‌شده.</td>
+</tr>
+<tr>
+<td><code>/usr/share/doc/cnaax/</code></td>
+<td><code>README.md</code>، <code>INSTALL.md</code>، <code>PROVENANCE</code>؛ Debian همچنین <code>LICENSE</code> و <code>copyright</code> را نصب می‌کند.</td>
+</tr>
+<tr>
+<td><code>/usr/share/licenses/cnaax/LICENSE</code></td>
+<td>متن مجوز در بسته RPM.</td>
+</tr>
+</tbody>
+</table></div>
+<p>هر دو بسته <code>LicenseRef-CSL-1.0-Draft</code> را در فراداده ثبت می‌کنند و <code>LICENSE</code> را
+عیناً همراه دارند. آن‌ها فقط مسیرهای بالا را مالک‌اند: وضعیت تراکنش
+<code>/var/lib/cnaax</code> بخشی از بسته نیست، بنابراین حذف یا ارتقای CNAAX هرگز تاریخچه
+تراکنش یا پشتیبان‌ها را دور نمی‌ریزد.</p>
+<p>ارتقا و بازگردانی بسته، باینری و درخت‌های داده عرضه‌شده را جایگزین می‌کند:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">sudo apt install ./cnaax_1.3.6-1_amd64.deb            # ارتقا (Debian/Ubuntu)
+sudo apt install ./cnaax_1.3.5-1_amd64.deb            # بازگردانی نسخه بسته
+sudo dnf upgrade ./cnaax-1.3.6-1.x86_64.rpm           # ارتقا (Fedora/RHEL)
+sudo rpm -Uvh --oldpackage ./cnaax-1.3.5-1.x86_64.rpm # بازگردانی نسخه بسته
+</code></pre></div>
+<p>بازگردانی بسته یا باینری تغییرات پیکربندی میزبان را undo نمی‌کند. برای آن از
+<code>cnaax rollback &lt;transaction-id&gt;</code> روی وضعیت حفظ‌شده استفاده کنید. پس از ارتقا
+اعتبارسنجی کنید:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">cnaax version
+cnaax rules validate
+cnaax profile validate
+cnaax audit --profile standard --role generic-server
+</code></pre></div>
+<p>کاربران غیرroot به دسترسی نوشتن روی <code>/usr/share/cnaax</code> نیاز ندارند: حل داده
+فرمان به درخت بسته‌بندی‌شده <code>/usr/share/cnaax</code> برمی‌گردد، در حالی که وضعیت
+تراکنش همچنان کاربری زیر <code>$XDG_STATE_HOME/cnaax</code> (پیش‌فرض
+<code>~/.local/state/cnaax</code>) می‌ماند.</p>
+<p>حذف بسته بومی:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">sudo apt remove cnaax      # یا: sudo apt purge cnaax
+sudo dnf remove cnaax
+</code></pre></div>
+<p>حذف، باینری، قواعد، پروفایل‌ها و مستندات متعلق به بسته را پاک می‌کند.
+<code>/var/lib/cnaax</code> برای بازگردانی باقی می‌ماند؛ فقط وقتی تاریخچه تراکنش دیگر
+لازم نیست آن را دستی حذف کنید.</p>
+<h3 id="section-5">آرشیو قابل‌حمل انتشار<a class="heading-anchor" href="#section-5" aria-label="Link to this section">#</a></h3>
+<p>آرشیو tar وقتی مدیر بسته در دسترس نیست یا برای نصب کاربری مفید است. شامل
+<code>bin/cnaax</code>، <code>rules/</code>، <code>profiles/</code>، <code>scripts/install.sh</code>،
+<code>scripts/uninstall.sh</code>، <code>LICENSE</code>، <code>README.md</code>، <code>INSTALL.md</code>، <code>VERSION</code> و
+<code>PROVENANCE</code> است.</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">tar -xzf cnaax-1.3.5-linux-x86_64.tar.gz
+cd cnaax-1.3.5-linux-x86_64
+sudo ./scripts/install.sh          # یا ./scripts/install.sh برای نصب کاربری
+</code></pre></div>
+<p>نصب‌کننده آرشیو چیدمان انتشار را تشخیص می‌دهد، باینری همراه را بدون نیاز به
+Rust یا Cargo استفاده می‌کند، داده و اسکریپت‌ها را نصب می‌کند،
+قواعد/پروفایل‌ها را اعتبارسنجی می‌کند و <code>detect</code> را به‌عنوان smoke test اجرا
+می‌کند.</p>
+<h2 id="section-6">نصب از منبع<a class="heading-anchor" href="#section-6" aria-label="Link to this section">#</a></h2>
+<p>نصب‌کننده دو حالت آگاه از سطح دسترسی دارد و مقصدهای صریح را می‌پذیرد.</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">sudo make install              # نصب سراسری
+make install                   # نصب برای کاربر جاری
+sudo make uninstall            # حذف، با حفظ وضعیت تراکنش‌ها
+sudo make uninstall-purge      # حذف وضعیت هم (نیازمند تأیید)
+</code></pre></div>
+<p>همان عملیات را می‌توان مستقیماً با اسکریپت‌ها اجرا کرد:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">sudo ./scripts/install.sh
+./scripts/install.sh
+sudo ./scripts/uninstall.sh --purge --yes
+./scripts/install.sh --help
+./scripts/uninstall.sh --help
+</code></pre></div>
+<h3 id="section-7">مقصدها<a class="heading-anchor" href="#section-7" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>حالت</th>
+<th>باینری</th>
+<th>قواعد و پروفایل‌ها</th>
+<th>وضعیت</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>root (پیش‌فرض)</td>
+<td><code>/usr/local/bin/cnaax</code></td>
+<td><code>/usr/share/cnaax</code></td>
+<td><code>/var/lib/cnaax</code></td>
+</tr>
+<tr>
+<td>کاربر (پیش‌فرض)</td>
+<td><code>~/.local/bin/cnaax</code></td>
+<td><code>~/.local/share/cnaax</code></td>
+<td><code>~/.local/state/cnaax</code></td>
+</tr>
+<tr>
+<td><code>--prefix P</code> صریح</td>
+<td><code>P/bin</code></td>
+<td><code>P/share/cnaax</code></td>
+<td>بدون تغییر، مگر <code>--state-dir</code> داده شود</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>XDG_DATA_HOME</code> و <code>XDG_STATE_HOME</code> برای پیش‌فرض‌های کاربر رعایت می‌شوند.
+کنترل دقیق‌تر:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">./scripts/install.sh --bin-dir /opt/cnaax/bin --data-dir /opt/cnaax/data
+./scripts/install.sh --state-dir /srv/cnaax/state
+</code></pre></div>
+<p>از طریق <code>make</code>، متغیرهای <code>PREFIX</code>، <code>BIN_DIR</code>، <code>DATA_DIR</code> و <code>STATE_DIR</code> به
+گزینه‌های هم‌نام نصب‌کننده نگاشت می‌شوند. <code>ARGS</code> عیناً افزوده می‌شود:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">make install PREFIX=/opt/cnaax ARGS=--no-build
+make uninstall STATE_DIR=/opt/cnaax/state ARGS=--yes
+</code></pre></div>
+<p>متغیرهای خالی پیش‌فرض‌های آگاه از سطح دسترسی را نگه می‌دارند.</p>
+<h3 id="section-8">نصب‌کننده چه می‌کند<a class="heading-anchor" href="#section-8" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>checkout منبع یا بسته انتشار را تشخیص می‌دهد. در checkout منبع Cargo را
+   بررسی و با <code>cargo build --locked --release</code> می‌سازد، مگر <code>--no-build</code> داده
+   شود. در بسته انتشار از <code>bin/cnaax</code> همراه استفاده می‌کند.</li>
+<li>در checkout منبع با <code>--no-build</code> از <code>./bin/cnaax</code> استفاده می‌کند.</li>
+<li>باینری را اتمیک نصب می‌کند: کپی به <code>.cnaax.tmp.$$</code> در مقصد، تنظیم حالت
+   <code>0755</code>، سپس rename روی هدف.</li>
+<li>درخت قواعد و پروفایل‌ها را در پوشه داده کپی می‌کند.</li>
+<li>پوشه وضعیت را می‌سازد و برای نصب ممتاز آن را به حالت <code>0700</code> محدود می‌کند.</li>
+<li>هر فایل داده نصب‌شده را در <code>$DATA_DIR/.manifest</code> ثبت می‌کند تا نصب‌ها و
+   حذف‌های بعدی دقیقاً روی همان چیزی عمل کنند که CNAAX تحویل داده است.</li>
+<li><code>$STATE_DIR/install-manifest</code> را با باینری، داده، وضعیت، نسخه و زمان
+   می‌نویسد تا حذف‌کننده مجبور به حدس نباشد.</li>
+<li>نتیجه را تأیید می‌کند: باینری نصب‌شده اجرا می‌شود، <code>rules validate</code> قبول
+   می‌شود، <code>profile validate</code> قبول می‌شود و <code>detect</code> به‌عنوان smoke test اجرا
+   می‌شود.</li>
+</ol>
+<blockquote>
+<p><strong>پوشه داده بیگانه رد می‌شود.</strong> اگر پوشه داده هدف از قبل وجود دارد، manifest
+CNAAX ندارد و فایل‌های غیرYAML دارد، نصب‌کننده پیش از ایجاد هر چیزی متوقف
+می‌شود. یک <code>--data-dir</code> اختصاصی انتخاب کنید یا پوشه را پاک کنید.</p>
+</blockquote>
+<h3 id="section-9">ارتقا و بازگردانی<a class="heading-anchor" href="#section-9" aria-label="Link to this section">#</a></h3>
+<p>اجرای دوباره نصب‌کننده مسیر ارتقا است. از بسته انتشار، آرشیو جدید را استخراج
+و <code>scripts/install.sh</code> آن را با همان مقصدها اجرا کنید. manifest داده قبلی برای
+تطبیق پوشه استفاده می‌شود: فایل‌هایی که نصب قبلی ثبت کرده اما دیگر عرضه
+نمی‌شوند حذف می‌شوند و manifest جدید جای قدیمی را می‌گیرد. وضعیت، تاریخچه
+تراکنش‌ها و پشتیبان‌ها حفظ می‌شوند. پس از ارتقا باینری و قواعد نصب‌شده را
+اعتبارسنجی کنید:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">cnaax version
+cnaax profile validate
+cnaax audit --profile standard --role generic-server
+</code></pre></div>
+<p>هیچ daemon خودبه‌روزرسان یا به‌روزرسان شبکه‌ای وجود ندارد. برای بازگردانی
+باینری به انتشار قبلی، همان آرشیو قدیمی را با مقصدهای یکسان دوباره نصب کنید
+(یا باینری قدیمی را نگه دارید و اتمیک جایگزین کنید). بسته‌های بومی <code>.deb</code> و
+<code>.rpm</code> نیز برای 1.3.5 تولید می‌شوند؛ از مدیر بسته یا
+<code>sudo rpm -Uvh --oldpackage</code> طبق توضیح بالا استفاده کنید. نصب باینری قدیمی‌تر
+تغییرات پیکربندی میزبان را undo نمی‌کند؛ برای آن از
+<code>cnaax rollback &lt;transaction-id&gt;</code> روی وضعیت حفظ‌شده استفاده کنید.</p>
+<h2 id="section-10">حذف<a class="heading-anchor" href="#section-10" aria-label="Link to this section">#</a></h2>
+<h3 id="section-11">بسته‌های بومی<a class="heading-anchor" href="#section-11" aria-label="Link to this section">#</a></h3>
+<p><code>apt remove</code>/<code>apt purge</code> یا <code>dnf remove</code>/<code>rpm -e</code> باینری، داده و مستندات متعلق
+به بسته را حذف می‌کنند. آن‌ها وضعیت تراکنش <code>/var/lib/cnaax</code> را حذف نمی‌کنند،
+پس تغییرات اعمال‌شده همچنان قابل بازیابی می‌مانند. آن وضعیت را فقط وقتی دیگر
+لازم نیست دستی حذف کنید.</p>
+<h3 id="section-12">نصب‌های آرشیو و منبع<a class="heading-anchor" href="#section-12" aria-label="Link to this section">#</a></h3>
+<p>حذف‌کننده manifest نصب را می‌خواند و این موارد را حذف می‌کند:</p>
+<ul>
+<li>باینری و هر فایل staging کهنه <code>.cnaax.tmp.*</code>؛</li>
+<li>دقیقاً همان فایل‌های قواعد و پروفایل ثبت‌شده در manifest داده؛</li>
+<li>پوشه‌هایی که خالی شده‌اند، هرگز ریشه‌های مشترک XDG و هرگز پوشه‌ای که هنوز
+  فایل‌های ساخته‌نشده توسط CNAAX دارد.</li>
+</ul>
+<p>وضعیت تراکنش‌ها به‌طور پیش‌فرض حفظ می‌شود تا تغییرات اعمال‌شده همچنان قابل
+بازگردانی باشند. <code>--purge</code> پس از تأیید تعاملی آن را حذف می‌کند؛ برای
+خودکارسازی با <code>--yes</code> ترکیب کنید. اجرای مکرر idempotent است.</p>
+<p>حذف‌کننده از کار روی ریشه فایل‌سیستم و مسیرهای سیستمی محافظت‌شده خودداری
+می‌کند. تجزیه manifest نسبت به فاصله ایمن است، پس پیشوندها و پوشه‌های وضعیت
+حاوی فاصله کار می‌کنند.</p>
+<h3 id="section-13">عیب‌یابی نصب<a class="heading-anchor" href="#section-13" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>نشانه</th>
+<th>علت</th>
+<th>راه‌حل</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--no-build requires ./bin/cnaax</code></td>
+<td>artifact در checkout منبع وجود ندارد.</td>
+<td><code>make build</code> اجرا کنید یا <code>--no-build</code> را حذف کنید.</td>
+</tr>
+<tr>
+<td>Cargo پیدا نشد</td>
+<td>ساخت از منبع بدون زنجیره Rust.</td>
+<td>Rust/Cargo را نصب کنید یا از بسته انتشار آماده استفاده کنید.</td>
+</tr>
+<tr>
+<td><code>already contains N non-CNAAX file(s)</code></td>
+<td>پوشه داده فایل بیگانه دارد و manifest ندارد.</td>
+<td>از <code>--data-dir</code> اختصاصی استفاده کنید یا پوشه را پاک کنید.</td>
+</tr>
+<tr>
+<td><code>cannot create ... (try running with sudo)</code></td>
+<td>مقصد نیازمند دسترسی است.</td>
+<td>با <code>sudo</code> اجرا کنید یا پیشوند قابل نوشتن انتخاب کنید.</td>
+</tr>
+<tr>
+<td>راهنمای PATH پس از نصب کاربری</td>
+<td><code>~/.local/bin</code> در <code>PATH</code> نیست.</td>
+<td>خط <code>export PATH=...</code> چاپ‌شده را به profile پوسته اضافه کنید.</td>
+</tr>
+<tr>
+<td><code>cannot write install manifest</code></td>
+<td>پوشه وضعیت قابل نوشتن نیست.</td>
+<td>مجوزها را اصلاح کنید یا <code>--state-dir</code> بدهید.</td>
+</tr>
+<tr>
+<td>حذف‌کننده نصب را پیدا نمی‌کند</td>
+<td>وضعیت زیر مسیر دیگری نصب شده است.</td>
+<td><code>--bin-dir</code>، <code>--data-dir</code> و <code>--state-dir</code> را صریح بدهید.</td>
+</tr>
+<tr>
+<td>وضعیت پس از حذف باقی می‌ماند</td>
+<td>عامدانه برای بازگردانی حفظ می‌شود.</td>
+<td>وقتی تاریخچه لازم نیست از <code>--purge</code> استفاده کنید.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-14">تعیین پوشه در زمان اجرا<a class="heading-anchor" href="#section-14" aria-label="Link to this section">#</a></h2>
+<p>فرمان‌هایی که داده بارگذاری می‌کنند پوشه‌ها را به این ترتیب حل می‌کنند:</p>
+<ol>
+<li>پرچم‌های <code>--rules</code> و <code>--profiles</code>؛</li>
+<li>متغیرهای محیطی <code>CNAAX_RULES_DIR</code> و <code>CNAAX_PROFILES_DIR</code>؛</li>
+<li><code>./rules</code> و <code>./profiles</code> در پوشه جاری، برای checkout مخزن؛</li>
+<li>مکان‌های نصب:
+   - root همیشه از <code>/usr/share/cnaax</code> استفاده می‌کند؛
+   - غیرroot ابتدا <code>$XDG_DATA_HOME/cnaax</code> پرشده (پیش‌فرض
+     <code>~/.local/share/cnaax</code>) را ترجیح می‌دهد، سپس اگر بسته سیستمی یا نصب root
+     آن را فراهم کند از <code>/usr/share/cnaax</code> استفاده می‌کند و در غیر این صورت
+     به مسیر کاربری برمی‌گردد.</li>
+</ol>
+<p>این کار به کاربران غیرroot اجازه می‌دهد داده بسته بومی را بدون دسترسی
+خواندن/نوشتن به <code>/usr/share/cnaax</code> اجرا کنند، در حالی که نصب کاربری عامدانه
+همچنان اولویت دارد. اجرای باینری از آرشیو بازشده یا checkout منبع ابتدا از
+<code>--rules</code>/<code>--profiles</code>، <code>CNAAX_RULES_DIR</code>/<code>CNAAX_PROFILES_DIR</code> یا پوشه‌های
+<code>rules</code>/<code>profiles</code> پوشه جاری استفاده می‌کند.</p>
+<p>وضعیت تراکنش همیشه جدا حل می‌شود: <code>/var/lib/cnaax</code> برای root و
+<code>$XDG_STATE_HOME/cnaax</code> (پیش‌فرض <code>~/.local/state/cnaax</code>) در غیر این صورت؛
+مقدار خالی <code>XDG_STATE_HOME</code> نادیده گرفته می‌شود. تاریخچه root و کاربر عامدانه
+جدا می‌مانند. حذف بسته بومی <code>/var/lib/cnaax</code> را برای بازگردانی حفظ می‌کند.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>متغیر</th>
+<th>اثر</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CNAAX_RULES_DIR</code></td>
+<td>پوشه قواعد را بازنویسی می‌کند.</td>
+</tr>
+<tr>
+<td><code>CNAAX_PROFILES_DIR</code></td>
+<td>پوشه پروفایل‌ها را بازنویسی می‌کند.</td>
+</tr>
+<tr>
+<td><code>XDG_DATA_HOME</code></td>
+<td>ریشه داده کاربر را تغییر می‌دهد.</td>
+</tr>
+<tr>
+<td><code>XDG_STATE_HOME</code></td>
+<td>ریشه وضعیت کاربر را تغییر می‌دهد.</td>
+</tr>
+<tr>
+<td><code>CNAAX_COLOR</code></td>
+<td>وقتی truthy باشد styling ANSI را اجبار می‌کند.</td>
+</tr>
+<tr>
+<td><code>CNAAX_NO_COLOR</code></td>
+<td>وقتی truthy باشد styling ANSI را غیرفعال می‌کند.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-15">نسخه‌گذاری<a class="heading-anchor" href="#section-15" aria-label="Link to this section">#</a></h2>
+<p>نسخه crate در <code>Cargo.toml</code> و <code>Cargo.lock</code> قرار دارد. رشته انتشار انسانی در
+<code>src/version.rs</code> زندگی می‌کند و در <code>VERSION</code> تکرار می‌شود. خروجی انتشار،
+نصب‌کننده و مستندات از همان نسخه استفاده می‌کنند (<code>CNAAX 1.3.5</code>). هنگام انتشار
+همه را با هم به‌روزرسانی کنید.</p>
+<h2 id="section-16">جستارهای وابسته<a class="heading-anchor" href="#section-16" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="cli-reference.html">مرجع خط فرمان</a> — فرمان‌ها و پرچم‌ها</li>
+<li><a href="troubleshooting.html">عیب‌یابی</a> — تشخیص زمان اجرا</li>
+<li><a href="development.html">توسعه</a> — مشارکت، تست‌ها و بسته‌بندی انتشار</li>
+<li><a href="roadmap.html">نقشه راه</a> — بسته‌بندی و پوشش کنترل‌های برنامه‌ریزی‌شده</li>
+</ul>
+</article>
+<aside class="toc" aria-label="در این صفحه">
+<div class="toc-inner">
+<p class="toc-title">در این صفحه</p>
+<ul>
+<li><a href="#section-1">پیش‌نیازها</a></li>
+<li><a href="#section-2">ساخت از منبع</a></li>
+<li><a href="#section-3">نصب از بسته‌های آماده</a><ul>
+<li><a href="#section-4">بسته‌های بومی .deb و .rpm</a></li>
+<li><a href="#section-5">آرشیو قابل‌حمل انتشار</a></li>
+</ul>
+</li>
+<li><a href="#section-6">نصب از منبع</a><ul>
+<li><a href="#section-7">مقصدها</a></li>
+<li><a href="#section-8">نصب‌کننده چه می‌کند</a></li>
+<li><a href="#section-9">ارتقا و بازگردانی</a></li>
+</ul>
+</li>
+<li><a href="#section-10">حذف</a><ul>
+<li><a href="#section-11">بسته‌های بومی</a></li>
+<li><a href="#section-12">نصب‌های آرشیو و منبع</a></li>
+<li><a href="#section-13">عیب‌یابی نصب</a></li>
+</ul>
+</li>
+<li><a href="#section-14">تعیین پوشه در زمان اجرا</a></li>
+<li><a href="#section-15">نسخه‌گذاری</a></li>
+<li><a href="#section-16">جستارهای وابسته</a></li>
+</ul>
+<a class="toc-top" href="#main">بازگشت به بالا</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="architecture.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>قبلی</span><span class="pager-title">معماری</span></a><a class="pager-link pager-next" href="cli-reference.html"><span class="pager-kicker">بعدی<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">مرجع خط فرمان</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© ۲۰۲۶ پروژه CNAAX. تمام حقوق محفوظ است.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">مستندات</p><a href="architecture.html">معماری</a><a href="install-and-build.html">نصب و ساخت</a><a href="cli-reference.html">مرجع خط فرمان</a><a href="rules-and-handlers.html">قواعد و هندلرها</a><a href="rule-catalog.html">فهرست قواعد</a></div><div class="footer-col"><p class="footer-title">عملیات</p><a href="safety-model.html">مدل ایمنی</a><a href="transactions-and-rollback.html">تراکنش‌ها و بازگردانی</a><a href="troubleshooting.html">عیب‌یابی</a><a href="development.html">توسعه</a><a href="licensing.html">مجوز</a></div><div class="footer-col"><p class="footer-title">پروژه</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">پرسش‌های متداول</a><a href="glossary.html">واژه‌نامه</a><a href="licensing.html">مجوز</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>ممیزی و سخت‌سازی امنیت لینوکس</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="عنوان، مفهوم یا دستور را جستجو کنید" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">برای بستن Esc، برای انتخاب Enter</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

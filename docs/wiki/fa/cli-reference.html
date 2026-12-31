@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرجع خط فرمان · CNAAX Documentation</title>
+<meta name="description" content="همه فرمان‌ها، پرچم‌ها، کدهای خروج، ساختارهای JSON، واژگان وضعیت و رفتار ترمینال در CNAAX 1.3.5.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="مرجع خط فرمان · CNAAX Documentation">
+<meta property="og:description" content="همه فرمان‌ها، پرچم‌ها، کدهای خروج، ساختارهای JSON، واژگان وضعیت و رفتار ترمینال در CNAAX 1.3.5.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="../assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/cnaax-logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">پرش به محتوا</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="../assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">مستندات</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>مرجع خط فرمان</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">جستجو</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="../cli-reference.html" hreflang="en"><span>English</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="تغییر پوسته"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="مخزن GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>جستجو</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">نمای کلی</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>معماری</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">شروع</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>نصب و ساخت</span></a></li><li><a class="nav-link is-active" href="cli-reference.html" aria-current="page"><span class="nav-index">03</span><span>مرجع خط فرمان</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مفاهیم اصلی</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>قواعد و هندلرها</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>فهرست قواعد</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>پروفایل‌ها</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>نقش‌های سرور</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">عملیات</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>مدل ایمنی</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>تراکنش‌ها و بازگردانی</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>عیب‌یابی</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مرجع</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>توسعه</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>پرسش‌های متداول</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>نقشه راه</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>واژه‌نامه</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>مجوز</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>مجوز: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="m7 9 3 3-3 3M13 15h4"></path></svg><span>شروع</span><span class="eyebrow-sep">/</span><span>03</span></p>
+<h1>مرجع خط فرمان</h1>
+<p class="page-lede">همه فرمان‌ها، پرچم‌ها، کدهای خروج، ساختارهای JSON، واژگان وضعیت و رفتار ترمینال در CNAAX 1.3.5.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>11 دقیقه مطالعه</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>خط فرمان CNAAX یک رابط نازک و قابل پیش‌بینی روی موتور است. هر فرمان یا میزبان
+را مشاهده می‌کند، یا داده قواعد را بازرسی می‌کند، یا یک تراکنش ثبت‌شده انجام
+می‌دهد. حالت پنهان و فراخوانی شبکه‌ای وجود ندارد.</p>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-text">cnaax &lt;command&gt; [flags] [positional arguments]
+</code></pre></div>
+<p>پرچم‌ها از یک تجزیه‌گر کوچک (یک یا دو خط تیره، <code>--flag=value</code> یا
+<code>--flag value</code>) استفاده می‌کنند و باید <strong>پیش از</strong> آرگومان‌های موقعیتی بیایند:
+<code>cnaax rollback --json &lt;id&gt;</code>، نه <code>cnaax rollback &lt;id&gt; --json</code>. آرگومان موقعیتی
+اضافی با خطا رد می‌شود، نه اینکه نادیده گرفته شود.</p>
+<h2 id="section-1">فرمان‌ها<a class="heading-anchor" href="#section-1" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>فرمان</th>
+<th>تغییر میزبان</th>
+<th>هدف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cnaax detect</code></td>
+<td>خیر</td>
+<td>جمع‌آوری و چاپ عکس وضعیت سیستم.</td>
+</tr>
+<tr>
+<td><code>cnaax audit</code></td>
+<td>خیر</td>
+<td>ارزیابی قواعد انتخاب‌شده و گزارش همه وضعیت‌ها.</td>
+</tr>
+<tr>
+<td><code>cnaax verify</code></td>
+<td>خیر</td>
+<td>معادل <code>audit</code>؛ برای تأیید پس از تغییر.</td>
+</tr>
+<tr>
+<td><code>cnaax plan</code></td>
+<td>خیر</td>
+<td>ساخت و چاپ برنامه اصلاح برای نتایج <code>FAIL</code> و <code>WARN</code>.</td>
+</tr>
+<tr>
+<td><code>cnaax apply</code></td>
+<td>بله</td>
+<td>اجرای موارد تأییدشده برنامه درون یک تراکنش.</td>
+</tr>
+<tr>
+<td><code>cnaax history</code></td>
+<td>خیر</td>
+<td>فهرست تراکنش‌های ثبت‌شده، از قدیمی به جدید.</td>
+</tr>
+<tr>
+<td><code>cnaax show &lt;id&gt;</code></td>
+<td>خیر</td>
+<td>چاپ یک تراکنش با جزئیات.</td>
+</tr>
+<tr>
+<td><code>cnaax rollback &lt;id&gt;</code></td>
+<td>بله</td>
+<td>بازگردانی پشتیبان‌های تراکنش و حذف فایل‌های ایجادشده.</td>
+</tr>
+<tr>
+<td><code>cnaax rules list</code></td>
+<td>خیر</td>
+<td>فهرست قواعد بارگذاری‌شده.</td>
+</tr>
+<tr>
+<td><code>cnaax rules validate</code></td>
+<td>خیر</td>
+<td>اعتبارسنجی و بارگذاری درخت قواعد.</td>
+</tr>
+<tr>
+<td><code>cnaax profile list</code></td>
+<td>خیر</td>
+<td>فهرست پروفایل‌های بارگذاری‌شده.</td>
+</tr>
+<tr>
+<td><code>cnaax profile validate</code></td>
+<td>خیر</td>
+<td>حل هر پروفایل و بررسی همه ارجاع‌های قاعده.</td>
+</tr>
+<tr>
+<td><code>cnaax tui</code></td>
+<td>خیر</td>
+<td>باز کردن داشبورد تعاملی.</td>
+</tr>
+<tr>
+<td><code>cnaax version</code></td>
+<td>خیر</td>
+<td>چاپ رشته نسخه.</td>
+</tr>
+<tr>
+<td><code>cnaax help</code></td>
+<td>خیر</td>
+<td>چاپ راهنما.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>version</code> و <code>help</code> زمینه برنامه نمی‌سازند؛ حتی وقتی پوشه وضعیت قابل نوشتن نیست
+کار می‌کنند. <code>rules</code> و <code>profile</code> وقتی زیرفرمان داده نشود به <code>list</code> برمی‌گردند.</p>
+<h3 id="section-2">گردش کار فقط‌خواندنی<a class="heading-anchor" href="#section-2" aria-label="Link to this section">#</a></h3>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">cnaax detect
+cnaax audit --profile standard --role web-server
+cnaax plan --profile standard --role web-server --dry-run
+</code></pre></div>
+<p><code>detect</code>، <code>audit</code>، <code>plan</code>، <code>history</code>، <code>show</code>، فرمان‌های list/validate و TUI هرگز
+پیکربندی میزبان را تغییر نمی‌دهند. <code>plan --dry-run</code> و <code>apply --dry-run</code> هم
+تغییری نمی‌دهند؛ <code>apply --dry-run</code> قفل را کوتاه می‌گیرد اما تراکنشی ذخیره
+نمی‌کند.</p>
+<h3 id="section-3">گردش کار ممتاز<a class="heading-anchor" href="#section-3" aria-label="Link to this section">#</a></h3>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">sudo cnaax audit --profile strict --role generic-server
+sudo cnaax plan --profile strict --yes --dry-run
+sudo cnaax apply --profile strict --safe
+sudo cnaax history
+sudo cnaax show &lt;transaction-id&gt;
+sudo cnaax rollback &lt;transaction-id&gt;
+</code></pre></div>
+<p><code>apply</code> تنها فرمانی است که وضعیت تراکنش می‌سازد. آن را با دسترسی کافی برای
+فایل‌ها و سرویس‌های هدف اجرا کنید. اجرا به‌عنوان کاربر عادی وضعیت را زیر پوشه
+XDG کاربر می‌نویسد و معمولاً روی فایل‌های سیستمی با خطای مجوز شکست می‌خورد؛ این
+یک خطای مجوز مورد انتظار است، نه موفقیت خاموش.</p>
+<h2 id="section-4">پرچم‌ها<a class="heading-anchor" href="#section-4" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>پرچم</th>
+<th>فرمان‌ها</th>
+<th>معنا</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--rules DIR</code></td>
+<td>همه فرمان‌های برنامه</td>
+<td>پوشه قواعد. پیش‌فرض <code>$CNAAX_RULES_DIR</code>، <code>./rules</code> یا پوشه داده نصب‌شده.</td>
+</tr>
+<tr>
+<td><code>--profiles DIR</code></td>
+<td>همه فرمان‌های برنامه</td>
+<td>پوشه پروفایل‌ها. همان الگوی حل.</td>
+</tr>
+<tr>
+<td><code>--profile NAME</code></td>
+<td>audit، verify، plan، apply، tui</td>
+<td>پروفایل برای حل. پیش‌فرض <code>standard</code>؛ <code>all</code> همه قواعد بارگذاری‌شده را انتخاب می‌کند.</td>
+</tr>
+<tr>
+<td><code>--role ROLE</code></td>
+<td>audit، verify، plan، apply، tui</td>
+<td>نقش سرور. پیش‌فرض <code>generic-server</code>؛ پیش از ارزیابی در برابر هفت نقش شناخته‌شده اعتبارسنجی می‌شود.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>detect، audit، verify، plan، history، show، rules list، profile list</td>
+<td>خروجی ماشین‌خوان. هرگز رنگی نیست.</td>
+</tr>
+<tr>
+<td><code>--no-color</code></td>
+<td>همه فرمان‌ها</td>
+<td>غیرفعال کردن styling ANSI برای این اجرا.</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>plan، apply</td>
+<td>چاپ برنامه بدون تغییر. <code>plan</code> آن را به‌عنوان برچسب پیش‌نمایش می‌پذیرد؛ <code>apply --dry-run</code> تراکنشی ذخیره نمی‌کند.</td>
+</tr>
+<tr>
+<td><code>--safe</code></td>
+<td>apply</td>
+<td>نگه‌داشتن فقط موارد پذیرفته‌شده توسط فیلتر ایمنی مرکزی.</td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td>apply</td>
+<td>رد کردن تأیید تعاملی برای مواردی که اجازه می‌دهند.</td>
+</tr>
+<tr>
+<td><code>--exit-code</code></td>
+<td>audit، verify</td>
+<td>خروج با <code>1</code> وقتی هر نتیجه‌ای <code>FAIL</code> است. رفتار پیش‌فرض ممیزی همچنان خروج <code>0</code> است.</td>
+</tr>
+<tr>
+<td><code>--fail-on POLICY</code></td>
+<td>audit، verify</td>
+<td>خروج با <code>1</code> وقتی نتیجه‌ای با <code>POLICY</code> مطابقت دارد. اگر هر دو پرچم داده شوند، <code>--fail-on</code> بر <code>--exit-code</code> اولویت دارد.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--json</code> برای همه فرمان‌ها توسط تجزیه‌گر پذیرفته می‌شود، اما فقط فرمان‌های
+فهرست‌شده سند ساخت‌یافته تولید می‌کنند. <code>apply</code> و <code>rollback</code> خلاصه تراکنش را
+رندر می‌کنند؛ نتیجه ساخت‌یافته آن‌ها با <code>show</code> و <code>history</code> در دسترس است.</p>
+<h3 id="section-5">حالت ایمن<a class="heading-anchor" href="#section-5" aria-label="Link to this section">#</a></h3>
+<p><code>--safe</code> توسط <code>filterSafe</code> در لایه برنامه ارزیابی می‌شود. یک مورد فقط وقتی
+نگه داشته می‌شود که <strong>همه</strong> شرایط زیر برقرار باشند:</p>
+<ul>
+<li>حداقل یک کنش داشته باشد؛</li>
+<li><code>change_risk</code> قاعده <code>LOW</code> باشد؛</li>
+<li><code>lockout_risk</code> بررسی <code>LOW</code> یا تنظیم‌نشده باشد؛</li>
+<li><code>confirmation_required</code> برابر false باشد؛</li>
+<li><code>rollback_available</code> برابر true باشد.</li>
+</ul>
+<p>در کاتالوگ عرضه‌شده این مجموعه شامل <code>CNAAX-FS-001</code>، <code>CNAAX-FS-002</code>،
+<code>CNAAX-SUDO-001</code>، <code>CNAAX-SSH-003</code> و <code>CNAAX-SSH-004</code> است. قواعد با ریسک تغییر
+یا ریسک قفل بالاتر و قواعد بدون اصلاح کنار گذاشته می‌شوند. حالت ایمن یک فیلتر
+محافظه‌کارانه است، نه بیانیه انطباق.</p>
+<h2 id="section-6">کدهای خروج<a class="heading-anchor" href="#section-6" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>کد</th>
+<th>معنا</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>موفقیت. یک ممیزی با یافته‌های <code>FAIL</code> هم <code>0</code> برمی‌گرداند؛ یافته‌ها خروجی‌اند، نه خطای فرایند.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>خطای زمان اجرا یا کاربرد: نقش نامعتبر، پروفایل ناشناخته، داده ناخوانا، فرمان ناشناخته، زیرفرمان ناشناخته، آرگومان موقعیتی اضافی، شناسه تراکنش نامعتبر، تراکنش شکست‌خورده، شکست بازگردانی.</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>خطای فراخوانی: بدون فرمان، <code>&lt;transaction-id&gt;</code> گمشده، یا شکست تجزیه پرچم.</td>
+</tr>
+</tbody>
+</table></div>
+<p>این تفکیک برای خودکارسازی اهمیت دارد. به‌طور پیش‌فرض، <code>0</code> یعنی عملیات درخواستی
+تا پایان اجرا شد. یعنی میزبان قبول شد، نه. برای تصمیم درباره وضعیت،
+<code>summary.fail</code>، <code>summary.warn</code> یا آرایه <code>results</code> را تجزیه کنید.</p>
+<h3 id="section-7">سیاست‌های <code>--fail-on</code><a class="heading-anchor" href="#section-7" aria-label="Link to this section">#</a></h3>
+<p><code>--fail-on</code> اختیاری است و روی <code>audit</code> و <code>verify</code> اعمال می‌شود. نتیجه منطبق
+پس از چاپ گزارش، کد خروج را <code>1</code> می‌کند؛ خود گزارش تغییری نمی‌کند.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>نام‌های جایگزین</th>
+<th>خروج <code>1</code> وقتی هر نتیجه‌ای</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fail</code>، <code>failure</code></td>
+<td><code>FAIL</code> باشد</td>
+</tr>
+<tr>
+<td><code>warn</code>، <code>warning</code></td>
+<td><code>FAIL</code> یا <code>WARN</code> باشد</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td><code>FAIL</code>، <code>WARN</code> یا <code>ERROR</code> باشد</td>
+</tr>
+<tr>
+<td><code>unsupported</code></td>
+<td><code>FAIL</code>، <code>WARN</code>، <code>ERROR</code> یا <code>UNSUPPORTED</code> باشد</td>
+</tr>
+<tr>
+<td><code>skipped</code>، <code>skip</code></td>
+<td><code>FAIL</code>، <code>WARN</code>، <code>ERROR</code>، <code>UNSUPPORTED</code> یا <code>SKIPPED</code> باشد</td>
+</tr>
+<tr>
+<td><code>not-applicable</code>، <code>not_applicable</code>، <code>na</code>، <code>any</code></td>
+<td>هر وضعیتی غیر از <code>PASS</code> باشد</td>
+</tr>
+<tr>
+<td><code>info</code>، <code>low</code>، <code>medium</code>، <code>high</code>، <code>critical</code></td>
+<td><code>FAIL</code>/<code>WARN</code> با شدت حداقل همان رتبه باشد</td>
+</tr>
+</tbody>
+</table></div>
+<p>رتبه شدت <code>INFO</code> &lt; <code>LOW</code> &lt; <code>MEDIUM</code> &lt; <code>HIGH</code> &lt; <code>CRITICAL</code> است. تطبیق وضعیت
+وضعیت‌های با نگرانی بالاتر را نیز در بر می‌گیرد. مقدار نامعتبر یا گمشده هنگام
+تجزیه پرچم با خروج <code>2</code> رد می‌شود. <code>--exit-code</code> معادل <code>--fail-on fail</code> است؛
+اگر هر دو داده شوند <code>--fail-on</code> برنده است.</p>
+<h2 id="section-8">خروجی JSON<a class="heading-anchor" href="#section-8" aria-label="Link to this section">#</a></h2>
+<p>همه JSON با تورفتگی دو فاصله و newline پایانی چاپ می‌شود.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>فرمان</th>
+<th>شکل</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>detect --json</code></td>
+<td>یک <code>SystemSnapshot</code>: <code>os</code>، <code>kernel</code>، <code>virtualization</code>، <code>systemd</code>، <code>package_manager</code>، <code>services</code>، <code>users</code>، <code>listening_ports</code>، <code>firewall</code>، <code>ssh</code>، <code>mac</code>، <code>filesystems</code>، <code>collected_at</code>.</td>
+</tr>
+<tr>
+<td><code>audit --json</code>، <code>verify --json</code></td>
+<td>یک <code>AuditReport</code>: <code>generated_at</code>، <code>system</code>، <code>profile</code>، <code>role</code>، <code>results[]</code>، <code>summary</code>، <code>coverage</code>، <code>categories[]</code>، <code>score</code>، <code>grade</code>.</td>
+</tr>
+<tr>
+<td><code>plan --json</code></td>
+<td>آرایه‌ای از <code>PlanItem</code>.</td>
+</tr>
+<tr>
+<td><code>history --json</code></td>
+<td>آرایه‌ای از <code>Transaction</code>.</td>
+</tr>
+<tr>
+<td><code>show --json</code></td>
+<td>یک <code>Transaction</code>.</td>
+</tr>
+<tr>
+<td><code>rules list --json</code></td>
+<td>آرایه‌ای از <code>Rule</code>.</td>
+</tr>
+<tr>
+<td><code>profile list --json</code></td>
+<td>شیئی کلیدگذاری‌شده با نام پروفایل.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-9">فیلدهای نتیجه ممیزی<a class="heading-anchor" href="#section-9" aria-label="Link to this section">#</a></h3>
+<p>هر ورودی <code>results</code> یک <code>CheckResult</code> است:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>فیلد</th>
+<th>نوع</th>
+<th>توضیح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rule_id</code></td>
+<td>string</td>
+<td>شناسه پایدار کنترل، مثلاً <code>CNAAX-SSH-001</code>.</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>string</td>
+<td>دسته قاعده، برگرفته از قاعده.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>enum</td>
+<td><code>PASS</code>، <code>FAIL</code>، <code>WARN</code>، <code>NOT_APPLICABLE</code>، <code>UNSUPPORTED</code>، <code>ERROR</code> یا <code>SKIPPED</code>.</td>
+</tr>
+<tr>
+<td><code>severity</code></td>
+<td>enum</td>
+<td><code>CRITICAL</code>، <code>HIGH</code>، <code>MEDIUM</code>، <code>LOW</code> یا <code>INFO</code>.</td>
+</tr>
+<tr>
+<td><code>change_risk</code></td>
+<td>enum</td>
+<td>ریسک اعمال اصلاح.</td>
+</tr>
+<tr>
+<td><code>lockout_risk</code></td>
+<td>enum</td>
+<td>ریسک از دست دادن دسترسی مدیریتی.</td>
+</tr>
+<tr>
+<td><code>current</code></td>
+<td>string</td>
+<td>مقدار مشاهده‌شده، وقتی هندلر بتواند گزارش دهد.</td>
+</tr>
+<tr>
+<td><code>expected</code></td>
+<td>string</td>
+<td>مقدار یا شرط لازم.</td>
+</tr>
+<tr>
+<td><code>details</code></td>
+<td>string</td>
+<td>زمینه خوانا از بررسی.</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>string</td>
+<td>خطای بررسی، در صورت وجود.</td>
+</tr>
+<tr>
+<td><code>remediation_available</code></td>
+<td>bool</td>
+<td>قاعده گام اصلاح تعریف کرده است.</td>
+</tr>
+<tr>
+<td><code>automatic_remediation</code></td>
+<td>bool</td>
+<td>CNAAX می‌تواند آن اصلاح را با هندلر شناخته‌شده اجرا کند.</td>
+</tr>
+<tr>
+<td><code>confirmation_required</code></td>
+<td>bool</td>
+<td>مورد برنامه‌ریزی‌شده بدون <code>--yes</code> پرسش خواهد کرد.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>summary</code> شمارنده‌های هر وضعیت به‌همراه شمارنده‌های شدت برای یافته‌های
+<code>FAIL</code>/<code>WARN</code> را دارد: <code>critical</code>، <code>high</code>، <code>medium</code>، <code>low</code>، <code>info</code>، <code>pass</code>،
+<code>fail</code>، <code>warn</code>، <code>not_applicable</code>، <code>unsupported</code>، <code>error</code>، <code>skipped</code>.
+<code>categories</code> همان شمارنده‌ها را بر اساس دسته قاعده، مرتب‌شده با نام، گروه‌بندی
+می‌کند. <code>coverage</code> شامل <code>total</code>، <code>evaluated</code>، <code>percent</code> و شمارنده‌های هر
+وضعیت (<code>pass</code>، <code>fail</code>، <code>warn</code>، <code>not_applicable</code>، <code>unsupported</code>، <code>error</code>،
+<code>skipped</code>) است. <code>evaluated</code> فقط <code>PASS</code>، <code>FAIL</code> و <code>WARN</code> را می‌شمارد؛ <code>percent</code>
+عدد صحیح <code>evaluated * 100 / total</code> است.</p>
+<h3 id="section-10">وضعیت‌ها و شدت‌ها<a class="heading-anchor" href="#section-10" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>وضعیت</th>
+<th>ارزیابی‌شده محسوب می‌شود</th>
+<th>معنا</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PASS</code></td>
+<td>بله</td>
+<td>کنترل برآورده شده است.</td>
+</tr>
+<tr>
+<td><code>FAIL</code></td>
+<td>بله</td>
+<td>کنترل نقض شده است.</td>
+</tr>
+<tr>
+<td><code>WARN</code></td>
+<td>بله</td>
+<td>نقض جزئی یا شرطی؛ جریمه نصف می‌شود.</td>
+</tr>
+<tr>
+<td><code>NOT_APPLICABLE</code></td>
+<td>خیر</td>
+<td>پلتفرم، نقش یا پیش‌نیاز کنترل را کنار گذاشته است.</td>
+</tr>
+<tr>
+<td><code>UNSUPPORTED</code></td>
+<td>خیر</td>
+<td>قابلیت لازم در دسترس نیست یا مشاهده ممکن نیست.</td>
+</tr>
+<tr>
+<td><code>ERROR</code></td>
+<td>خیر</td>
+<td>خود بررسی شکست خورده است.</td>
+</tr>
+<tr>
+<td><code>SKIPPED</code></td>
+<td>خیر</td>
+<td>ارزیابی عامدانه انجام نشده است.</td>
+</tr>
+</tbody>
+</table></div>
+<p>شدت‌ها <code>INFO</code>، <code>LOW</code>، <code>MEDIUM</code>، <code>HIGH</code> و <code>CRITICAL</code> هستند و به همین ترتیب
+رتبه دارند. شدت جریمه امتیاز <code>FAIL</code>/<code>WARN</code> و آستانه‌های شدتی <code>--fail-on</code> را
+تعیین می‌کند. قابلیت ناموجود یا ناخوانا به‌صورت <code>UNSUPPORTED</code>/<code>NOT_APPLICABLE</code>
+نمایان می‌ماند و هرگز به قبولی تبدیل نمی‌شود.</p>
+<h3 id="section-11">فیلدهای تراکنش<a class="heading-anchor" href="#section-11" aria-label="Link to this section">#</a></h3>
+<p>یک <code>Transaction</code> شامل <code>id</code>، <code>started_at</code>، <code>completed_at</code>، <code>profile</code>، <code>role</code>،
+<code>system_fingerprint</code>، <code>dry_run</code>، <code>safe</code>، <code>status</code>، <code>items[]</code>، <code>backups[]</code> و
+<code>created_files[]</code> است. هر مورد شامل <code>rule_id</code>، <code>description</code>، <code>status</code>،
+<code>actions[]</code>، <code>backups[]</code>، <code>created_files[]</code>، <code>verify_status</code> و <code>error</code> است.
+هر پشتیبان مسیر اصلی، مسیر پشتیبان، حالت، UID، GID، SHA-256 و زمان ایجاد را
+ثبت می‌کند.</p>
+<h2 id="section-12">مدل امتیاز<a class="heading-anchor" href="#section-12" aria-label="Link to this section">#</a></h2>
+<p>امتیاز ممیزی یک نشانگر وضعیت روی کنترل‌های ارزیابی‌شده است، نه تضمین امنیت:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>شدت</th>
+<th>جریمه <code>FAIL</code></th>
+<th>جریمه <code>WARN</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CRITICAL</code></td>
+<td>25</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>HIGH</code></td>
+<td>10</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>MEDIUM</code></td>
+<td>5</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>LOW</code></td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>INFO</code></td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>score = max(0, 100 - total penalty)</code>. وضعیت‌های <code>PASS</code>، <code>NOT_APPLICABLE</code>،
+<code>UNSUPPORTED</code>، <code>ERROR</code> و <code>SKIPPED</code> سهمی ندارند. یک میزبان می‌تواند امتیاز 100
+داشته باشد در حالی که کنترل‌ها <code>UNSUPPORTED</code> هستند؛ پس امتیاز را همراه خلاصه و
+<code>coverage</code> بخوانید.</p>
+<h3 id="section-13">صداقت رتبه و پوشش<a class="heading-anchor" href="#section-13" aria-label="Link to this section">#</a></h3>
+<p><code>grade</code> از امتیاز و <code>coverage</code> با یک کمک‌تابع مشترک محاسبه می‌شود که خروجی
+انسان، TUI و JSON همه از آن استفاده می‌کنند:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>امتیاز</th>
+<th>پوشش کامل (<code>evaluated == total</code>)</th>
+<th>پوشش جزئی/بدون ارزیابی</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>90–100</td>
+<td><code>EXCELLENT</code></td>
+<td><code>GOOD (PARTIAL)</code></td>
+</tr>
+<tr>
+<td>80–89</td>
+<td><code>GOOD</code></td>
+<td><code>GOOD (PARTIAL)</code></td>
+</tr>
+<tr>
+<td>60–79</td>
+<td><code>FAIR</code></td>
+<td><code>FAIR (PARTIAL)</code></td>
+</tr>
+<tr>
+<td>40–59</td>
+<td><code>AT RISK</code></td>
+<td><code>AT RISK (PARTIAL)</code></td>
+</tr>
+<tr>
+<td>0–39</td>
+<td><code>CRITICAL</code></td>
+<td><code>CRITICAL (PARTIAL)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>اگر هیچ قاعده‌ای انتخاب نشده باشد (<code>total == 0</code>) رتبه <code>NOT EVALUATED</code> است. اگر
+قاعده انتخاب شده اما هیچ‌کدام ارزیابی نشده باشد (<code>evaluated == 0</code>) رتبه
+<code>NO EVALUATED CONTROLS</code> است. گزارشی با نتایج <code>NOT_APPLICABLE</code>، <code>UNSUPPORTED</code>،
+<code>ERROR</code> یا <code>SKIPPED</code> پوشش جزئی دارد و هرگز نمی‌تواند <code>EXCELLENT</code> نشان دهد.
+نمای انسان <code>coverage N% (evaluated/total evaluated)</code> به‌همراه شمارنده‌های
+وضعیت‌های ارزیابی‌نشده چاپ می‌کند.</p>
+<h3 id="section-14">نمونه واقعی خروجی ممیزی<a class="heading-anchor" href="#section-14" aria-label="Link to this section">#</a></h3>
+<p>خروجی زیر واقعی و بدون رنگ CNAAX 1.3.5 روی یک میزبان Fedora با کاربر بدون
+دسترسی ممتاز است. یافته‌ها به پیکربندی میزبان وابسته‌اند؛ این نمونه یک خط
+پایه جهانی نیست. برای خروجی دقیق، همان دستور را روی میزبان خود اجرا کنید.
+خروجی خوانای CLI عیناً به زبان انگلیسی است و بنر برای کوتاهی حذف شده است.</p>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-text">$ NO_COLOR=1 cnaax audit --profile standard --role generic-server
+  Linux security audit &amp; hardening  ·  1.3.5
+  ────────────────────────────────────────────────────────────────────────────
+
+  ╭─ Security posture ───────────────────────────────────────────────────────╮
+  │                                                                          │
+  │     80 / 100   GOOD                                                      │
+  │    ██████████████████████████████████████████████░░░░░░░░░░░░            │
+  │    coverage 100% (11/11 evaluated)                                       │
+  │                                                                          │
+  │    profile standard   role generic-server                                │
+  ╰──────────────────────────────────────────────────────────────────────────╯
+
+  [PASS 8] [FAIL 3]
+
+  ▌ Categories
+  Filesystem        ██████████████████████████  2 pass
+  Firewall          ██████████████████████████  1 pass
+  Logging           ██████████████████████████  1 pass
+  Network           ██████████████████████████  1 pass
+  Services          ░░░░░░░░░░░░░░░░░░░░░░░░░░  1 fail
+  SSH               ████████░░░░░░░░░░░░░░░░░░  2 fail  · 1 pass
+  Sudo              ██████████████████████████  1 pass
+  Users             ██████████████████████████  1 pass
+
+  ▌ Findings  (3)
+
+  ╭─ [FAIL] [MEDIUM] CNAAX-SVC-001 ──────────────────────────────────────────╮
+  │ ● clamav-freshclam.service loaded failed failed ClamAV virus database u… │
+  │ Current    failed units present                                          │
+  │ Expected   no failed systemd units                                       │
+  │                                                                          │
+  │ change LOW   lockout LOW   remediation audit only                        │
+  ╰──────────────────────────────────────────────────────────────────────────╯
+
+  ╭─ [FAIL] [HIGH] CNAAX-SSH-001 ────────────────────────────────────────────╮
+  │ no non-empty authorized_keys file found for administrative user chi3f    │
+  │ Current    PermitRootLogin=prohibit-password                             │
+  │ Expected   PermitRootLogin=no                                            │
+  │                                                                          │
+  │ change MEDIUM   lockout HIGH   remediation available                     │
+  ╰──────────────────────────────────────────────────────────────────────────╯
+
+  ╭─ [FAIL] [MEDIUM] CNAAX-SSH-004 ──────────────────────────────────────────╮
+  │ Current    MaxAuthTries=6                                                │
+  │ Expected   MaxAuthTries=4                                                │
+  │                                                                          │
+  │ change LOW   lockout LOW   remediation available                         │
+  ╰──────────────────────────────────────────────────────────────────────────╯
+
+  This score is an indicator of evaluated controls only.
+  It is not proof that the system is secure.
+</code></pre></div>
+<h2 id="section-15">داشبورد تعاملی<a class="heading-anchor" href="#section-15" aria-label="Link to this section">#</a></h2>
+<p><code>cnaax tui</code> یک نمای تمام‌صفحه و کلیدمحور روی همان فراخوانی‌های موتور باز
+می‌کند. کاملاً فقط‌خواندنی است: هیچ کنش apply یا rollback، هیچ افزایش دسترسی و
+هیچ تغییر وضعیت ندارد.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>کلید</th>
+<th>کنش</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Tab</code> / <code>Shift-Tab</code>، <code>←</code> / <code>→</code></td>
+<td>نمای بعدی / قبلی.</td>
+</tr>
+<tr>
+<td><code>a</code> <code>d</code> <code>p</code> <code>b</code> <code>t</code></td>
+<td>پرش به داشبورد، یافته‌ها، برنامه، قواعد، تاریخچه.</td>
+</tr>
+<tr>
+<td><code>↑</code> <code>↓</code>، <code>k</code> <code>j</code></td>
+<td>حرکت مکان‌نما.</td>
+</tr>
+<tr>
+<td><code>PgUp</code> / <code>PgDn</code></td>
+<td>حرکت یک صفحه.</td>
+</tr>
+<tr>
+<td><code>Home</code> / <code>End</code>، <code>g</code> / <code>G</code></td>
+<td>اولین / آخرین ردیف.</td>
+</tr>
+<tr>
+<td><code>Enter</code> یا <code>Space</code></td>
+<td>باز یا بسته کردن جزئیات ردیف انتخاب‌شده.</td>
+</tr>
+<tr>
+<td><code>f</code></td>
+<td>چرخه فیلتر یافته‌ها: ALL، FAIL، WARN، ERROR، N/A، UNSUPPORTED.</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>محاسبه دوباره cacheهای ممیزی، برنامه، قواعد و تاریخچه.</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>نمایش/پنهان کردن راهنما.</td>
+</tr>
+<tr>
+<td><code>q</code> دو بار، یا <code>Esc</code> دو بار</td>
+<td>خروج؛ فشار اول آماده‌سازی خروج است.</td>
+</tr>
+<tr>
+<td><code>Ctrl-C</code></td>
+<td>خروج فوری.</td>
+</tr>
+</tbody>
+</table></div>
+<p>چیدمان با ترمینال تطبیق می‌یابد. زیر 46 × 10 سلول، TUI پیام تغییر اندازه نشان
+می‌دهد نه قاب فشرده. styling از همان قواعد رنگ CLI پیروی می‌کند.</p>
+<h2 id="section-16">کنترل رنگ<a class="heading-anchor" href="#section-16" aria-label="Link to this section">#</a></h2>
+<p>خروجی خوانا برای انسان فقط هنگام نوشتن روی ترمینال styling می‌شود. رنگ به‌طور
+خودکار برای خروجی غیرتعاملی، <code>TERM=dumb</code> و هر یک از موارد زیر غیرفعال می‌شود:</p>
+<ul>
+<li><code>NO_COLOR</code> با هر مقدار غیرخالی (استاندارد واقعی)؛</li>
+<li><code>CNAAX_NO_COLOR</code> با مقدار truthy؛</li>
+<li><code>CLICOLOR=0</code>.</li>
+</ul>
+<p>رنگ را می‌توان با <code>CNAAX_COLOR</code> یا <code>CLICOLOR_FORCE</code> روی مقدار truthy
+(<code>1</code>، <code>on</code>، <code>yes</code>، <code>true</code>) اجبار کرد. <code>--no-color</code> styling را برای یک فراخوانی
+غیرفعال می‌کند. خروجی JSON مستقل از محیط هرگز رنگی نیست.</p>
+<h2 id="section-17">تعیین پوشه<a class="heading-anchor" href="#section-17" aria-label="Link to this section">#</a></h2>
+<p>قواعد و پروفایل‌ها به این ترتیب حل می‌شوند:</p>
+<ol>
+<li>پرچم‌های <code>--rules</code> / <code>--profiles</code>.</li>
+<li><code>CNAAX_RULES_DIR</code> / <code>CNAAX_PROFILES_DIR</code>.</li>
+<li><code>./rules</code> و <code>./profiles</code> در پوشه جاری، برای استفاده از مخزن.</li>
+<li>داده نصب‌شده:
+   - به‌عنوان root، همیشه <code>/usr/share/cnaax</code>؛
+   - به‌عنوان غیرroot، ابتدا <code>$XDG_DATA_HOME/cnaax</code> پرشده (پیش‌فرض
+     <code>~/.local/share/cnaax</code>)، سپس <code>/usr/share/cnaax</code> وقتی بسته بومی یا نصب
+     root آن را فراهم کند، و در غیر این صورت مسیر کاربری.</li>
+</ol>
+<p>وضعیت تراکنش همیشه جدا است: <code>/var/lib/cnaax</code> برای root و
+<code>$XDG_STATE_HOME/cnaax</code> (پیش‌فرض <code>~/.local/state/cnaax</code>؛ مقدار خالی نادیده
+گرفته می‌شود) در غیر این صورت. این دو تاریخچه عامدانه هرگز مخلوط نمی‌شوند و
+حذف بسته بومی <code>/var/lib/cnaax</code> را برای بازگردانی حفظ می‌کند.</p>
+<h2 id="section-18">دقت ممتاز<a class="heading-anchor" href="#section-18" aria-label="Link to this section">#</a></h2>
+<p>برخی بررسی‌ها برای مشاهده دقیق میزبان به root نیاز دارند: پیکربندی اصلی SSH،
+پوشه‌های CNI، وضعیت فایروال و چند فایل سیستمی. بدون دسترسی، موتور به
+پیش‌فرض‌های مستند sshd برمی‌گردد و محدودیت را در <code>details</code> گزارش می‌کند، نه
+اینکه قبولی ادعا کند. وقتی نتیجه مبنای تصمیم است ممیزی را با <code>sudo</code> اجرا کنید.</p>
+<h2 id="section-19">جستارهای وابسته<a class="heading-anchor" href="#section-19" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="install-and-build.html">نصب و ساخت</a> — پوشه‌ها، ارتقا، حذف</li>
+<li><a href="rules-and-handlers.html">قواعد و هندلرها</a> — زبان قاعده</li>
+<li><a href="profiles.html">پروفایل‌ها</a> — ارث‌بری و حل</li>
+<li><a href="server-roles.html">نقش‌های سرور</a> — محدودیت نقش</li>
+<li><a href="safety-model.html">مدل ایمنی</a> — مرز حالت ایمن</li>
+<li><a href="transactions-and-rollback.html">تراکنش‌ها و بازگردانی</a> — رکورد تراکنش و بازیابی</li>
+<li><a href="troubleshooting.html">عیب‌یابی</a> — خطاهای رایج زمان اجرا</li>
+<li><a href="roadmap.html">نقشه راه</a> — پوشش اولویت‌دار آینده</li>
+</ul>
+</article>
+<aside class="toc" aria-label="در این صفحه">
+<div class="toc-inner">
+<p class="toc-title">در این صفحه</p>
+<ul>
+<li><a href="#section-1">فرمان‌ها</a><ul>
+<li><a href="#section-2">گردش کار فقط‌خواندنی</a></li>
+<li><a href="#section-3">گردش کار ممتاز</a></li>
+</ul>
+</li>
+<li><a href="#section-4">پرچم‌ها</a><ul>
+<li><a href="#section-5">حالت ایمن</a></li>
+</ul>
+</li>
+<li><a href="#section-6">کدهای خروج</a><ul>
+<li><a href="#section-7">سیاست‌های --fail-on</a></li>
+</ul>
+</li>
+<li><a href="#section-8">خروجی JSON</a><ul>
+<li><a href="#section-9">فیلدهای نتیجه ممیزی</a></li>
+<li><a href="#section-10">وضعیت‌ها و شدت‌ها</a></li>
+<li><a href="#section-11">فیلدهای تراکنش</a></li>
+</ul>
+</li>
+<li><a href="#section-12">مدل امتیاز</a><ul>
+<li><a href="#section-13">صداقت رتبه و پوشش</a></li>
+<li><a href="#section-14">نمونه واقعی خروجی ممیزی</a></li>
+</ul>
+</li>
+<li><a href="#section-15">داشبورد تعاملی</a></li>
+<li><a href="#section-16">کنترل رنگ</a></li>
+<li><a href="#section-17">تعیین پوشه</a></li>
+<li><a href="#section-18">دقت ممتاز</a></li>
+<li><a href="#section-19">جستارهای وابسته</a></li>
+</ul>
+<a class="toc-top" href="#main">بازگشت به بالا</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="install-and-build.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>قبلی</span><span class="pager-title">نصب و ساخت</span></a><a class="pager-link pager-next" href="rules-and-handlers.html"><span class="pager-kicker">بعدی<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">قواعد و هندلرها</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© ۲۰۲۶ پروژه CNAAX. تمام حقوق محفوظ است.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">مستندات</p><a href="architecture.html">معماری</a><a href="install-and-build.html">نصب و ساخت</a><a href="cli-reference.html">مرجع خط فرمان</a><a href="rules-and-handlers.html">قواعد و هندلرها</a><a href="rule-catalog.html">فهرست قواعد</a></div><div class="footer-col"><p class="footer-title">عملیات</p><a href="safety-model.html">مدل ایمنی</a><a href="transactions-and-rollback.html">تراکنش‌ها و بازگردانی</a><a href="troubleshooting.html">عیب‌یابی</a><a href="development.html">توسعه</a><a href="licensing.html">مجوز</a></div><div class="footer-col"><p class="footer-title">پروژه</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">پرسش‌های متداول</a><a href="glossary.html">واژه‌نامه</a><a href="licensing.html">مجوز</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>ممیزی و سخت‌سازی امنیت لینوکس</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="عنوان، مفهوم یا دستور را جستجو کنید" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">برای بستن Esc، برای انتخاب Enter</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,6 +1,9 @@
 mod common;
 
-use cnaax::app::{compute_score, filter_safe, valid_transaction_id, App, Config};
+use cnaax::app::{
+    audit_fails, build_audit_report, build_coverage, compute_score, filter_safe, parse_fail_on,
+    valid_transaction_id, App, Config, FailOn,
+};
 use cnaax::engine::Engine;
 use cnaax::fsutil::OsFs;
 use cnaax::model::*;
@@ -34,7 +37,9 @@ fn acquire_lock_stale_recovery() {
     let (a, tmp) = test_app();
     let lock_path = format!("{}/cnaax.lock", a.engine.state_dir);
     std::fs::write(&lock_path, b"999999999\n").unwrap();
-    let path = a.acquire_lock().expect("acquireLock should recover stale lock");
+    let path = a
+        .acquire_lock()
+        .expect("acquireLock should recover stale lock");
     let data = std::fs::read_to_string(&path).unwrap();
     assert!(
         data.contains(&std::process::id().to_string()),
@@ -156,7 +161,11 @@ fn app_with_dirs(rules_dir: &str, profiles_dir: &str, tmp: &TempDir) -> App {
         },
         fs: Arc::new(OsFs),
         runner: Arc::new(ExecRunner::default()),
-        engine: Engine::new(Arc::new(OsFs), Arc::new(ExecRunner::default()), tmp.join("state")),
+        engine: Engine::new(
+            Arc::new(OsFs),
+            Arc::new(ExecRunner::default()),
+            tmp.join("state"),
+        ),
     }
 }
 
@@ -196,7 +205,11 @@ fn load_rules_validation_and_duplicate_checks() {
     )
     .unwrap();
     let err = app.load_rules().unwrap_err();
-    assert!(err.contains("uses unknown check handler \"nope.handler\""), "err = {}", err);
+    assert!(
+        err.contains("uses unknown check handler \"nope.handler\""),
+        "err = {}",
+        err
+    );
 
     // Unknown non-empty remediation handler; whitespace is ignored.
     std::fs::write(
@@ -205,7 +218,11 @@ fn load_rules_validation_and_duplicate_checks() {
     )
     .unwrap();
     let err = app.load_rules().unwrap_err();
-    assert!(err.contains("uses unknown remediation handler \"nope.remed\""), "err = {}", err);
+    assert!(
+        err.contains("uses unknown remediation handler \"nope.remed\""),
+        "err = {}",
+        err
+    );
 
     // Rule validation runs before duplicate/handler checks.
     std::fs::write(
@@ -233,7 +250,11 @@ fn profile_validate_wraps_resolution_errors() {
     let app = app_with_dirs(&rules, &profiles, &tmp);
     app.profile_validate().unwrap();
 
-    std::fs::write(profiles.clone() + "/q.yaml", "name: q\nrules:\n - MISSING\n").unwrap();
+    std::fs::write(
+        profiles.clone() + "/q.yaml",
+        "name: q\nrules:\n - MISSING\n",
+    )
+    .unwrap();
     let err = app.profile_validate().unwrap_err();
     assert_eq!(
         err,
@@ -259,7 +280,11 @@ fn selected_rule_ids_all_and_profile_lookup() {
     };
     write_rule("b.yaml", "B");
     write_rule("a.yaml", "A");
-    std::fs::write(profiles.clone() + "/only-a.yaml", "name: only-a\nrules:\n - A\n").unwrap();
+    std::fs::write(
+        profiles.clone() + "/only-a.yaml",
+        "name: only-a\nrules:\n - A\n",
+    )
+    .unwrap();
 
     let mut app = app_with_dirs(&rules, &profiles, &tmp);
     let ids = |report: &AuditReport| -> Vec<String> {
@@ -291,4 +316,227 @@ fn selected_rule_ids_all_and_profile_lookup() {
     app.cfg.profile = "Only-A".into();
     let err = app.compute_audit().unwrap_err();
     assert_eq!(err, "unknown profile \"Only-A\"");
+}
+
+#[test]
+fn coverage_and_rating_for_all_statuses() {
+    let res = |status: &str, severity: &str| CheckResult {
+        status: status.into(),
+        severity: severity.into(),
+        ..Default::default()
+    };
+    let statuses = [
+        STATUS_PASS,
+        STATUS_FAIL,
+        STATUS_WARN,
+        STATUS_NOT_APPLICABLE,
+        STATUS_UNSUPPORTED,
+        STATUS_ERROR,
+        STATUS_SKIPPED,
+    ];
+    for status in statuses {
+        let report = build_audit_report(
+            &SystemSnapshot::default(),
+            "p",
+            "r",
+            &[res(status, SEV_MEDIUM)],
+        );
+        assert_eq!(report.coverage.total, 1, "status {}", status);
+        let evaluated = matches!(status, STATUS_PASS | STATUS_FAIL | STATUS_WARN);
+        assert_eq!(
+            report.coverage.evaluated != 0,
+            evaluated,
+            "status {}",
+            status
+        );
+        assert_eq!(
+            report.coverage.percent,
+            if evaluated { 100 } else { 0 },
+            "status {}",
+            status
+        );
+        assert!(report.results.is_some());
+        assert_eq!(
+            report.grade,
+            score_rating_for_test(report.score, &report.coverage)
+        );
+        if !evaluated {
+            assert!(
+                !report.grade.contains("EXCELLENT"),
+                "status {} must not be rated EXCELLENT, got {}",
+                status,
+                report.grade
+            );
+        } else if status == STATUS_PASS {
+            assert_eq!(report.grade, "EXCELLENT");
+        }
+    }
+
+    let mixed = build_audit_report(
+        &SystemSnapshot::default(),
+        "p",
+        "r",
+        &[
+            res(STATUS_PASS, SEV_MEDIUM),
+            res(STATUS_FAIL, SEV_CRITICAL),
+            res(STATUS_WARN, SEV_MEDIUM),
+            res(STATUS_NOT_APPLICABLE, SEV_MEDIUM),
+            res(STATUS_UNSUPPORTED, SEV_HIGH),
+            res(STATUS_ERROR, SEV_HIGH),
+            res(STATUS_SKIPPED, SEV_LOW),
+        ],
+    );
+    assert_eq!(
+        mixed.coverage,
+        EvaluationCoverage {
+            total: 7,
+            evaluated: 3,
+            percent: 42,
+            pass: 1,
+            fail: 1,
+            warn: 1,
+            not_applicable: 1,
+            unsupported: 1,
+            error: 1,
+            skipped: 1,
+        }
+    );
+    assert_eq!(mixed.grade, "FAIR (PARTIAL)");
+    assert!(!mixed.grade.contains("EXCELLENT"));
+
+    let empty = build_audit_report(&SystemSnapshot::default(), "p", "r", &[]);
+    assert_eq!(empty.coverage, EvaluationCoverage::default());
+    assert_eq!(empty.grade, "NOT EVALUATED");
+}
+
+fn score_rating_for_test(score: i64, coverage: &EvaluationCoverage) -> &'static str {
+    cnaax::model::score_rating(score, coverage)
+}
+
+#[test]
+fn coverage_rating_boundaries() {
+    let partial = |evaluated: i64, total: i64| EvaluationCoverage {
+        total,
+        evaluated,
+        percent: if total > 0 {
+            evaluated * 100 / total
+        } else {
+            0
+        },
+        ..Default::default()
+    };
+    assert_eq!(
+        cnaax::model::score_rating(95, &EvaluationCoverage::default()),
+        "NOT EVALUATED"
+    );
+    assert_eq!(
+        cnaax::model::score_rating(100, &partial(0, 2)),
+        "NO EVALUATED CONTROLS"
+    );
+    assert_eq!(cnaax::model::score_rating(95, &partial(2, 2)), "EXCELLENT");
+    assert_eq!(
+        cnaax::model::score_rating(95, &partial(1, 2)),
+        "GOOD (PARTIAL)"
+    );
+    assert_eq!(
+        cnaax::model::score_rating(85, &partial(1, 2)),
+        "GOOD (PARTIAL)"
+    );
+    assert_eq!(cnaax::model::score_rating(85, &partial(2, 2)), "GOOD");
+    assert_eq!(
+        cnaax::model::score_rating(70, &partial(1, 2)),
+        "FAIR (PARTIAL)"
+    );
+    assert_eq!(cnaax::model::score_rating(70, &partial(2, 2)), "FAIR");
+    assert_eq!(
+        cnaax::model::score_rating(50, &partial(1, 2)),
+        "AT RISK (PARTIAL)"
+    );
+    assert_eq!(
+        cnaax::model::score_rating(30, &partial(1, 2)),
+        "CRITICAL (PARTIAL)"
+    );
+    let built = build_audit_report(
+        &SystemSnapshot::default(),
+        "p",
+        "r",
+        &[CheckResult {
+            status: STATUS_NOT_APPLICABLE.into(),
+            severity: SEV_HIGH.into(),
+            ..Default::default()
+        }],
+    );
+    assert_eq!(built.grade, "NO EVALUATED CONTROLS");
+    assert_eq!(build_coverage(&[]), EvaluationCoverage::default());
+}
+
+#[test]
+fn parse_fail_on_and_audit_fails_matrix() {
+    assert!(matches!(parse_fail_on("FAIL"), Ok(FailOn::Fail)));
+    assert!(matches!(parse_fail_on("warning"), Ok(FailOn::Warn)));
+    assert!(matches!(parse_fail_on("error"), Ok(FailOn::Error)));
+    assert!(matches!(
+        parse_fail_on("unsupported"),
+        Ok(FailOn::Unsupported)
+    ));
+    assert!(matches!(parse_fail_on("skipped"), Ok(FailOn::Skipped)));
+    assert!(matches!(
+        parse_fail_on("not-applicable"),
+        Ok(FailOn::NotApplicable)
+    ));
+    assert!(matches!(parse_fail_on("any"), Ok(FailOn::Any)));
+    assert!(matches!(parse_fail_on("high"), Ok(FailOn::Severity(3))));
+    let err = parse_fail_on("bogus").unwrap_err();
+    assert!(
+        err.contains("invalid value \"bogus\" for -fail-on"),
+        "{}",
+        err
+    );
+
+    let report_with = |status: &str, severity: &str| {
+        build_audit_report(
+            &SystemSnapshot::default(),
+            "p",
+            "r",
+            &[CheckResult {
+                status: status.into(),
+                severity: severity.into(),
+                ..Default::default()
+            }],
+        )
+    };
+    let pass = report_with(STATUS_PASS, SEV_CRITICAL);
+    assert!(!audit_fails(&pass, FailOn::Fail));
+    assert!(!audit_fails(&pass, FailOn::Any));
+
+    let fail = report_with(STATUS_FAIL, SEV_HIGH);
+    assert!(audit_fails(&fail, FailOn::Fail));
+    assert!(audit_fails(&fail, FailOn::Warn));
+    assert!(audit_fails(&fail, FailOn::Severity(3)));
+    assert!(!audit_fails(&fail, FailOn::Severity(4)));
+
+    let warn = report_with(STATUS_WARN, SEV_LOW);
+    assert!(!audit_fails(&warn, FailOn::Fail));
+    assert!(audit_fails(&warn, FailOn::Warn));
+    assert!(audit_fails(&warn, FailOn::Any));
+    assert!(audit_fails(&warn, FailOn::Severity(1)));
+    assert!(!audit_fails(&warn, FailOn::Severity(2)));
+
+    let error = report_with(STATUS_ERROR, SEV_HIGH);
+    assert!(audit_fails(&error, FailOn::Error));
+    assert!(!audit_fails(&error, FailOn::Fail));
+    assert!(!audit_fails(&error, FailOn::Severity(3)));
+
+    let unsupported = report_with(STATUS_UNSUPPORTED, SEV_HIGH);
+    assert!(audit_fails(&unsupported, FailOn::Unsupported));
+    assert!(audit_fails(&unsupported, FailOn::Any));
+    assert!(!audit_fails(&unsupported, FailOn::Error));
+
+    let skipped = report_with(STATUS_SKIPPED, SEV_LOW);
+    assert!(audit_fails(&skipped, FailOn::Skipped));
+    assert!(!audit_fails(&skipped, FailOn::Unsupported));
+
+    let na = report_with(STATUS_NOT_APPLICABLE, SEV_LOW);
+    assert!(audit_fails(&na, FailOn::NotApplicable));
+    assert!(!audit_fails(&na, FailOn::Skipped));
 }

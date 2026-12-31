@@ -73,13 +73,13 @@ fn cli_version_help_and_no_args() {
 
     let o = run_in(&tmp, &["version"]);
     assert_eq!(o.status.code(), Some(0));
-    assert_eq!(stdout(&o), "CNAAX 1.3\n");
+    assert_eq!(stdout(&o), "CNAAX 1.3.5\n");
     assert!(stderr(&o).is_empty());
 
     // Version/help ignore positional extras.
     let o = run_in(&tmp, &["version", "extra"]);
     assert_eq!(o.status.code(), Some(0));
-    assert_eq!(stdout(&o), "CNAAX 1.3\n");
+    assert_eq!(stdout(&o), "CNAAX 1.3.5\n");
 
     for cmd in ["help", "-h", "--help"] {
         let o = run_in(&tmp, &[cmd, "ignored"]);
@@ -105,17 +105,29 @@ fn cli_flag_errors_and_unknown_command() {
 
     let o = run_in(&tmp, &["audit", "--bogus"]);
     assert_eq!(o.status.code(), Some(2));
-    assert!(stderr(&o).contains("flag provided but not defined: -bogus"), "{}", stderr(&o));
+    assert!(
+        stderr(&o).contains("flag provided but not defined: -bogus"),
+        "{}",
+        stderr(&o)
+    );
     assert!(stderr(&o).contains("Usage of audit:"), "{}", stderr(&o));
     assert!(stdout(&o).is_empty());
 
     let o = run_in(&tmp, &["audit", "-json=maybe"]);
     assert_eq!(o.status.code(), Some(2));
-    assert!(stderr(&o).contains("invalid boolean value \"maybe\" for -json"), "{}", stderr(&o));
+    assert!(
+        stderr(&o).contains("invalid boolean value \"maybe\" for -json"),
+        "{}",
+        stderr(&o)
+    );
 
     let o = run_in(&tmp, &["audit", "-profile"]);
     assert_eq!(o.status.code(), Some(2));
-    assert!(stderr(&o).contains("flag needs an argument: -profile"), "{}", stderr(&o));
+    assert!(
+        stderr(&o).contains("flag needs an argument: -profile"),
+        "{}",
+        stderr(&o)
+    );
 
     let o = run_in(&tmp, &["audit", "-h"]);
     assert_eq!(o.status.code(), Some(0));
@@ -125,7 +137,11 @@ fn cli_flag_errors_and_unknown_command() {
     let o = run_in(&tmp, &["nonesuch"]);
     assert_eq!(o.status.code(), Some(1));
     assert!(stdout(&o).contains("Usage"), "stdout = {}", stdout(&o));
-    assert!(stderr(&o).contains("Error: unknown command \"nonesuch\""), "{}", stderr(&o));
+    assert!(
+        stderr(&o).contains("Error: unknown command \"nonesuch\""),
+        "{}",
+        stderr(&o)
+    );
 
     let o = run_in(&tmp, &["rollback"]);
     assert_eq!(o.status.code(), Some(2));
@@ -150,15 +166,27 @@ fn cli_positional_and_flag_ordering_errors() {
 
     let o = run_in(&tmp, &["show", "CNAAX-1", "extra"]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(stderr(&o).contains("unexpected argument(s) for \"show\": [extra]"), "{}", stderr(&o));
+    assert!(
+        stderr(&o).contains("unexpected argument(s) for \"show\": [extra]"),
+        "{}",
+        stderr(&o)
+    );
 
     let o = run_in(&tmp, &["rules", "list", "extra"]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(stderr(&o).contains("unexpected argument(s) for \"rules\": [extra]"), "{}", stderr(&o));
+    assert!(
+        stderr(&o).contains("unexpected argument(s) for \"rules\": [extra]"),
+        "{}",
+        stderr(&o)
+    );
 
     let o = run_in(&tmp, &["rollback", "../etc"]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(stderr(&o).contains("invalid transaction ID \"../etc\""), "{}", stderr(&o));
+    assert!(
+        stderr(&o).contains("invalid transaction ID \"../etc\""),
+        "{}",
+        stderr(&o)
+    );
 }
 
 #[test]
@@ -171,7 +199,14 @@ fn cli_rules_and_profiles_subcommands() {
     // Subcommand defaults to list.
     let o = run_in(
         &home,
-        &["rules", "-rules", &rules_dir, "-profiles", &profiles_dir, "-json"],
+        &[
+            "rules",
+            "-rules",
+            &rules_dir,
+            "-profiles",
+            &profiles_dir,
+            "-json",
+        ],
     );
     assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
     let rules: Value = serde_json::from_str(&stdout(&o)).unwrap();
@@ -179,7 +214,14 @@ fn cli_rules_and_profiles_subcommands() {
 
     let o = run_in(
         &home,
-        &["profile", "-rules", &rules_dir, "-profiles", &profiles_dir, "-json"],
+        &[
+            "profile",
+            "-rules",
+            &rules_dir,
+            "-profiles",
+            &profiles_dir,
+            "-json",
+        ],
     );
     assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
     let profiles: Value = serde_json::from_str(&stdout(&o)).unwrap();
@@ -192,29 +234,57 @@ fn cli_rules_and_profiles_subcommands() {
     sorted.sort();
     assert_eq!(keys, sorted);
 
-    let o = run_in(
-        &home,
-        &["rules", "-rules", &rules_dir, "validate"],
-    );
+    let o = run_in(&home, &["rules", "-rules", &rules_dir, "validate"]);
     assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
-    assert!(stdout(&o).contains("Validated all rules"), "stdout={}", stdout(&o));
-    assert!(stdout(&o).contains("12 entries checked"), "stdout={}", stdout(&o));
+    assert!(
+        stdout(&o).contains("Validated all rules"),
+        "stdout={}",
+        stdout(&o)
+    );
+    assert!(
+        stdout(&o).contains("12 entries checked"),
+        "stdout={}",
+        stdout(&o)
+    );
 
     let o = run_in(
         &home,
-        &["profile", "-rules", &rules_dir, "-profiles", &profiles_dir, "validate"],
+        &[
+            "profile",
+            "-rules",
+            &rules_dir,
+            "-profiles",
+            &profiles_dir,
+            "validate",
+        ],
     );
     assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
-    assert!(stdout(&o).contains("Validated 9 profiles"), "stdout={}", stdout(&o));
-    assert!(stdout(&o).contains("9 entries checked"), "stdout={}", stdout(&o));
+    assert!(
+        stdout(&o).contains("Validated 9 profiles"),
+        "stdout={}",
+        stdout(&o)
+    );
+    assert!(
+        stdout(&o).contains("9 entries checked"),
+        "stdout={}",
+        stdout(&o)
+    );
 
     let o = run_in(&home, &["rules", "-rules", &rules_dir, "bogus"]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(stderr(&o).contains("unknown rules subcommand \"bogus\""), "{}", stderr(&o));
+    assert!(
+        stderr(&o).contains("unknown rules subcommand \"bogus\""),
+        "{}",
+        stderr(&o)
+    );
 
     let o = run_in(&home, &["profile", "-profiles", &profiles_dir, "bogus"]);
     assert_eq!(o.status.code(), Some(1));
-    assert!(stderr(&o).contains("unknown profile subcommand \"bogus\""), "{}", stderr(&o));
+    assert!(
+        stderr(&o).contains("unknown profile subcommand \"bogus\""),
+        "{}",
+        stderr(&o)
+    );
 }
 
 #[test]
@@ -261,7 +331,14 @@ fn cli_detect_audit_and_plan_json_shapes() {
     make_minimal_profile(&work.join("profiles"), "local", "CNAAX-TEST-CLI-001");
     let rules = work.join("rules");
     let profiles = work.join("profiles");
-    let args_common = ["-rules", rules.as_str(), "-profiles", profiles.as_str(), "-profile", "local"];
+    let args_common = [
+        "-rules",
+        rules.as_str(),
+        "-profiles",
+        profiles.as_str(),
+        "-profile",
+        "local",
+    ];
 
     let o = run_in(&home, &["detect", "-json"]);
     assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
@@ -298,7 +375,28 @@ fn cli_detect_audit_and_plan_json_shapes() {
     args.extend(args_common);
     let o = run_in(&home, &args);
     assert_eq!(o.status.code(), Some(1));
-    assert!(stderr(&o).contains("unknown server role \"webserver\""), "{}", stderr(&o));
+    assert!(
+        stderr(&o).contains("unknown server role \"webserver\""),
+        "{}",
+        stderr(&o)
+    );
+}
+
+#[test]
+fn cli_honors_xdg_state_home_for_non_root_state() {
+    if unsafe { libc::geteuid() } == 0 {
+        return;
+    }
+    let home = TempDir::new("cli-xdg-state-home");
+    let xdg_state = home.join("xdg-state");
+    let o = base_cmd(&home.str())
+        .env("XDG_STATE_HOME", &xdg_state)
+        .args(["history", "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
+    assert!(Path::new(&format!("{}/cnaax/transactions", xdg_state)).is_dir());
+    assert!(!Path::new(&format!("{}/.local/state/cnaax", home.str())).exists());
 }
 
 #[test]
@@ -317,14 +415,24 @@ fn cli_apply_dry_run_apply_show_rollback_history() {
     make_minimal_profile(&work.join("profiles"), "local", "CNAAX-TEST-CLI-001");
     let rules = work.join("rules");
     let profiles = work.join("profiles");
-    let common = ["-rules", rules.as_str(), "-profiles", profiles.as_str(), "-profile", "local"];
+    let common = [
+        "-rules",
+        rules.as_str(),
+        "-profiles",
+        profiles.as_str(),
+        "-profile",
+        "local",
+    ];
 
     // Dry-run ignores --json, prints the human plan, and mutates nothing.
     let mut args = vec!["apply", "--dry-run", "--json"];
     args.extend(common);
     let o = run_in(&home, &args);
     assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
-    assert!(!stdout(&o).trim_start().starts_with('['), "dry-run JSON was used");
+    assert!(
+        !stdout(&o).trim_start().starts_with('['),
+        "dry-run JSON was used"
+    );
     assert!(stdout(&o).contains("CNAAX-TEST-CLI-001"), "{}", stdout(&o));
     assert_eq!(
         std::fs::metadata(&target).unwrap().permissions().mode() & 0o777,
@@ -383,4 +491,386 @@ fn cli_apply_dry_run_apply_show_rollback_history() {
     let o = run_in(&home, &["show", "--json", "does-not-exist"]);
     assert_eq!(o.status.code(), Some(1));
     assert!(stderr(&o).contains("Error:"), "{}", stderr(&o));
+}
+
+fn write_yaml(path: &str, text: &str) {
+    if let Some(parent) = Path::new(path).parent() {
+        std::fs::create_dir_all(parent).unwrap();
+    }
+    std::fs::write(path, text).unwrap();
+}
+
+fn set_mode(path: &str, mode: u32) {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap();
+}
+
+fn mode_of(path: &str) -> u32 {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::metadata(path).unwrap().permissions().mode() & 0o777
+}
+
+fn run_with_umask(home: &TempDir, mask: &str, args: &[&str]) -> Output {
+    let script = format!("umask {}; exec \"$0\" \"$@\"", mask);
+    let mut c = Command::new("sh");
+    c.arg("-c")
+        .arg(script)
+        .arg(bin())
+        .args(args)
+        .env("HOME", home.str())
+        .env("NO_COLOR", "1")
+        .env_remove("CNAAX_COLOR")
+        .env_remove("CNAAX_NO_COLOR")
+        .env_remove("CNAAX_RULES_DIR")
+        .env_remove("CNAAX_PROFILES_DIR")
+        .env_remove("XDG_DATA_HOME")
+        .env_remove("XDG_STATE_HOME");
+    c.output().unwrap()
+}
+
+fn file_rule_yaml(
+    id: &str,
+    target: &str,
+    mode: &str,
+    severity: &str,
+    change_risk: &str,
+    extra: &str,
+) -> String {
+    format!(
+        "id: {id}\nname: {id} test rule\ncategory: filesystem\nseverity: {severity}\nchange_risk: {change_risk}\nlockout_risk: LOW\nrequires_confirmation: false\n{extra}check:\n  handler: file.permission\n  params:\n    path: \"{target}\"\n    mode: \"{mode}\"\nremediation:\n  handler: file.permission\n  params:\n    path: \"{target}\"\n    mode: \"{mode}\"\n"
+    )
+}
+
+#[test]
+fn cli_apply_safe_dry_run_matches_safe_apply() {
+    if unsafe { libc::geteuid() } == 0 {
+        return;
+    }
+    let home = TempDir::new("cli-safe-home");
+    let work = TempDir::new("cli-safe-work");
+    let safe_target = work.join("safe.txt");
+    let unsafe_target = work.join("unsafe.txt");
+    std::fs::write(&safe_target, b"safe").unwrap();
+    std::fs::write(&unsafe_target, b"unsafe").unwrap();
+    set_mode(&safe_target, 0o644);
+    set_mode(&unsafe_target, 0o644);
+    write_yaml(
+        &format!("{}/rules/safe.yaml", work.str()),
+        &file_rule_yaml(
+            "CNAAX-TEST-CLI-001",
+            &safe_target,
+            "0600",
+            "HIGH",
+            "LOW",
+            "",
+        ),
+    );
+    write_yaml(
+        &format!("{}/rules/unsafe.yaml", work.str()),
+        &file_rule_yaml(
+            "CNAAX-TEST-UNSAFE-001",
+            &unsafe_target,
+            "0600",
+            "HIGH",
+            "HIGH",
+            "",
+        ),
+    );
+    make_minimal_profile(&work.join("profiles"), "local", "CNAAX-TEST-CLI-001");
+    // Extend the profile to include the unsafe rule too.
+    std::fs::write(
+        work.join("profiles/profile.yaml"),
+        "name: local\nrules:\n - CNAAX-TEST-CLI-001\n - CNAAX-TEST-UNSAFE-001\n",
+    )
+    .unwrap();
+
+    let rules = work.join("rules");
+    let profiles = work.join("profiles");
+    let common = [
+        "-rules",
+        rules.as_str(),
+        "-profiles",
+        profiles.as_str(),
+        "-profile",
+        "local",
+    ];
+
+    let mut args = vec!["apply", "--safe", "--dry-run"];
+    args.extend(common);
+    let o = run_in(&home, &args);
+    assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
+    let out = stdout(&o);
+    assert!(out.contains("CNAAX-TEST-CLI-001"), "{}", out);
+    assert!(
+        !out.contains("CNAAX-TEST-UNSAFE-001"),
+        "unsafe rule leaked into safe preview: {}",
+        out
+    );
+    assert_eq!(mode_of(&safe_target), 0o644);
+    assert_eq!(mode_of(&unsafe_target), 0o644);
+    assert!(!Path::new(&home.join(".local/state/cnaax/cnaax.lock")).exists());
+
+    // Plain plan keeps the full set, including the unsafe item.
+    let mut args = vec!["plan", "--dry-run"];
+    args.extend(common);
+    let o = run_in(&home, &args);
+    assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
+    let out = stdout(&o);
+    assert!(out.contains("CNAAX-TEST-CLI-001"), "{}", out);
+    assert!(out.contains("CNAAX-TEST-UNSAFE-001"), "{}", out);
+
+    let mut args = vec!["plan", "--json"];
+    args.extend(common);
+    let o = run_in(&home, &args);
+    assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
+    let plan: Value = serde_json::from_str(&stdout(&o)).unwrap();
+    assert_eq!(plan.as_array().unwrap().len(), 2);
+
+    // Real apply --safe applies the same subset the preview showed.
+    let mut args = vec!["apply", "--safe", "--yes"];
+    args.extend(common);
+    let o = run_in(&home, &args);
+    assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
+    assert_eq!(mode_of(&safe_target), 0o600);
+    assert_eq!(mode_of(&unsafe_target), 0o644);
+    let o = run_in(&home, &["history", "--json"]);
+    let txns: Value = serde_json::from_str(&stdout(&o)).unwrap();
+    let items = txns[0]["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0]["rule_id"], "CNAAX-TEST-CLI-001");
+}
+
+#[test]
+fn cli_exit_code_and_fail_on_matrix() {
+    if unsafe { libc::geteuid() } == 0 {
+        return;
+    }
+    let home = TempDir::new("cli-exit-home");
+    let work = TempDir::new("cli-exit-work");
+    let pass_target = work.join("pass.txt");
+    let fail_target = work.join("fail.txt");
+    std::fs::write(&pass_target, b"p").unwrap();
+    std::fs::write(&fail_target, b"f").unwrap();
+    set_mode(&pass_target, 0o600);
+    set_mode(&fail_target, 0o644);
+    let rules = work.join("rules");
+    let profiles = work.join("profiles");
+    write_yaml(
+        &format!("{}/rules/pass.yaml", work.str()),
+        &file_rule_yaml(
+            "CNAAX-TEST-PASS-001",
+            &pass_target,
+            "0600",
+            "HIGH",
+            "LOW",
+            "",
+        ),
+    );
+    write_yaml(
+        &format!("{}/rules/fail.yaml", work.str()),
+        &file_rule_yaml(
+            "CNAAX-TEST-FAIL-001",
+            &fail_target,
+            "0600",
+            "LOW",
+            "LOW",
+            "",
+        ),
+    );
+    write_yaml(
+        &format!("{}/rules/unsupported.yaml", work.str()),
+        &file_rule_yaml(
+            "CNAAX-TEST-UNSUP-001",
+            &pass_target,
+            "0600",
+            "HIGH",
+            "LOW",
+            "supported_platforms:\n  - definitely-not-this-os\n",
+        ),
+    );
+    write_yaml(
+        &format!("{}/rules/na.yaml", work.str()),
+        &file_rule_yaml(
+            "CNAAX-TEST-NA-001",
+            &pass_target,
+            "0600",
+            "HIGH",
+            "LOW",
+            "role_constraints:\n  allowed:\n    - web-server\n",
+        ),
+    );
+    write_yaml(
+        &format!("{}/profiles/pass.yaml", profiles),
+        "name: pass\nrules:\n - CNAAX-TEST-PASS-001\n",
+    );
+    write_yaml(
+        &format!("{}/profiles/unsupported.yaml", profiles),
+        "name: unsupported\nrules:\n - CNAAX-TEST-UNSUP-001\n",
+    );
+    write_yaml(
+        &format!("{}/profiles/mixed.yaml", profiles),
+        "name: mixed\nrules:\n - CNAAX-TEST-PASS-001\n - CNAAX-TEST-FAIL-001\n - CNAAX-TEST-UNSUP-001\n - CNAAX-TEST-NA-001\n",
+    );
+    let base = |profile: &str, extra: &[&str]| -> Vec<String> {
+        let mut args = vec![
+            "audit".to_string(),
+            "-rules".to_string(),
+            rules.clone(),
+            "-profiles".to_string(),
+            profiles.clone(),
+            "-profile".to_string(),
+            profile.to_string(),
+        ];
+        args.extend(extra.iter().map(|s| s.to_string()));
+        args
+    };
+    let run = |args: &[String]| -> Output {
+        let refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
+        run_in(&home, &refs)
+    };
+
+    // Default behavior: findings do not fail the process.
+    let o = run(&base("mixed", &[]));
+    assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
+    let human = stdout(&o);
+    assert!(human.contains("coverage"), "{}", human);
+    assert!(human.contains("NOT_APPLICABLE"), "{}", human);
+    assert!(human.contains("UNSUPPORTED"), "{}", human);
+    assert!(!human.contains("EXCELLENT"), "{}", human);
+
+    let o = run(&base("mixed", &["--json"]));
+    assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
+    let report: Value = serde_json::from_str(&stdout(&o)).unwrap();
+    assert_eq!(report["coverage"]["total"], 4);
+    assert_eq!(report["coverage"]["evaluated"], 2);
+    assert_eq!(report["coverage"]["unsupported"], 1);
+    assert_eq!(report["coverage"]["not_applicable"], 1);
+    assert!(!report["grade"].as_str().unwrap().contains("EXCELLENT"));
+
+    // Success cases stay 0 under opt-in automation flags.
+    for extra in [
+        vec!["--exit-code"],
+        vec!["--fail-on", "fail"],
+        vec!["--fail-on", "warning"],
+        vec!["--fail-on", "any"],
+    ] {
+        let o = run(&base("pass", &extra));
+        assert_eq!(
+            o.status.code(),
+            Some(0),
+            "args {:?} stderr={}",
+            extra,
+            stderr(&o)
+        );
+    }
+
+    // Failure cases return 1, including via verify.
+    for extra in [
+        vec!["--exit-code"],
+        vec!["--fail-on", "fail"],
+        vec!["--fail-on", "warning"],
+        vec!["--fail-on", "warn"],
+        vec!["--fail-on", "unsupported"],
+    ] {
+        let o = run(&base("mixed", &extra));
+        assert_eq!(
+            o.status.code(),
+            Some(1),
+            "args {:?} stdout={} stderr={}",
+            extra,
+            stdout(&o),
+            stderr(&o)
+        );
+    }
+    let mut verify_args = base("mixed", &["--exit-code"]);
+    verify_args[0] = "verify".to_string();
+    let o = run(&verify_args);
+    assert_eq!(o.status.code(), Some(1), "stderr={}", stderr(&o));
+
+    let o = run(&base("unsupported", &["--fail-on", "unsupported"]));
+    assert_eq!(o.status.code(), Some(1), "stderr={}", stderr(&o));
+    let o = run(&base("unsupported", &["--fail-on", "fail"]));
+    assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
+
+    // --fail-on overrides --exit-code when both are supplied.
+    let o = run(&base("mixed", &["--exit-code", "--fail-on", "high"]));
+    assert_eq!(o.status.code(), Some(0), "stderr={}", stderr(&o));
+    let o = run(&base("mixed", &["--fail-on", "low", "--exit-code"]));
+    assert_eq!(o.status.code(), Some(1), "stderr={}", stderr(&o));
+
+    // Invalid options and missing values are usage errors (2).
+    let o = run(&base("mixed", &["--fail-on", "bogus"]));
+    assert_eq!(o.status.code(), Some(2));
+    assert!(
+        stderr(&o).contains("invalid value \"bogus\" for -fail-on"),
+        "{}",
+        stderr(&o)
+    );
+    let o = run(&base("mixed", &["--fail-on"]));
+    assert_eq!(o.status.code(), Some(2));
+    assert!(
+        stderr(&o).contains("flag needs an argument: -fail-on"),
+        "{}",
+        stderr(&o)
+    );
+}
+
+#[test]
+fn cli_backup_mode_is_authoritative_under_umask_variants() {
+    if unsafe { libc::geteuid() } == 0 {
+        return;
+    }
+    for (mask, initial_mode) in [("077", 0o644u32), ("000", 0o666u32)] {
+        let home = TempDir::new("cli-umask-home");
+        let work = TempDir::new("cli-umask-work");
+        let target = work.join("target.txt");
+        std::fs::write(&target, b"original-content").unwrap();
+        set_mode(&target, initial_mode);
+        let rules = work.join("rules");
+        let profiles = work.join("profiles");
+        write_yaml(
+            &format!("{}/rules/rule.yaml", work.str()),
+            &file_rule_yaml("CNAAX-TEST-CLI-001", &target, "0600", "HIGH", "LOW", ""),
+        );
+        write_yaml(
+            &format!("{}/profiles/profile.yaml", work.str()),
+            "name: local\nrules:\n - CNAAX-TEST-CLI-001\n",
+        );
+        let args = [
+            "apply",
+            "--yes",
+            "-rules",
+            rules.as_str(),
+            "-profiles",
+            profiles.as_str(),
+            "-profile",
+            "local",
+        ];
+        let o = run_with_umask(&home, mask, &args);
+        assert_eq!(
+            o.status.code(),
+            Some(0),
+            "mask {} stderr={}",
+            mask,
+            stderr(&o)
+        );
+        assert_eq!(mode_of(&target), 0o600, "mask {}", mask);
+
+        let tx_dir = home.join(".local/state/cnaax/transactions");
+        let tx_file = std::fs::read_dir(&tx_dir)
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .find(|p| p.extension().map(|e| e == "json").unwrap_or(false))
+            .expect("transaction json");
+        let tx: Value = serde_json::from_str(&std::fs::read_to_string(&tx_file).unwrap()).unwrap();
+        let backup_path = tx["backups"][0]["backup_path"].as_str().unwrap();
+        assert_eq!(mode_of(backup_path), 0o600, "mask {}", mask);
+        assert_eq!(std::fs::read(backup_path).unwrap(), b"original-content");
+        assert_eq!(
+            mode_of(&tx_file.to_string_lossy()),
+            0o600,
+            "transaction file mode mask {}",
+            mask
+        );
+    }
 }

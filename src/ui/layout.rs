@@ -1,7 +1,7 @@
 use super::plain::plain_text;
 use super::text::{fit, pad_right, truncate, width as text_width};
 use super::theme::*;
-use crate::model::Summary;
+use crate::model::{EvaluationCoverage, Summary};
 
 const BOX_TL: &str = "╭";
 const BOX_TR: &str = "╮";
@@ -103,7 +103,11 @@ pub fn box_sized(
         return box_panel(title, width, lines, focus);
     }
     let inner = height - 2;
-    let lines: &[String] = if lines.len() > inner { &lines[..inner] } else { lines };
+    let lines: &[String] = if lines.len() > inner {
+        &lines[..inner]
+    } else {
+        lines
+    };
     let mut out = Vec::with_capacity(height);
     out.push(box_top(title, width, focus));
     for line in lines {
@@ -181,12 +185,30 @@ pub fn stacked_bar(s: &Summary, width: usize) -> String {
         style: Style,
     }
     let segs = [
-        Seg { count: s.pass, style: SUCCESS },
-        Seg { count: s.fail, style: FAILURE },
-        Seg { count: s.warn, style: WARNING },
-        Seg { count: s.error, style: CRITICAL },
-        Seg { count: s.unsupported, style: INFO },
-        Seg { count: s.not_applicable + s.skipped, style: NEUTRAL },
+        Seg {
+            count: s.pass,
+            style: SUCCESS,
+        },
+        Seg {
+            count: s.fail,
+            style: FAILURE,
+        },
+        Seg {
+            count: s.warn,
+            style: WARNING,
+        },
+        Seg {
+            count: s.error,
+            style: CRITICAL,
+        },
+        Seg {
+            count: s.unsupported,
+            style: INFO,
+        },
+        Seg {
+            count: s.not_applicable + s.skipped,
+            style: NEUTRAL,
+        },
     ];
 
     let total: i64 = segs.iter().map(|s| s.count).sum();
@@ -254,13 +276,48 @@ pub fn status_chips(s: &Summary, _compact: bool) -> String {
         keep: bool,
     }
     let chips = [
-        Chip { kind: "PASS", label: "PASS", count: s.pass, keep: true },
-        Chip { kind: "FAIL", label: "FAIL", count: s.fail, keep: true },
-        Chip { kind: "WARN", label: "WARN", count: s.warn, keep: false },
-        Chip { kind: "ERROR", label: "ERROR", count: s.error, keep: false },
-        Chip { kind: "NOT_APPLICABLE", label: "N/A", count: s.not_applicable, keep: false },
-        Chip { kind: "UNSUPPORTED", label: "UNS", count: s.unsupported, keep: false },
-        Chip { kind: "SKIPPED", label: "SKIP", count: s.skipped, keep: false },
+        Chip {
+            kind: "PASS",
+            label: "PASS",
+            count: s.pass,
+            keep: true,
+        },
+        Chip {
+            kind: "FAIL",
+            label: "FAIL",
+            count: s.fail,
+            keep: true,
+        },
+        Chip {
+            kind: "WARN",
+            label: "WARN",
+            count: s.warn,
+            keep: false,
+        },
+        Chip {
+            kind: "ERROR",
+            label: "ERROR",
+            count: s.error,
+            keep: false,
+        },
+        Chip {
+            kind: "NOT_APPLICABLE",
+            label: "N/A",
+            count: s.not_applicable,
+            keep: false,
+        },
+        Chip {
+            kind: "UNSUPPORTED",
+            label: "UNS",
+            count: s.unsupported,
+            keep: false,
+        },
+        Chip {
+            kind: "SKIPPED",
+            label: "SKIP",
+            count: s.skipped,
+            keep: false,
+        },
     ];
     let mut out = Vec::new();
     for c in chips {
@@ -271,6 +328,39 @@ pub fn status_chips(s: &Summary, _compact: bool) -> String {
         out.push(pill(c.kind, &label));
     }
     out.join(" ")
+}
+
+/// coverage_summary formats evaluation coverage as a single line.
+pub fn coverage_summary(c: &EvaluationCoverage) -> String {
+    if c.total == 0 {
+        return "coverage 0% (no controls selected)".to_string();
+    }
+    if c.evaluated == c.total {
+        return format!("coverage 100% ({}/{} evaluated)", c.evaluated, c.total);
+    }
+    let mut parts: Vec<String> = Vec::new();
+    if c.not_applicable > 0 {
+        parts.push(format!("N/A {}", c.not_applicable));
+    }
+    if c.unsupported > 0 {
+        parts.push(format!("UNS {}", c.unsupported));
+    }
+    if c.skipped > 0 {
+        parts.push(format!("skip {}", c.skipped));
+    }
+    if c.error > 0 {
+        parts.push(format!("err {}", c.error));
+    }
+    if parts.is_empty() {
+        parts.push(format!("{} not evaluated", c.total - c.evaluated));
+    }
+    format!(
+        "coverage {}% ({}/{} evaluated; {})",
+        c.percent,
+        c.evaluated,
+        c.total,
+        parts.join(", ")
+    )
 }
 
 /// CountsRow renders the status counters as one themed line.

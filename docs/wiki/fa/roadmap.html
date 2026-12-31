@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نقشه راه · CNAAX Documentation</title>
+<meta name="description" content="فرصت‌های اولویت‌دار پوشش برای کارهای آینده کنترل‌های CNAAX، جدا از دامنه عرضه‌شده ۱٫۳.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="نقشه راه · CNAAX Documentation">
+<meta property="og:description" content="فرصت‌های اولویت‌دار پوشش برای کارهای آینده کنترل‌های CNAAX، جدا از دامنه عرضه‌شده ۱٫۳.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="../assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/cnaax-logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">پرش به محتوا</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="../assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">مستندات</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>نقشه راه</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">جستجو</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="../roadmap.html" hreflang="en"><span>English</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="تغییر پوسته"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="مخزن GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>جستجو</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">نمای کلی</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>معماری</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">شروع</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>نصب و ساخت</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>مرجع خط فرمان</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مفاهیم اصلی</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>قواعد و هندلرها</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>فهرست قواعد</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>پروفایل‌ها</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>نقش‌های سرور</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">عملیات</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>مدل ایمنی</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>تراکنش‌ها و بازگردانی</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>عیب‌یابی</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مرجع</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>توسعه</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>پرسش‌های متداول</span></a></li><li><a class="nav-link is-active" href="roadmap.html" aria-current="page"><span class="nav-index">13</span><span>نقشه راه</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>واژه‌نامه</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>مجوز</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>مجوز: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"></path></svg><span>مرجع</span><span class="eyebrow-sep">/</span><span>13</span></p>
+<h1>نقشه راه</h1>
+<p class="page-lede">فرصت‌های اولویت‌دار پوشش برای کارهای آینده کنترل‌های CNAAX، جدا از دامنه عرضه‌شده ۱٫۳.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>3 دقیقه مطالعه</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>CNAAX 1.3.5 دوازده کنترل عرضه می‌کند. این صفحه فرصت‌های اولویت‌دار پوشش
+کنترل‌های آینده را ثبت می‌کند؛ یک سند برنامه‌ریزی است، نه تعهد انتشار. کنترل‌های
+جدید فقط وقتی اضافه می‌شوند که مشاهده قابل اتکا باشد، نتیجه قابل تأیید باشد،
+fixtureهای میان‌توزیعی وجود داشته باشند و فراداده ایمنی صادقانه باشد.</p>
+<p>هیچ موردی در این صفحه بخشی از دامنه CNAAX 1.3.5 نیست.</p>
+<h2 id="section-1">مبنای عرضه‌شده (1.3.5)<a class="heading-anchor" href="#section-1" aria-label="Link to this section">#</a></h2>
+<p>کاتالوگ 1.3.5 چهار حوزه را پوشش می‌دهد:</p>
+<ul>
+<li><strong>مجوز فایل‌سیستم</strong> — فایل‌های حساب، sudoers، مجوز کلید خصوصی SSH.</li>
+<li><strong>حساب‌ها</strong> — نبود حساب اضافی با UID 0.</li>
+<li><strong>پیکربندی SSH</strong> — ورود root، احراز هویت رمز و سقف تلاش احراز هویت.</li>
+<li><strong>وضعیت میزبان</strong> — واحدهای شکست‌خورده systemd، IPv4 forwarding و تشخیص
+  backend فایروال.</li>
+</ul>
+<p>کاتالوگ دقیق عرضه‌شده را با <a href="rule-catalog.html">کاتالوگ قواعد</a> یا
+<code>cnaax rules list</code> ببینید.</p>
+<h2 id="section-2">معیارهای اولویت‌بندی<a class="heading-anchor" href="#section-2" aria-label="Link to this section">#</a></h2>
+<p>نامزدها بر اساس این موارد رتبه‌بندی می‌شوند:</p>
+<ol>
+<li><strong>ایمنی</strong> — آیا کنترل بدون تغییر پرخطر و به‌صورت فقط‌خواندنی قابل مشاهده
+   است؟</li>
+<li><strong>استفاده مجدد</strong> — آیا هندلر موجود یا گسترش کوچکی آن را پوشش می‌دهد؟</li>
+<li><strong>قابلیت تأیید</strong> — آیا اصلاح را می‌توان با اجرای دوباره همان بررسی روی
+   مشاهده تازه تأیید کرد؟</li>
+<li><strong>روشنی میان‌توزیعی</strong> — آیا fixtureهای Debian/Ubuntu و
+   Fedora/RHEL-compatible درباره حالت انتظاری توافق دارند؟</li>
+<li><strong>ارزش شواهد</strong> — آیا کنترل شکاف معناداری در کاتالوگ دوازده‌کنترلی فعلی
+   می‌بندد؟</li>
+</ol>
+<h2 id="section-3">اولویت ۱ — استفاده مجدد از هندلرهای موجود<a class="heading-anchor" href="#section-3" aria-label="Link to this section">#</a></h2>
+<p>این نامزدها با مدل فعلی بررسی/اصلاح جور درمی‌آیند و عمدتاً به داده قاعده،
+fixture و پوشش parser نیاز دارند.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>فرصت</th>
+<th>حوزه</th>
+<th>یادداشت</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>دستورهای بیشتر SSH</td>
+<td>SSH</td>
+<td><code>PermitEmptyPasswords</code>، <code>X11Forwarding</code>، <code>MaxStartups</code>، <code>ClientAliveInterval</code>، <code>LoginGraceTime</code>، <code>PubkeyAuthentication</code>. هرجا تأیید تضمین‌شده نیست فقط‌ممیزی شروع کنید.</td>
+</tr>
+<tr>
+<td>بررسی مالکیت و حالت فایل</td>
+<td>فایل‌سیستم</td>
+<td><code>/etc/passwd</code>، <code>/etc/group</code>، <code>/etc/hosts</code>، پوشه‌های cron و حالت کلید میزبان SSH با هندلر مجوز موجود.</td>
+</tr>
+<tr>
+<td>کنترل‌های بیشتر sysctl</td>
+<td>شبکه / کرنل</td>
+<td><code>net.ipv4.conf.all.rp_filter</code>، <code>net.ipv4.tcp_syncookies</code>، <code>kernel.randomize_va_space</code>، مدیریت ICMP redirect. تا وقتی هر کنش مطمئن تأیید نشود فقط‌ممیزی بماند.</td>
+</tr>
+<tr>
+<td>بررسی وضعیت سرویس</td>
+<td>سرویس‌ها</td>
+<td><code>service.active</code> برای سرویس‌های موردانتظار logging، SSH یا فایروال، با دروازه‌های <code>requires</code> تا قابلیت گمشده <code>UNSUPPORTED</code>/<code>NOT_APPLICABLE</code> بماند.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-4">اولویت ۲ — گسترش‌های کوچک موتور<a class="heading-anchor" href="#section-4" aria-label="Link to this section">#</a></h2>
+<p>این موارد به هندلر یا parser متمرکز و پوشش کامل fixture نیاز دارند.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>فرصت</th>
+<th>حوزه</th>
+<th>یادداشت</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>بهداشت UID و shell</td>
+<td>حساب‌ها</td>
+<td>حساب‌های قفل/با رمز خالی، UID 0 تکراری و shell ورود برای حساب‌های سیستمی. نیازمند هندلر فقط‌خواندنی حساب است.</td>
+</tr>
+<tr>
+<td>استحکام پیکربندی SSH</td>
+<td>SSH</td>
+<td>حل include/drop-in، مرزهای بلوک <code>Match</code> و تقدم دستورهای متناقض را پیش از گسترش کاتالوگ SSH بررسی کنید.</td>
+</tr>
+<tr>
+<td>جزئیات فایروال</td>
+<td>فایروال</td>
+<td>گزارش سیاست فعال یا وضعیت default-deny برای nftables، firewalld و ufw بدون بازنویسی قواعد. تشخیص، نه اصلاح خودکار.</td>
+</tr>
+<tr>
+<td>وضعیت Journald و rsyslog</td>
+<td>Logging</td>
+<td>ذخیره ماندگار journal و پیکربندی logging راه دور به‌صورت بررسی فقط‌ممیزی.</td>
+</tr>
+<tr>
+<td>کنترل دسترسی اجباری</td>
+<td>MAC</td>
+<td>وضعیت فعال/اجرایی SELinux و AppArmor به‌صورت وضعیت صریح؛ اصلاح خارج از دامنه می‌ماند.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-5">اولویت ۳ — کار طراحی بزرگ‌تر<a class="heading-anchor" href="#section-5" aria-label="Link to this section">#</a></h2>
+<p>این موارد عامدانه به تعویق افتاده‌اند. هرکدام پیش از عرضه به انتزاع جدید،
+fixtureهای گسترده و پرونده ایمنی روشن نیاز دارند.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>فرصت</th>
+<th>حوزه</th>
+<th>یادداشت</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>وضعیت patch و بسته</td>
+<td>بسته‌ها</td>
+<td>نیازمند انتزاع مدیر بسته میان apt، dnf و yum. ابتدا فقط‌ممیزی؛ بدون تغییر خودکار بسته‌ها.</td>
+</tr>
+<tr>
+<td>گزینه‌های mount و فایل‌سیستم</td>
+<td>ذخیره‌سازی</td>
+<td>بررسی گزینه‌های mount برای <code>/tmp</code>، <code>/var/tmp</code> و <code>/home</code> در چیدمان‌های کانتینر و VM.</td>
+</tr>
+<tr>
+<td>پیکربندی قواعد audit</td>
+<td>Logging / audit</td>
+<td>اعتبارسنجی فایل‌های قاعده auditd و وضعیت سرویس بدون بازنویسی سیاست میزبان.</td>
+</tr>
+<tr>
+<td>معنای sudoers</td>
+<td>Sudo</td>
+<td>فراتر از مجوز فایل: تجزیه فقط‌خواندنی سیاست مؤثر sudo.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-6">غیرهدف‌های صریح<a class="heading-anchor" href="#section-6" aria-label="Link to this section">#</a></h2>
+<p>موارد زیر بیرون از نقشه راه کنترل باقی می‌مانند:</p>
+<ul>
+<li>مدیریت ناوگان راه دور، agent یا control plane؛</li>
+<li>پایش پیوسته مبتنی بر daemon؛</li>
+<li>حذف خودکار کاربر، حذف بسته یا بازنویسی فایروال؛</li>
+<li>اجرای دلخواه پوسته از YAML؛</li>
+<li>ادعای گواهی انطباق.</li>
+</ul>
+<p>بسته‌بندی، نصب، ارتقا و بازگردانی در <a href="install-and-build.html">نصب و ساخت</a> مستند
+شده‌اند و از این نقشه راه پوشش کنترل جدا هستند.</p>
+<h2 id="section-7">چگونه یک کنترل پیشنهاد دهیم<a class="heading-anchor" href="#section-7" aria-label="Link to this section">#</a></h2>
+<p>issue یا pull request باز کنید که نامزد، توزیع‌های هدف، مشاهده فقط‌خواندنی،
+هندلر بررسی پیشنهادی، امکان تأیید اصلاح و fixtureهای اثبات‌کننده رفتار را
+نام ببرد. کنترل جدید فقط با تست‌های قبولی، شکست، پشتیبانی‌نشده، خطا و شرایط
+مرزی و به‌روزرسانی مستندات انگلیسی و فارسی پذیرفته می‌شود.</p>
+<h2 id="section-8">جستارهای وابسته<a class="heading-anchor" href="#section-8" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="rule-catalog.html">کاتالوگ قواعد</a> — کنترل‌های عرضه‌شده 1.3.5</li>
+<li><a href="rules-and-handlers.html">قواعد و هندلرها</a> — قرارداد هندلرها</li>
+<li><a href="development.html">توسعه</a> — افزودن قاعده، هندلر و تست</li>
+<li><a href="architecture.html">معماری</a> — محدودیت‌ها و مرز اعتماد</li>
+</ul>
+</article>
+<aside class="toc" aria-label="در این صفحه">
+<div class="toc-inner">
+<p class="toc-title">در این صفحه</p>
+<ul>
+<li><a href="#section-1">مبنای عرضه‌شده (1.3.5)</a></li>
+<li><a href="#section-2">معیارهای اولویت‌بندی</a></li>
+<li><a href="#section-3">اولویت ۱ — استفاده مجدد از هندلرهای موجود</a></li>
+<li><a href="#section-4">اولویت ۲ — گسترش‌های کوچک موتور</a></li>
+<li><a href="#section-5">اولویت ۳ — کار طراحی بزرگ‌تر</a></li>
+<li><a href="#section-6">غیرهدف‌های صریح</a></li>
+<li><a href="#section-7">چگونه یک کنترل پیشنهاد دهیم</a></li>
+<li><a href="#section-8">جستارهای وابسته</a></li>
+</ul>
+<a class="toc-top" href="#main">بازگشت به بالا</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="faq.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>قبلی</span><span class="pager-title">پرسش‌های متداول</span></a><a class="pager-link pager-next" href="glossary.html"><span class="pager-kicker">بعدی<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">واژه‌نامه</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© ۲۰۲۶ پروژه CNAAX. تمام حقوق محفوظ است.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">مستندات</p><a href="architecture.html">معماری</a><a href="install-and-build.html">نصب و ساخت</a><a href="cli-reference.html">مرجع خط فرمان</a><a href="rules-and-handlers.html">قواعد و هندلرها</a><a href="rule-catalog.html">فهرست قواعد</a></div><div class="footer-col"><p class="footer-title">عملیات</p><a href="safety-model.html">مدل ایمنی</a><a href="transactions-and-rollback.html">تراکنش‌ها و بازگردانی</a><a href="troubleshooting.html">عیب‌یابی</a><a href="development.html">توسعه</a><a href="licensing.html">مجوز</a></div><div class="footer-col"><p class="footer-title">پروژه</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">پرسش‌های متداول</a><a href="glossary.html">واژه‌نامه</a><a href="licensing.html">مجوز</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>ممیزی و سخت‌سازی امنیت لینوکس</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="عنوان، مفهوم یا دستور را جستجو کنید" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">برای بستن Esc، برای انتخاب Enter</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -89,7 +89,7 @@ fn action_lines(desc: &str, width: i32) -> Vec<String> {
 fn category_title(s: &str) -> String {
     let lower = s.to_lowercase();
     let words: Vec<&str> = lower
-        .split(|c| c == '-' || c == '_' || c == ' ')
+        .split(['-', '_', ' '])
         .filter(|w| !w.is_empty())
         .collect();
     let mut out: Vec<String> = Vec::new();
@@ -227,8 +227,7 @@ impl Tui {
         }
 
         let limit = min_i(findings.len() as i32, max_rows);
-        for i in 0..u(limit) {
-            let f = &findings[i];
+        for f in findings.iter().take(u(limit)) {
             let name = self.rule_name(&f.rule_id);
             let line = format!(
                 "  {} {} {}  {}",
@@ -253,9 +252,11 @@ impl Tui {
                 "  {} {}   {}",
                 ui::TITLE.s(&r.score.to_string()),
                 ui::DIM.s("/ 100"),
-                ui::score_style(r.score).s(ui::score_label(r.score))
+                ui::score_style_with_coverage(r.score, &r.coverage)
+                    .s(ui::score_label_with_coverage(r.score, &r.coverage))
             ),
             format!("  {}", ui::score_bar(r.score, u(max_i(width - 4, 6)))),
+            format!("  {}", ui::FAINT.s(&ui::coverage_summary(&r.coverage))),
         ];
         if compact {
             out.push(format!(
@@ -296,8 +297,8 @@ impl Tui {
             if limit > 0 {
                 limit -= 1;
             }
-            for i in 0..u(limit) {
-                out.push(self.category_row(&r.categories[i], width));
+            for cat in r.categories.iter().take(u(limit)) {
+                out.push(self.category_row(cat, width));
             }
             if limit > 0 {
                 out.push(format!(
@@ -310,8 +311,8 @@ impl Tui {
             }
             return out;
         }
-        for i in 0..u(limit) {
-            out.push(self.category_row(&r.categories[i], width));
+        for cat in r.categories.iter().take(u(limit)) {
+            out.push(self.category_row(cat, width));
         }
         out
     }
@@ -384,13 +385,7 @@ impl Tui {
             name_w = 10;
         }
         let counts_w = 14i32;
-        let mut bar_w = inner - name_w - counts_w - 3;
-        if bar_w < 6 {
-            bar_w = 6;
-        }
-        if bar_w > 26 {
-            bar_w = 26;
-        }
+        let bar_w = (inner - name_w - counts_w - 3).clamp(6, 26);
 
         let s = &cat.summary;
         let mut counts = ui::SUCCESS.s(&format!("{}P", s.pass));
@@ -435,9 +430,8 @@ impl Tui {
             out.push(String::new());
             out.push(format!(
                 "  {}",
-                ui::FAINT.s(
-                    "press f to cycle filters: ALL → FAIL → WARN → ERROR → N/A → UNSUPPORTED"
-                )
+                ui::FAINT
+                    .s("press f to cycle filters: ALL → FAIL → WARN → ERROR → N/A → UNSUPPORTED")
             ));
             return out;
         }
@@ -447,8 +441,7 @@ impl Tui {
             return out;
         }
         let cur = *self.cursor.get(&ViewId::Findings).unwrap_or(&0);
-        for i in u(top)..results.len() {
-            let r = &results[i];
+        for (i, r) in results.iter().enumerate().skip(u(top)) {
             let selected = i as i32 == cur;
             let key = self.expand_key(ViewId::Findings, &r.rule_id);
             let expanded = *self.expanded.get(&key).unwrap_or(&false);
@@ -585,7 +578,10 @@ impl Tui {
         if high_critical > 0 {
             out.push(format!(
                 "  {}",
-                ui::WARNING.s(&format!("{} high/critical change-risk item(s)", high_critical))
+                ui::WARNING.s(&format!(
+                    "{} high/critical change-risk item(s)",
+                    high_critical
+                ))
             ));
             out.push(String::new());
         }
@@ -605,7 +601,13 @@ impl Tui {
         out
     }
 
-    fn plan_entry(&self, item: &PlanItem, selected: bool, expanded: bool, width: i32) -> Vec<String> {
+    fn plan_entry(
+        &self,
+        item: &PlanItem,
+        selected: bool,
+        expanded: bool,
+        width: i32,
+    ) -> Vec<String> {
         let marker = if selected { "▸ " } else { "  " };
 
         let action_text = match item.actions.len() {
@@ -619,14 +621,10 @@ impl Tui {
             badge = format!(" {}", ui::WARNING.s(&format!("!{}", item.warnings.len())));
         }
 
-        let mut head = format!(
-            "{}{} ",
-            marker,
-            ui::severity_pad(&item.rule.severity, 8)
-        );
+        let mut head = format!("{}{} ", marker, ui::severity_pad(&item.rule.severity, 8));
         head.push_str(&format!("{} ", ui::risk_pad(&item.rule.change_risk, 7)));
         head.push_str(&format!("{} ", ui::ACCENT.s(&ui::pad(&item.rule.id, 18))));
-        head.push_str(&format!("{}", ui::pad(&action_text, 11)));
+        head.push_str(&ui::pad(&action_text, 11));
         head.push_str(&badge);
         head.push(' ');
 
@@ -737,7 +735,10 @@ impl Tui {
             marker,
             status,
             ui::severity_pad(&rule.severity, 8),
-            ui::FAINT.s(&ui::pad(&ui::truncate(&category_title(&rule.category), 11), 11)),
+            ui::FAINT.s(&ui::pad(
+                &ui::truncate(&category_title(&rule.category), 11),
+                11
+            )),
             ui::ACCENT.s(&ui::pad(&rule.id, 18))
         );
 
@@ -833,7 +834,13 @@ impl Tui {
         out
     }
 
-    fn history_entry(&self, tx: &Transaction, selected: bool, expanded: bool, width: i32) -> Vec<String> {
+    fn history_entry(
+        &self,
+        tx: &Transaction,
+        selected: bool,
+        expanded: bool,
+        width: i32,
+    ) -> Vec<String> {
         let marker = if selected { "▸ " } else { "  " };
 
         let status_text = ui::trim_to(&tx.status, 12);
@@ -890,11 +897,7 @@ impl Tui {
                 width,
             ));
             for item in &tx.items {
-                let line = format!(
-                    "{}  {}",
-                    ui::trim_to(&item.rule_id, 18),
-                    item.status
-                );
+                let line = format!("{}  {}", ui::trim_to(&item.rule_id, 18), item.status);
                 out.extend(detail_field("item", &line, width));
             }
         }
@@ -1002,9 +1005,7 @@ impl Tui {
 
         out.push(String::new());
         out.push(ui::FAINT.s("CNAAX does not claim that a system is secure."));
-        out.push(ui::FAINT.s(
-            "Reports whether selected controls passed, failed, or were N/A.",
-        ));
+        out.push(ui::FAINT.s("Reports whether selected controls passed, failed, or were N/A."));
         out
     }
 }

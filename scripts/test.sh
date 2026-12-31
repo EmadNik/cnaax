@@ -14,10 +14,10 @@ fi
 
 if cargo clippy --version >/dev/null 2>&1; then
 	echo "Running cargo clippy"
-	cargo clippy --all-targets -- -D warnings
+	cargo clippy --locked --all-targets -- -D warnings
 else
 	echo "Skipping cargo clippy (clippy not installed)"
 fi
 
 echo "Running tests"
-cargo test
+cargo test --locked

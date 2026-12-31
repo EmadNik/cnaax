@@ -1,6 +1,6 @@
 use super::banner::{banner, hero};
 use super::confirm::plan_mode_line;
-use super::layout::{box_panel, hrule, section_title, stacked_bar, status_chips};
+use super::layout::{box_panel, coverage_summary, hrule, section_title, stacked_bar, status_chips};
 use super::plain::plain_text;
 use super::summary::pad;
 use super::text::{score_bar, truncate, width, wrap};
@@ -134,36 +134,86 @@ pub fn detect(snap: &SystemSnapshot, version: &str) {
 
     println!("  {}", section_title("System"));
     let mut host = Vec::new();
-    host.extend(card_field("OS", &or_unknown(&snap.os.pretty), 16, CONTENT_WIDTH - 4));
-    host.extend(card_field("Distribution ID", &or_unknown(&snap.os.id), 16, CONTENT_WIDTH - 4));
-    host.extend(card_field("Kernel", &or_unknown(&snap.kernel.release), 16, CONTENT_WIDTH - 4));
-    host.extend(card_field("Architecture", &or_unknown(&snap.kernel.architecture), 16, CONTENT_WIDTH - 4));
-    host.extend(card_field("Hostname", &or_unknown(&snap.kernel.hostname), 16, CONTENT_WIDTH - 4));
+    host.extend(card_field(
+        "OS",
+        &or_unknown(&snap.os.pretty),
+        16,
+        CONTENT_WIDTH - 4,
+    ));
+    host.extend(card_field(
+        "Distribution ID",
+        &or_unknown(&snap.os.id),
+        16,
+        CONTENT_WIDTH - 4,
+    ));
+    host.extend(card_field(
+        "Kernel",
+        &or_unknown(&snap.kernel.release),
+        16,
+        CONTENT_WIDTH - 4,
+    ));
+    host.extend(card_field(
+        "Architecture",
+        &or_unknown(&snap.kernel.architecture),
+        16,
+        CONTENT_WIDTH - 4,
+    ));
+    host.extend(card_field(
+        "Hostname",
+        &or_unknown(&snap.kernel.hostname),
+        16,
+        CONTENT_WIDTH - 4,
+    ));
     print_card("Host", CONTENT_WIDTH, &host);
 
     println!();
     let mut platform = Vec::new();
-    platform.extend(card_field("Systemd", &bool_value(snap.systemd), 16, CONTENT_WIDTH - 4));
-    platform.extend(card_field("Package manager", &or_unknown(&snap.package_manager), 16, CONTENT_WIDTH - 4));
-    platform.extend(card_field("SSH server", &yes_no_state(snap.ssh.server_installed), 16, CONTENT_WIDTH - 4));
+    platform.extend(card_field(
+        "Systemd",
+        &bool_value(snap.systemd),
+        16,
+        CONTENT_WIDTH - 4,
+    ));
+    platform.extend(card_field(
+        "Package manager",
+        &or_unknown(&snap.package_manager),
+        16,
+        CONTENT_WIDTH - 4,
+    ));
+    platform.extend(card_field(
+        "SSH server",
+        &yes_no_state(snap.ssh.server_installed),
+        16,
+        CONTENT_WIDTH - 4,
+    ));
     print_card("Platform", CONTENT_WIDTH, &platform);
 
     println!();
     let mut controls = Vec::new();
-    controls.extend(card_field("Firewall", &firewall_display(&snap.firewall), 16, CONTENT_WIDTH - 4));
-    controls.extend(card_field("SELinux", &mac_display(&snap.mac.selinux), 16, CONTENT_WIDTH - 4));
-    controls.extend(card_field("AppArmor", &mac_display(&snap.mac.apparmor), 16, CONTENT_WIDTH - 4));
+    controls.extend(card_field(
+        "Firewall",
+        &firewall_display(&snap.firewall),
+        16,
+        CONTENT_WIDTH - 4,
+    ));
+    controls.extend(card_field(
+        "SELinux",
+        &mac_display(&snap.mac.selinux),
+        16,
+        CONTENT_WIDTH - 4,
+    ));
+    controls.extend(card_field(
+        "AppArmor",
+        &mac_display(&snap.mac.apparmor),
+        16,
+        CONTENT_WIDTH - 4,
+    ));
     print_card("Security controls", CONTENT_WIDTH, &controls);
 }
 
 fn firewall_display(f: &FirewallInfo) -> String {
     match f.state.as_str() {
-        "active" => format!(
-            "{} {} {}",
-            f.backend,
-            SEPARATOR.s("·"),
-            SUCCESS.s("active")
-        ),
+        "active" => format!("{} {} {}", f.backend, SEPARATOR.s("·"), SUCCESS.s("active")),
         "inactive" => format!(
             "{} {} {}",
             f.backend,
@@ -176,9 +226,11 @@ fn firewall_display(f: &FirewallInfo) -> String {
 
 fn mac_display(state: &str) -> String {
     match state.trim().to_lowercase().as_str() {
-        "enforcing" => SUCCESS.s("enforcing"),
+        "enforcing" | "enabled" => SUCCESS.s(state.trim().to_lowercase().as_str()),
         "permissive" => WARNING.s("permissive"),
         "disabled" => FAILURE.s("disabled"),
+        "unavailable" => DIM.s("unavailable"),
+        "unknown" => WARNING.s("unknown"),
         _ => or_unknown(state),
     }
 }
@@ -214,9 +266,11 @@ pub fn audit(report: &AuditReport, version: &str) {
             "   {} {}   {}",
             TITLE.s(&format!("{:>3}", report.score)),
             DIM.s("/ 100"),
-            score_style(report.score).s(score_label(report.score))
+            score_style_with_coverage(report.score, &report.coverage)
+                .s(score_label_with_coverage(report.score, &report.coverage))
         ),
         format!("   {}", score_bar(report.score, 58)),
+        format!("   {}", DIM.s(&coverage_summary(&report.coverage))),
         String::new(),
         format!(
             "   {} {}   {} {}",
@@ -269,16 +323,16 @@ pub fn audit(report: &AuditReport, version: &str) {
 fn category_bar(cat: &CategorySummary, bar_width: usize, width: usize) -> String {
     let name = titleize(&cat.category);
     let s = &cat.summary;
-    let _total: i64 = s.pass + s.fail + s.warn + s.not_applicable + s.unsupported + s.error + s.skipped;
+    let _total: i64 =
+        s.pass + s.fail + s.warn + s.not_applicable + s.unsupported + s.error + s.skipped;
 
-    let stat;
-    if s.fail > 0 {
-        stat = FAILURE.s(&format!("{} fail", s.fail));
+    let stat = if s.fail > 0 {
+        FAILURE.s(&format!("{} fail", s.fail))
     } else if s.warn > 0 {
-        stat = WARNING.s(&format!("{} warn", s.warn));
+        WARNING.s(&format!("{} warn", s.warn))
     } else {
-        stat = SUCCESS.s(&format!("{} pass", s.pass));
-    }
+        SUCCESS.s(&format!("{} pass", s.pass))
+    };
 
     let mut line = format!(
         "{} {}  {}",
@@ -359,7 +413,7 @@ fn non_passing(results: &[CheckResult]) -> Vec<CheckResult> {
 pub fn titleize(s: &str) -> String {
     let lower = s.to_lowercase();
     let words: Vec<&str> = lower
-        .split(|c| c == '-' || c == '_' || c == ' ')
+        .split(['-', '_', ' '])
         .filter(|w| !w.is_empty())
         .collect();
     let mut out: Vec<String> = Vec::new();
@@ -450,17 +504,28 @@ fn print_plan_item(n: usize, item: &PlanItem) {
         DIM.s("lockout"),
         risk_display(&item.check.lockout_risk),
         DIM.s("confirmation"),
-        bool_label(
-            item.confirmation_required,
-            "required",
-            "not required"
-        )
+        bool_label(item.confirmation_required, "required", "not required")
     ));
     lines.push(String::new());
-    lines.extend(card_field("Current", &or_unknown(&item.check.current), 12, cw));
-    lines.extend(card_field("Desired", &or_unknown(&item.check.expected), 12, cw));
+    lines.extend(card_field(
+        "Current",
+        &or_unknown(&item.check.current),
+        12,
+        cw,
+    ));
+    lines.extend(card_field(
+        "Desired",
+        &or_unknown(&item.check.expected),
+        12,
+        cw,
+    ));
     lines.extend(card_field("Backup", &is_yes(item.backup_required), 12, cw));
-    lines.extend(card_field("Rollback", &yes_no_label(item.rollback_available), 12, cw));
+    lines.extend(card_field(
+        "Rollback",
+        &yes_no_label(item.rollback_available),
+        12,
+        cw,
+    ));
 
     if !item.affected_files.is_empty() {
         lines.push(String::new());
@@ -480,10 +545,16 @@ fn print_plan_item(n: usize, item: &PlanItem) {
     lines.push(String::new());
     lines.push(LABEL.s("Planned actions"));
     if item.actions.is_empty() {
-        lines.push(format!("  {}", FAILURE.s("no remediation actions available")));
+        lines.push(format!(
+            "  {}",
+            FAILURE.s("no remediation actions available")
+        ));
     }
     for action in &item.actions {
-        for (i, part) in wrap(&action.description, CONTENT_WIDTH - 10).iter().enumerate() {
+        for (i, part) in wrap(&action.description, CONTENT_WIDTH - 10)
+            .iter()
+            .enumerate()
+        {
             if i == 0 {
                 lines.push(format!("  {} {}", INFO.s("→"), part));
             } else {
@@ -527,7 +598,12 @@ pub fn transaction(tx: &Transaction) {
     head.extend(card_field("Role", &or_unknown(&tx.role), 12, cw));
     head.extend(card_field("Started", &format_time(&tx.started_at), 12, cw));
     if tx.completed_at != zero_time() {
-        head.extend(card_field("Completed", &format_time(&tx.completed_at), 12, cw));
+        head.extend(card_field(
+            "Completed",
+            &format_time(&tx.completed_at),
+            12,
+            cw,
+        ));
     }
     head.extend(card_field(
         "Mode",

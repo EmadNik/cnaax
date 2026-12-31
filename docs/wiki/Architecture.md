@@ -1,142 +1,203 @@
-<p align="center">
-  <a href="index.html">
-    <img src="assets/cnaax-logo.png" alt="CNAAX — Security Audit &amp; Hardening" width="420">
-  </a>
-</p>
-
-<p align="center">
-  <strong>CNAAX Wiki</strong> ·
-  <a href="index.html">Home</a> ·
-  <a href="fa/Architecture.md" lang="fa" dir="rtl">فارسی</a>
-</p>
-
----
-
 # Architecture
 
-CNAAX is organized in strictly separated layers. Higher layers make no
-security decisions; the engine owns the rule lifecycle. The CLI parses input
-and prints output, the application orchestrates, and the engine evaluates,
-plans, mutates, verifies, and rolls back.
+CNAAX is a layered security engine. Higher layers interpret intent and
+present results; they do not decide whether a change is safe. The engine owns
+the rule lifecycle from observation through rollback, and every privileged
+mutation passes through it.
+
+CNAAX is a coined project name, not an acronym; it has no required expansion.
+
+## Layered design
 
 ```text
-CLI (cmd/cnaax)              parsing, usage, exit codes — no policy
+CLI (src/main.rs)            parse input, dispatch commands, print results
  ↓
-Application (internal/app)   orchestration: load, select, confirm, print
+Application (src/app.rs)     load data, select rules, confirm, lock, report
  ↓
-Engine (internal/engine)     evaluation, planning, backup, apply, verify, rollback
+Engine (src/engine.rs)       evaluate, plan, back up, apply, verify, roll back
  ↓
-System abstraction           internal/fsutil, internal/run
+System abstraction           src/fsutil.rs, src/run.rs, src/sysinfo.rs
  ↓
 Linux                        files, sysctl, systemd, sshd
 ```
 
-> **Design rule:** the CLI never decides whether a change is safe. It asks the
-> engine for a plan and prints it. Safety policy lives in one place.
+> **Design rule:** the command line never decides whether a change is safe.
+> It asks the engine for a plan and prints it. Safety policy lives in one
+> place.
 
-## Core packages
+This separation is deliberate. A security tool that embeds policy in its
+output layer eventually develops inconsistent policy. CNAAX keeps evaluation,
+risk classification, safe-mode filtering, confirmation, and rollback in the
+same crate so they can be reviewed together.
 
-| Package | Responsibility |
-|---------|----------------|
-| `cmd/cnaax` | CLI entrypoint: flags, command dispatch, usage text, default directories |
-| `internal/app` | Command orchestration, locking, safety filter, report building and printing |
-| `internal/engine` | Rule evaluation, applicability, planning, backups, remediation, verification, rollback, transactions |
-| `internal/model` | Shared structured types: rules, profiles, snapshots, results, transactions; canonical role/severity/risk enums |
-| `internal/rules` | YAML rule loading from a directory tree |
-| `internal/policy` | Profile loading, cycle-safe inheritance resolution |
-| `internal/sysinfo` | System discovery: OS release, kernel, packages, services, users, firewall, SSH, MAC, mounts |
-| `internal/fsutil` | Filesystem interface with atomic writes |
-| `internal/run` | Command execution interface (real runner with timeout + fake for tests) |
-| `internal/version` | Single source of truth for the version string |
+## Core modules
+
+CNAAX is a single Rust crate built with Cargo.
+
+| Module | Responsibility |
+|--------|----------------|
+| `src/main.rs` | Entrypoint, flag parsing, command dispatch, usage text, default directory resolution. |
+| `src/app.rs` | Orchestration: data loading, profile selection, safety filter, confirmations, locking, report assembly, exit-code decisions, terminal output. |
+| `src/engine.rs` | Rule evaluation, applicability checks, planning, backups, typed actions, verification, rollback, transaction persistence. |
+| `src/model.rs` | Shared types and canonical enumerations for rules, profiles, snapshots, results, coverage, plans, and transactions. |
+| `src/rules.rs` | Recursive YAML rule loading and validation. |
+| `src/policy.rs` | Profile loading and cycle-safe inheritance resolution. |
+| `src/sysinfo.rs` | System discovery: OS, kernel, systemd, package manager, services, users, ports, firewall, SSH, SELinux/AppArmor, filesystems. |
+| `src/fsutil.rs` | Filesystem abstraction with atomic writes (`tempfile` + `rename`) and explicit mode preservation. |
+| `src/run.rs` | Command execution interface with timeouts; a fake runner is used in tests. |
+| `src/ui/` | Terminal theming and human-readable rendering. |
+| `src/tui/` | Read-only interactive dashboard. |
+| `src/version.rs` | Single source of truth for the version string. |
+| `src/util.rs` | Small shared helpers. |
 
 ## Evaluation pipeline
 
-For every selected rule the engine evaluates, in order:
+For each selected rule, the engine evaluates in a fixed order. The order
+matters: a rule that does not apply to the platform should not produce a
+security finding, and a rule excluded by role should not be remediated.
 
-1. **Platform support** — rule `supported_platforms` matched against
-   `os-release` `ID` and `ID_LIKE`. No match → `UNSUPPORTED`.
-2. **Role applicability** — rule `role_constraints.allowed` / `.excluded`
-   matched against the selected role. No match → `NOT_APPLICABLE`.
-3. **Requirements** — rule `requires` entries (`openssh-server`, `systemd`)
-   checked against the system snapshot. Unmet → `NOT_APPLICABLE`.
-4. **Check handler** — runs the rule's `check.handler` and produces a
-   `CheckResult` with status and observed/expected values.
+1. **Platform support.** `supported_platforms` is matched against
+   `os-release` `ID` and `ID_LIKE`. No match produces `UNSUPPORTED`.
+2. **Role applicability.** `role_constraints.allowed` and `.excluded` are
+   matched against the selected server role. A mismatch produces
+   `NOT_APPLICABLE`.
+3. **Requirements.** Entries in `requires` are checked against the system
+   snapshot. Unmet requirements produce `NOT_APPLICABLE`.
+4. **Check handler.** The rule's `check.handler` observes the system and
+   returns a status with current and expected values.
 
-The resulting statuses are:
+The resulting status vocabulary is shared by the CLI, the TUI, and JSON:
 
 | Status | Meaning |
 |--------|---------|
-| `PASS` | The observed state satisfies the rule. |
-| `FAIL` | The observed state violates the rule. |
-| `WARN` | A weaker or conditional violation, or a partial observation. |
-| `NOT_APPLICABLE` | The rule does not apply to this role or lacks a requirement. |
-| `UNSUPPORTED` | The platform or a required facility is unavailable. |
-| `ERROR` | The check itself failed (unreadable data, command error). |
-| `SKIPPED` | Evaluation was deliberately skipped (for example dry-run markers). |
+| `PASS` | The observed state satisfies the control. |
+| `FAIL` | The observed state violates the control. |
+| `WARN` | A partial or conditional violation that warrants review. |
+| `NOT_APPLICABLE` | The role, platform, or a requirement excludes the control. |
+| `UNSUPPORTED` | A required facility is unavailable or the observation cannot be made. |
+| `ERROR` | The check itself failed, for example because data was unreadable. |
+| `SKIPPED` | Evaluation was deliberately not performed. |
 
-Every status is visible in human output and JSON. None is silently converted
-into a pass.
+No status is silently converted into a pass. A `NOT_APPLICABLE` control is
+visible in the report with a reason, and it contributes no score penalty.
+
+## Coverage and rating
+
+The numeric score and evaluation coverage are separate facts. `PASS`, `FAIL`,
+and `WARN` count as evaluated controls; `NOT_APPLICABLE`, `UNSUPPORTED`,
+`ERROR`, and `SKIPPED` are reported in coverage but do not count as failed
+evaluations.
+
+`AuditReport` carries a serialized `coverage` object (`total`, `evaluated`,
+`percent`, and per-status counts) and a `grade` string. Human output, TUI, and
+JSON all derive the grade from the same shared helper. A partial-coverage
+result is labelled with `(PARTIAL)`: for example, a high score with only half
+the selected controls evaluated reports `GOOD (PARTIAL)`, never `EXCELLENT`.
+If no controls were evaluated, the grade is `NO EVALUATED CONTROLS`, not a
+falsely confident rating.
 
 ## Planning pipeline
 
-`plan` / `apply` evaluate every selected rule, keep only `FAIL`/`WARN`
-results, and ask the engine to build a `PlanItem`:
+`plan` and `apply` evaluate the selected rules and retain only `FAIL` and
+`WARN` results. For each retained result the engine builds a `PlanItem`
+containing:
 
-- actions (typed, parameterized operations — never shell strings)
-- affected files and services
-- rollback availability
-- confirmation requirements and warnings
-- impact and risk metadata carried from the rule
+- typed actions with explicit parameters;
+- affected files and services;
+- backup and rollback availability;
+- confirmation requirements and warnings;
+- severity, change risk, lockout risk, and impact metadata from the rule.
 
-`plan` prints these items. `apply` (after the safety filter and
-confirmations) executes them inside a transaction.
+The plan is data, not a shell script. `plan` prints the items. `apply`
+performs safe-mode filtering and confirmation, then executes approved items
+inside a transaction. Safe mode is applied in the same ordering as the real
+apply, so `apply --safe --dry-run` previews exactly what `apply --safe` would
+consider.
 
 ## Apply pipeline
 
-1. A lock is acquired (`cnaax.lock` in the state directory; stale locks from
-   dead processes are detected and recovered).
-2. A transaction directory is created under `<state>/transactions/<id>`.
-3. Per item: existing target files are backed up (content + mode + uid + gid
-   + SHA-256); files that do not exist yet are registered as created.
-4. Actions execute. On failure or on failed post-verify, the item's backups
-   are restored (and created files removed) immediately.
-5. Verification re-runs the rule's check handler.
-6. The transaction JSON is saved after every item, so even a crash leaves a
-   readable record and rollable backups.
+1. A lock is acquired in the state directory (`cnaax.lock`, `O_EXCL`, mode
+   `0600`, containing the PID). A lock held by a dead process is recovered.
+2. The plan is rebuilt and, with `--safe`, reduced to items accepted by the
+   central safety filter.
+3. For each item, every existing target file is backed up with content, mode,
+   uid, gid, and SHA-256. Paths that do not exist yet are recorded as created.
+4. Typed actions execute. On action failure the item's backups are restored
+   and created files are removed immediately.
+5. The rule's check handler runs again as verification. A failed verification
+   triggers the same item-level rollback.
+6. The transaction JSON is saved after every item. A crash leaves a readable
+   record and usable backups.
+7. An item that cannot be applied or verified is rolled back immediately. A
+   cleanly restored item is recorded as `ROLLBACK_COMPLETED` and the run
+   continues; `ERROR`, `FAILED`, or `ROLLBACK_FAILED` stops the run and marks
+   the transaction `FAILED`.
+
+`apply --dry-run` builds and prints the plan without creating transaction
+state.
 
 ## Data flow
 
 ```text
-rules/*.yaml ──┐
-profiles/*.yaml ├─▶ loader/validation ─▶ selected rules
-system snapshot ┘                              │
-                                               ▼
-                                   evaluation (statuses)
-                                               │
-                                  FAIL/WARN ──▶ plan items
-                                               │
-                         safety filter + confirmations
-                                               │
-                                               ▼
-                                  transaction (backup → apply → verify)
-                                               │
-                                               ▼
-                                       history / rollback
+rules/*.yaml ─────────────┐
+profiles/*.yaml ──────────┼──▶ validation ──▶ selected rules
+system snapshot ──────────┘                         │
+                                                   ▼
+                                        evaluation (statuses)
+                                                   │
+                                      FAIL / WARN ──▶ plan items
+                                                   │
+                                  safety filter + confirmations
+                                                   │
+                                                   ▼
+                                transaction: backup → apply → verify
+                                                   │
+                                                   ▼
+                                          history / rollback
 ```
 
 ## Design constraints
 
-- No shell interpolation; explicit command argument boundaries.
-- Atomic writes (`tempfile + rename`) through `fsutil.FS`.
-- Backup before every mutation; verify after; rollback on failure.
-- Failure behavior is conservative and explicit.
-- The CLI never makes security decisions.
-- Rule data is validated at load time; malformed rules are rejected rather
-  than partially interpreted.
+- **No shell interpolation.** Handlers call executables with explicit
+  argument slices; rules cannot inject shell syntax.
+- **Atomic writes.** File mutations use a temporary file in the target
+  directory followed by `rename`, so readers never observe a partial write.
+- **Explicit modes.** Atomic writes and backups apply their intended modes
+  explicitly rather than depending on the process umask.
+- **Backup before mutation.** Existing files are copied before any action,
+  and their metadata is recorded.
+- **Verification after mutation.** A change is not considered successful
+  until the rule's check passes.
+- **Immediate rollback on failure.** An item that fails to apply or verify is
+  restored before the engine continues or aborts.
+- **Validation at load time.** Malformed rules are rejected instead of being
+  partially interpreted.
+- **Explicit failure.** Missing profiles, unknown rule references, unknown
+  roles, unreadable data, and unsupported handlers produce errors, not
+  silent defaults.
+
+## Trust boundary and limitations
+
+CNAAX assumes a trusted local operator on a Linux host of unknown posture. It
+is designed to reduce accidental lockout, partial writes, stale locks,
+unverifiable changes, and dishonest reporting. It does not protect against a
+malicious root user, a compromised build toolchain, or an operator who edits
+rule files to remove controls. Those are outside its trust boundary.
+
+CNAAX is not a remote management system, an endpoint agent, an intrusion
+detection system, or a compliance certification. It evaluates the controls it
+is given, on the host where it runs. Its catalog is intentionally small:
+twelve controls in 1.3.5, focused on permissions, SSH, systemd, forwarding, and
+firewall detection. It is not a full CIS/STIG benchmark, does not mutate
+firewall or package state, and audits rather than enforces every available
+security setting. Unprivileged runs have reduced observation fidelity and say
+so in the result details. See [Roadmap](Roadmap.md) for prioritized coverage
+that may follow in later releases.
 
 ## See also
 
-- [CLI Reference](CLI-Reference.md) — commands, flags, JSON, exit codes
-- [Rules & Handlers](Rules-and-Handlers.md) — the rule schema and handlers
-- [Transactions & Rollback](Transactions-and-Rollback.md) — what apply records
-- [Safety Model](Safety-Model.md) — why the engine refuses some changes
+- [Rules & Handlers](Rules-and-Handlers.md) — the rule language and handler behavior
+- [Safety Model](Safety-Model.md) — the decisions the engine will not make
+- [Transactions & Rollback](Transactions-and-Rollback.md) — mutation records and recovery
+- [CLI Reference](CLI-Reference.md) — commands, flags, and output shapes
+- [Roadmap](Roadmap.md) — prioritized future coverage

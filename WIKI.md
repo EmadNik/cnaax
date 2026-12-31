@@ -1,105 +1,142 @@
 <p align="center">
   <a href="docs/wiki/index.html">
-    <img src="docs/wiki/assets/cnaax-logo.png" alt="CNAAX — Security Audit &amp; Hardening" width="420">
+    <img src="docs/wiki/assets/cnaax-logo.png" alt="CNAAX — Linux Security Audit &amp; Hardening" width="420">
   </a>
 </p>
 
 <p align="center">
-  <strong>CNAAX Wiki</strong> ·
-  <a href="docs/wiki/index.html">Visual wiki (EN / فارسی)</a> ·
-  <a href="docs/wiki/Architecture.md">English</a> ·
-  <a href="docs/wiki/fa/Architecture.md" lang="fa" dir="rtl">فارسی</a>
+  <strong>CNAAX Documentation</strong> ·
+  <a href="docs/wiki/index.html">Documentation hub</a> ·
+  <a href="README.md">README</a> ·
+  <a href="LICENSE">License</a>
 </p>
 
 ---
 
-# CNAAX WIKI
+# CNAAX Documentation
 
-CNAAX **1.2** is a Linux security auditing and hardening foundation.
-
-It is a structured, data-driven security engine — not a loose collection of
-shell commands. CNAAX audits a system against YAML-defined rules, groups rules
-into inheritable profiles, filters them through server roles, plans
-remediations with explicit safety metadata, applies a small set of controlled
+CNAAX **1.3.5** is a Linux security audit and hardening engine. It evaluates a
+host against versioned YAML controls, resolves role-aware profiles, plans
+remediations with explicit safety metadata, applies a narrow set of guarded
 changes with backups and verification, and records transactions that can be
 rolled back.
 
+CNAAX is a coined project name, not an acronym, and has no required expansion.
+
 **CNAAX does not claim that a system is secure.** It reports whether selected
-controls passed, failed, were unsupported, or were not applicable.
+controls passed, failed, warned, were unsupported, were not applicable,
+errored, or were skipped, together with coverage and a grade. Partial coverage
+is marked `(PARTIAL)` and never reports `EXCELLENT`.
 
-> **Bilingual documentation.** Every topic has a complete English page and a
-> complete Persian (`فارسی`) page. The visual hub at
-> [`docs/wiki/index.html`](docs/wiki/index.html) includes a language toggle,
-> a cream/night theme toggle, and the Shield-X logotype.
+Every topic below has a complete English page and a complete Persian
+(`فارسی`) page. The documentation is generated as static HTML from Markdown
+sources and is intended to be read in a browser at
+[`docs/wiki/index.html`](docs/wiki/index.html).
 
-## Pages
+## Topic index
 
-| # | English | فارسی |
-|---|---------|-------|
-| 01 | [Architecture](docs/wiki/Architecture.md) | [معماری](docs/wiki/fa/Architecture.md) |
-| 02 | [Install & Build](docs/wiki/Install-and-Build.md) | [نصب و ساخت](docs/wiki/fa/Install-and-Build.md) |
-| 03 | [CLI Reference](docs/wiki/CLI-Reference.md) | [مرجع خط فرمان](docs/wiki/fa/CLI-Reference.md) |
-| 04 | [Rules & Handlers](docs/wiki/Rules-and-Handlers.md) | [قواعد و هندلرها](docs/wiki/fa/Rules-and-Handlers.md) |
-| 05 | [Rule Catalog](docs/wiki/Rule-Catalog.md) | [فهرست قواعد](docs/wiki/fa/Rule-Catalog.md) |
-| 06 | [Profiles](docs/wiki/Profiles.md) | [پروفایل‌ها](docs/wiki/fa/Profiles.md) |
-| 07 | [Server Roles](docs/wiki/Server-Roles.md) | [نقش‌های سرور](docs/wiki/fa/Server-Roles.md) |
-| 08 | [Safety Model](docs/wiki/Safety-Model.md) | [مدل ایمنی](docs/wiki/fa/Safety-Model.md) |
-| 09 | [Transactions & Rollback](docs/wiki/Transactions-and-Rollback.md) | [تراکنش‌ها و بازگردانی](docs/wiki/fa/Transactions-and-Rollback.md) |
-| 10 | [Troubleshooting](docs/wiki/Troubleshooting.md) | [عیب‌یابی](docs/wiki/fa/Troubleshooting.md) |
-| 11 | [Development](docs/wiki/Development.md) | [توسعه](docs/wiki/fa/Development.md) |
-| 12 | [FAQ](docs/wiki/FAQ.md) | [پرسش‌های متداول](docs/wiki/fa/FAQ.md) |
-| 13 | [Glossary](docs/wiki/Glossary.md) | [واژه‌نامه](docs/wiki/fa/Glossary.md) |
+| # | Topic | English | فارسی |
+|---|-------|---------|-------|
+| 01 | Architecture | [Architecture](docs/wiki/architecture.html) | [معماری](docs/wiki/fa/architecture.html) |
+| 02 | Install & Build | [Install & Build](docs/wiki/install-and-build.html) | [نصب و ساخت](docs/wiki/fa/install-and-build.html) |
+| 03 | CLI Reference | [CLI Reference](docs/wiki/cli-reference.html) | [مرجع خط فرمان](docs/wiki/fa/cli-reference.html) |
+| 04 | Rules & Handlers | [Rules & Handlers](docs/wiki/rules-and-handlers.html) | [قواعد و هندلرها](docs/wiki/fa/rules-and-handlers.html) |
+| 05 | Rule Catalog | [Rule Catalog](docs/wiki/rule-catalog.html) | [فهرست قواعد](docs/wiki/fa/rule-catalog.html) |
+| 06 | Profiles | [Profiles](docs/wiki/profiles.html) | [پروفایل‌ها](docs/wiki/fa/profiles.html) |
+| 07 | Server Roles | [Server Roles](docs/wiki/server-roles.html) | [نقش‌های سرور](docs/wiki/fa/server-roles.html) |
+| 08 | Safety Model | [Safety Model](docs/wiki/safety-model.html) | [مدل ایمنی](docs/wiki/fa/safety-model.html) |
+| 09 | Transactions & Rollback | [Transactions & Rollback](docs/wiki/transactions-and-rollback.html) | [تراکنش‌ها و بازگردانی](docs/wiki/fa/transactions-and-rollback.html) |
+| 10 | Troubleshooting | [Troubleshooting](docs/wiki/troubleshooting.html) | [عیب‌یابی](docs/wiki/fa/troubleshooting.html) |
+| 11 | Development | [Development](docs/wiki/development.html) | [توسعه](docs/wiki/fa/development.html) |
+| 12 | FAQ | [FAQ](docs/wiki/faq.html) | [پرسش‌های متداول](docs/wiki/fa/faq.html) |
+| 13 | Roadmap | [Roadmap](docs/wiki/roadmap.html) | [نقشه راه](docs/wiki/fa/roadmap.html) |
+| 14 | Glossary | [Glossary](docs/wiki/glossary.html) | [واژه‌نامه](docs/wiki/fa/glossary.html) |
+| 15 | Licensing | [Licensing](docs/wiki/licensing.html) | [مجوز](docs/wiki/fa/licensing.html) |
 
 ## Quick start
 
 ```sh
-# Build (Go 1.24+)
-./scripts/install.sh          # system or user install, builds + verifies
-# or
+# Build (Rust stable + Cargo, locked dependencies)
 make build
 
-# Audit
-./bin/cnaax tui                   # interactive dashboard (Tab to switch views, ? for help)
+# Read-only audit (no root required)
+./bin/cnaax tui                   # interactive dashboard, ? for help
 ./bin/cnaax detect
-./bin/cnaax audit --profile standard --role web-server
-./bin/cnaax audit --profile strict --json
+./bin/cnaax audit --profile standard --role generic-server
+./bin/cnaax audit --profile strict --role generic-server --json
+./bin/cnaax audit --profile standard --role generic-server --fail-on high
+./bin/cnaax plan --profile standard --role generic-server --dry-run
 
-# Harden (root)
-sudo ./bin/cnaax plan --profile strict --dry-run
+# Harden (root; review first; dry-run creates no state)
+sudo ./bin/cnaax apply --profile standard --safe --dry-run
 sudo ./bin/cnaax apply --profile standard --safe
 
-# Undo
+# Inspect and recover
 sudo ./bin/cnaax history
 sudo ./bin/cnaax show <transaction-id>
 sudo ./bin/cnaax rollback <transaction-id>
 
-# Remove
-./scripts/uninstall.sh            # keeps transaction state for rollback
-./scripts/uninstall.sh --purge    # remove state too (confirmation required)
+# Install and remove
+sudo make install
+sudo make uninstall               # keep transaction state for rollback
+sudo make uninstall-purge         # remove state too (confirmation required)
+
+# Or build prebuilt release packages (tar.gz, .deb, .rpm; no Cargo needed to install)
+scripts/package-release.sh
+(cd dist && sha256sum -c SHA256SUMS)
+sudo apt install ./dist/cnaax_1.3.5-1_amd64.deb   # Debian/Ubuntu
+sudo dnf install ./dist/cnaax-1.3.5-1.x86_64.rpm  # Fedora/Rocky/RHEL
 ```
+See [Install & Build](docs/wiki/install-and-build.html) and
+[`docs/release/INSTALL.md`](docs/release/INSTALL.md) for release package
+verification, native package and bundle installation, upgrade, rollback, and
+uninstall.
 
 ## Design principles
 
-- **Data-driven**: rules, profiles, and role constraints are YAML, editable
-  without touching Go code.
-- **Explicit over silent**: unsupported platforms, inapplicable findings, and
-  rollback failures are reported, never hidden.
-- **Restrictive by default**: permission remediation only removes access; it
+- **Data-driven:** rules, profiles, and role constraints are YAML and can be
+  extended without recompiling the engine.
+- **Explicit over silent:** unsupported platforms, inapplicable findings,
+  partial coverage, and rollback failures are reported, never hidden.
+- **Narrow scope:** 12 controls in 1.3.5; no package changes, firewall rewrites,
+  user deletion, arbitrary shell execution, daemon, or remote control plane.
+  Unprivileged audits report reduced observation fidelity.
+- **Restrictive by default:** permission remediation only removes access; it
   never widens permissions.
-- **Backup → apply → verify → rollback**: every remediation is verified by
-  re-running its check; failures automatically restore backups.
-- **No shell interpolation**: external commands are executed with fixed
+- **Backup → apply → verify → rollback:** every remediation is verified by
+  re-running its check; failures restore the item's backups immediately.
+- **No shell interpolation:** external commands are executed with fixed
   argument boundaries.
+- **Local by design:** no daemon, no remote control plane, and no network
+  calls at runtime. The trust boundary is a trusted local operator; a malicious
+  root user or compromised toolchain is outside it.
+- **Opt-in automation:** audit exits 0 by default; `--exit-code` and
+  `--fail-on` opt into non-zero exit for findings, with `--fail-on` winning if
+  both are supplied.
 
-## Visual identity
+## Editing the documentation
 
-The documentation uses two colours and only two colours:
+The generated HTML is not edited by hand. The sources are the Markdown files
+in [`docs/wiki/`](docs/wiki) and [`docs/wiki/fa/`](docs/wiki/fa). To rebuild
+the site and search index:
 
-| Token | Hex | Use |
-|-------|-----|-----|
-| Black | `#080808` | Ink, night background, primary controls |
-| Cream | `#FAF0DF` | Paper, day background, inverted text |
+```sh
+pip install markdown
+python3 docs/wiki/build.py
+```
 
-The Shield-X logotype is used at its native 1254 × 313 aspect ratio; every
-display size preserves that ratio. See
-[`docs/wiki/index.html`](docs/wiki/index.html) for the visual system.
+The build reads the page manifest in `docs/wiki/build.py`, renders both
+language trees, rewrites cross-page links, generates the landing pages, and
+regenerates `docs/wiki/assets/search-index.js`. Add or rename a page in the
+manifest so navigation, pagination, and search remain consistent. See
+[Development](docs/wiki/development.html) for the full workflow.
+
+## Licensing
+
+CNAAX is source-available under the **CNAAX Source License (CSL) 1.0 —
+Draft**. Non-commercial use, modification, and distribution are permitted
+under the license terms. Commercial use requires prior written authorization
+from the copyright holder.
+
+The authoritative terms are in [`LICENSE`](LICENSE). The operational guide is
+[Licensing](docs/wiki/licensing.html). The license text governs in all cases.

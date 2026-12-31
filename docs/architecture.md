@@ -1,6 +1,6 @@
 # CNAAX Architecture
 
-CNAAX is separated into layers:
+CNAAX is a coined project name, not an acronym. CNAAX is separated into layers:
 
 ```text
 UI
@@ -26,17 +26,24 @@ The engine owns:
 - verification
 - rollback
 
-## Core packages
+## Core modules
 
-- `cmd/cnaax`: CLI entrypoint
-- `internal/app`: command orchestration
-- `internal/engine`: rule lifecycle and transaction engine
-- `internal/model`: shared structured types
-- `internal/rules`: YAML rule loading
-- `internal/policy`: profile loading and resolution
-- `internal/sysinfo`: system discovery
-- `internal/fsutil`: filesystem abstraction
-- `internal/run`: command execution abstraction
+- `src/main.rs`: CLI entrypoint, flag parsing, dispatch
+- `src/app.rs`: command orchestration, safety filter, reporting, locking
+- `src/engine.rs`: rule lifecycle and transaction engine
+- `src/model.rs`: shared structured types
+- `src/rules.rs`: YAML rule loading
+- `src/policy.rs`: profile loading and resolution
+- `src/sysinfo.rs`: system discovery
+- `src/fsutil.rs`: filesystem abstraction
+- `src/run.rs`: command execution abstraction
+- `src/ui/` and `src/tui/`: terminal rendering and read-only dashboard
+- `src/version.rs`: version string
+- `src/ui/` and `src/tui/` are read-only presentation layers; no layer above
+  the engine makes safety decisions.
+
+See the visual documentation in [`docs/wiki/Architecture.md`](wiki/Architecture.md)
+for the full evaluation, planning, apply, and trust-boundary details.
 
 ## Design constraints
 

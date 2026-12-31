@@ -79,21 +79,28 @@ impl App {
         for rule in loaded {
             rule.validate()?;
             if seen.contains(&rule.id) {
-                return Err(format!("duplicate rule ID {}", crate::util::go_quote(&rule.id)));
+                return Err(format!(
+                    "duplicate rule ID {}",
+                    crate::util::go_quote(&rule.id)
+                ));
             }
             seen.insert(rule.id.clone());
             if !self.engine.known_check_handler(&rule.check.handler) {
                 return Err(format!(
                     "rule {} uses unknown check handler {}",
-                    rule.id, crate::util::go_quote(&rule.check.handler)
+                    rule.id,
+                    crate::util::go_quote(&rule.check.handler)
                 ));
             }
             if !rule.remediation.handler.trim().is_empty()
-                && !self.engine.known_remediation_handler(&rule.remediation.handler)
+                && !self
+                    .engine
+                    .known_remediation_handler(&rule.remediation.handler)
             {
                 return Err(format!(
                     "rule {} uses unknown remediation handler {}",
-                    rule.id, crate::util::go_quote(&rule.remediation.handler)
+                    rule.id,
+                    crate::util::go_quote(&rule.remediation.handler)
                 ));
             }
             out.push(rule);
@@ -152,10 +159,15 @@ impl App {
 
     pub fn audit(&self) -> Result<(), String> {
         let report = self.compute_audit()?;
+        self.render_audit(&report)
+    }
+
+    /// Render a computed audit report using the configured output mode.
+    pub fn render_audit(&self, report: &AuditReport) -> Result<(), String> {
         if self.cfg.json {
-            return print_json(&report);
+            return print_json(report);
         }
-        ui::audit(&report, version::HUMAN);
+        ui::audit(report, version::HUMAN);
         Ok(())
     }
 
@@ -242,13 +254,17 @@ impl App {
     fn apply_locked(&self) -> Result<(), String> {
         let (mut items, snap) = self.plan_items()?;
 
+        // Safe mode is a filtering policy, not just an execution-time check:
+        // previewing a dry run must show exactly the set that apply --safe
+        // would consider. Plain plan (and plain apply --dry-run) semantics
+        // remain unchanged when --safe is not given.
+        if self.cfg.safe {
+            items = filter_safe(&items);
+        }
+
         if self.cfg.dry_run {
             ui::plan(&items, true);
             return Ok(());
-        }
-
-        if self.cfg.safe {
-            items = filter_safe(&items);
         }
 
         if items.is_empty() {
@@ -298,7 +314,10 @@ impl App {
 
     pub fn rollback(&self, transaction_id: &str) -> Result<(), String> {
         if !valid_transaction_id(transaction_id) {
-            return Err(format!("invalid transaction ID {}", crate::util::go_quote(transaction_id)));
+            return Err(format!(
+                "invalid transaction ID {}",
+                crate::util::go_quote(transaction_id)
+            ));
         }
 
         let lock_path = self.acquire_lock()?;
@@ -325,7 +344,10 @@ impl App {
 
     pub fn show(&self, transaction_id: &str) -> Result<(), String> {
         if !valid_transaction_id(transaction_id) {
-            return Err(format!("invalid transaction ID {}", crate::util::go_quote(transaction_id)));
+            return Err(format!(
+                "invalid transaction ID {}",
+                crate::util::go_quote(transaction_id)
+            ));
         }
         let tx = self.engine.load_transaction(transaction_id)?;
         if self.cfg.json {
@@ -373,12 +395,16 @@ impl App {
             if let Err(e) = policy::resolve_rules(profile, &profiles, &rule_ids) {
                 return Err(format!(
                     "profile {} validation failed: {}",
-                    crate::util::go_quote(&profile.name), e
+                    crate::util::go_quote(&profile.name),
+                    e
                 ));
             }
         }
 
-        ui::validation_ok(&format!("Validated {} profiles", profiles.len()), profiles.len());
+        ui::validation_ok(
+            &format!("Validated {} profiles", profiles.len()),
+            profiles.len(),
+        );
         Ok(())
     }
 
@@ -410,9 +436,7 @@ impl App {
                     }
                     return Err("CNAAX is already performing a privileged transaction".into());
                 }
-                Err(e) => {
-                    return Err(crate::fsutil::path_err("open", &lock_path, e).to_string())
-                }
+                Err(e) => return Err(crate::fsutil::path_err("open", &lock_path, e).to_string()),
             }
         }
         Err(format!("cannot acquire CNAAX lock {}", lock_path))
@@ -438,11 +462,12 @@ fn ensure_state_dir() -> Result<String, String> {
     let base = if unsafe { libc::geteuid() } == 0 {
         "/var/lib/cnaax".to_string()
     } else {
-        match std::env::var("HOME") {
-            Ok(home) if !home.is_empty() => {
-                join_path(&[&home, ".local", "state", "cnaax"])
-            }
-            _ => join_path(&[&std::env::temp_dir().to_string_lossy(), "cnaax"]),
+        match std::env::var("XDG_STATE_HOME") {
+            Ok(v) if !v.is_empty() => join_path(&[&v, "cnaax"]),
+            _ => match std::env::var("HOME") {
+                Ok(home) if !home.is_empty() => join_path(&[&home, ".local", "state", "cnaax"]),
+                _ => join_path(&[&std::env::temp_dir().to_string_lossy(), "cnaax"]),
+            },
         }
     };
 
@@ -517,8 +542,8 @@ pub fn valid_transaction_id(id: &str) -> bool {
     }
     for c in id.chars() {
         let ok = c.is_ascii_digit()
-            || (c >= 'a' && c <= 'z')
-            || (c >= 'A' && c <= 'Z')
+            || c.is_ascii_lowercase()
+            || c.is_ascii_uppercase()
             || c == '.'
             || c == '-'
             || c == '_';
@@ -561,7 +586,11 @@ fn confirm_item(item: &PlanItem) -> Result<bool, String> {
     ui::kv("Lockout risk", &ui::risk(&item.check.lockout_risk));
     ui::kv(
         "Rollback available",
-        if item.rollback_available { "true" } else { "false" },
+        if item.rollback_available {
+            "true"
+        } else {
+            "false"
+        },
     );
     ui::warnings("Warnings:", &item.warnings);
     ui::confirm_prompt()
@@ -573,16 +602,54 @@ pub fn build_audit_report(
     role: &str,
     results: &[CheckResult],
 ) -> AuditReport {
+    let summary = build_summary(results);
+    let coverage = build_coverage(results);
+    let score = compute_score(results);
+    let grade = score_rating(score, &coverage).to_string();
     AuditReport {
         generated_at: snap.collected_at,
         system: snap.clone(),
         profile: profile.to_string(),
         role: role.to_string(),
         results: Some(results.to_vec()),
-        summary: build_summary(results),
+        summary,
+        coverage,
         categories: build_category_summaries(results),
-        score: compute_score(results),
+        score,
+        grade,
     }
+}
+
+pub fn build_coverage(results: &[CheckResult]) -> EvaluationCoverage {
+    let mut c = EvaluationCoverage {
+        total: results.len() as i64,
+        ..Default::default()
+    };
+    for r in results {
+        match r.status.as_str() {
+            STATUS_PASS => {
+                c.pass += 1;
+                c.evaluated += 1;
+            }
+            STATUS_FAIL => {
+                c.fail += 1;
+                c.evaluated += 1;
+            }
+            STATUS_WARN => {
+                c.warn += 1;
+                c.evaluated += 1;
+            }
+            STATUS_NOT_APPLICABLE => c.not_applicable += 1,
+            STATUS_UNSUPPORTED => c.unsupported += 1,
+            STATUS_ERROR => c.error += 1,
+            STATUS_SKIPPED => c.skipped += 1,
+            _ => {}
+        }
+    }
+    if c.total > 0 {
+        c.percent = c.evaluated * 100 / c.total;
+    }
+    c
 }
 
 pub fn build_summary(results: &[CheckResult]) -> Summary {
@@ -656,6 +723,88 @@ pub fn compute_score(results: &[CheckResult]) -> i64 {
         0
     } else {
         score
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FailOn {
+    Fail,
+    Warn,
+    Error,
+    Unsupported,
+    Skipped,
+    NotApplicable,
+    Any,
+    Severity(i64),
+}
+
+fn severity_rank(sev: &str) -> Option<i64> {
+    match sev.trim().to_uppercase().as_str() {
+        "INFO" => Some(0),
+        "LOW" => Some(1),
+        "MEDIUM" => Some(2),
+        "HIGH" => Some(3),
+        "CRITICAL" => Some(4),
+        _ => None,
+    }
+}
+
+pub fn parse_fail_on(value: &str) -> Result<FailOn, String> {
+    let v = value.trim().to_lowercase();
+    let parsed = match v.as_str() {
+        "fail" | "failure" => FailOn::Fail,
+        "warn" | "warning" => FailOn::Warn,
+        "error" => FailOn::Error,
+        "unsupported" => FailOn::Unsupported,
+        "skipped" | "skip" => FailOn::Skipped,
+        "not-applicable" | "not_applicable" | "na" => FailOn::NotApplicable,
+        "any" => FailOn::Any,
+        "info" => FailOn::Severity(0),
+        "low" => FailOn::Severity(1),
+        "medium" => FailOn::Severity(2),
+        "high" => FailOn::Severity(3),
+        "critical" => FailOn::Severity(4),
+        _ => {
+            return Err(format!(
+                "invalid value {} for -fail-on: expected fail, warn, error, unsupported, skipped, not-applicable, any, or a severity (info, low, medium, high, critical)",
+                crate::util::go_quote(value)
+            ))
+        }
+    };
+    Ok(parsed)
+}
+
+pub fn audit_fails(report: &AuditReport, rule: FailOn) -> bool {
+    let results = report.results.as_deref().unwrap_or(&[]);
+    match rule {
+        FailOn::Severity(min_rank) => results.iter().any(|r| {
+            if r.status != STATUS_FAIL && r.status != STATUS_WARN {
+                return false;
+            }
+            severity_rank(&r.severity).is_some_and(|rank| rank >= min_rank)
+        }),
+        FailOn::Any => results.iter().any(|r| r.status != STATUS_PASS),
+        threshold => results.iter().any(|r| match threshold {
+            FailOn::Fail => r.status == STATUS_FAIL,
+            FailOn::Warn => r.status == STATUS_FAIL || r.status == STATUS_WARN,
+            FailOn::Error => {
+                r.status == STATUS_FAIL || r.status == STATUS_WARN || r.status == STATUS_ERROR
+            }
+            FailOn::Unsupported => {
+                matches!(
+                    r.status.as_str(),
+                    STATUS_FAIL | STATUS_WARN | STATUS_ERROR | STATUS_UNSUPPORTED
+                )
+            }
+            FailOn::Skipped => {
+                matches!(
+                    r.status.as_str(),
+                    STATUS_FAIL | STATUS_WARN | STATUS_ERROR | STATUS_UNSUPPORTED | STATUS_SKIPPED
+                )
+            }
+            FailOn::NotApplicable => r.status != STATUS_PASS,
+            FailOn::Any | FailOn::Severity(_) => false,
+        }),
     }
 }
 

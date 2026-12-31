@@ -1,0 +1,134 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Rust checks (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Install RPM tools for packaging tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends rpm
+
+      - name: Formatting
+        run: cargo fmt --check
+
+      - name: Clippy (warnings as errors)
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Unit and integration tests
+        run: cargo test --locked
+
+      - name: SSH and firewall fixture matrix
+        run: |
+          cargo test --locked --test sysinfo_tests firewall_backend_fixture_matrix -- --exact
+          cargo test --locked --test sysinfo_tests ssh_detection_fixture_matrix -- --exact
+          cargo test --locked --test sysinfo_tests selinux_and_apparmor_status_fixture_matrix -- --exact
+
+      - name: Umask backup-mode regression
+        run: cargo test --locked --test cli_tests cli_backup_mode_is_authoritative_under_umask_variants -- --exact
+
+      - name: Safe dry-run matches safe apply
+        run: cargo test --locked --test cli_tests cli_apply_safe_dry_run_matches_safe_apply -- --exact
+
+      - name: Audit exit-code matrix
+        run: cargo test --locked --test cli_tests cli_exit_code_and_fail_on_matrix -- --exact
+
+      - name: Release build
+        run: cargo build --locked --release
+
+      - name: Non-root audit and safe dry-run smoke
+        run: sh scripts/integration-smoke.sh ./target/release/cnaax
+
+  package:
+    name: Release packages (reproducible build and container lifecycle)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+
+      - name: Install packaging prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev rpm
+
+      - name: Build release artifacts
+        run: |
+          scripts/package-release.sh --output dist
+          (cd dist && sha256sum -c SHA256SUMS)
+
+      - name: Verify reproducible builds
+        run: |
+          scripts/package-release.sh --output dist-repro
+          diff -u dist/SHA256SUMS dist-repro/SHA256SUMS
+
+      - name: Package install, upgrade, rollback, and removal tests
+        run: scripts/test-packages.sh dist
+
+  distro-matrix:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Debian 12
+            container: debian:12
+          - label: Ubuntu 24.04
+            container: ubuntu:24.04
+          - label: Fedora 44
+            container: fedora:44
+          - label: Rocky Linux 9 (RHEL-compatible)
+            container: rockylinux:9
+    container: ${{ matrix.container }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build prerequisites
+        run: |
+          if command -v apt-get >/dev/null 2>&1; then
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+              ca-certificates curl gcc libc6-dev git tar gzip
+          elif command -v dnf >/dev/null 2>&1; then
+            dnf install -y ca-certificates curl gcc glibc-devel git tar gzip
+          elif command -v yum >/dev/null 2>&1; then
+            yum install -y ca-certificates curl gcc glibc-devel git tar gzip
+          fi
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Formatting
+        run: cargo fmt --check
+
+      - name: Clippy (warnings as errors)
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Tests
+        run: cargo test --locked
+
+      - name: Release build and read-only smoke
+        run: |
+          cargo build --locked --release
+          sh scripts/integration-smoke.sh ./target/release/cnaax

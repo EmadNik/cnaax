@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light" data-root=".">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transactions &amp; Rollback · CNAAX Documentation</title>
+<meta name="description" content="What CNAAX records before, during, and after a change: transaction IDs, backups, verification, crash safety, and rollback semantics.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="Transactions &amp; Rollback · CNAAX Documentation">
+<meta property="og:description" content="What CNAAX records before, during, and after a change: transaction IDs, backups, verification, crash safety, and rollback semantics.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/cnaax-logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Documentation</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>Transactions &amp; Rollback</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">Search</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="fa/transactions-and-rollback.html" hreflang="fa"><span>فارسی</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>Search</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">Overview</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>Architecture</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Getting started</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>Install &amp; Build</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>CLI Reference</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Core concepts</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>Rules &amp; Handlers</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>Rule Catalog</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>Profiles</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>Server Roles</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Operations</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>Safety Model</span></a></li><li><a class="nav-link is-active" href="transactions-and-rollback.html" aria-current="page"><span class="nav-index">09</span><span>Transactions &amp; Rollback</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>Troubleshooting</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Reference</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>Development</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>FAQ</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>Roadmap</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>Glossary</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>Licensing</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>License: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg><span>Operations</span><span class="eyebrow-sep">/</span><span>09</span></p>
+<h1>Transactions &amp; Rollback</h1>
+<p class="page-lede">What CNAAX records before, during, and after a change: transaction IDs, backups, verification, crash safety, and rollback semantics.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>5 min read</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>Every mutation CNAAX performs belongs to a transaction. A transaction is a
+JSON record of what was planned, what was backed up, what executed, what was
+verified, and what happened when something failed. It is the audit trail that
+makes <code>apply</code> reviewable after the fact.</p>
+<h2 id="transaction-lifecycle">Transaction lifecycle<a class="heading-anchor" href="#transaction-lifecycle" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-text">PENDING
+  │
+  ├─ all items pass ─────────────────────────▶ COMPLETED
+  │
+  ├─ item action/verify fails, restore ok ──▶ item ROLLBACK_COMPLETED
+  │                                            (run continues)
+  │
+  └─ item fails and restore fails ──────────▶ FAILED
+                                               (run stops)
+</code></pre></div>
+<p><code>COMPLETED</code> means every item either passed verification or was cleanly rolled
+back. It does not mean every control was fixed; inspect each item's status.
+<code>FAILED</code> means at least one item ended in <code>ERROR</code>, <code>FAILED</code>, or
+<code>ROLLBACK_FAILED</code> and the run stopped.</p>
+<p>Transaction statuses: <code>PENDING</code>, <code>COMPLETED</code>, <code>FAILED</code>,
+<code>ROLLBACK_COMPLETED</code>, <code>ROLLBACK_FAILED</code>. Item statuses use the same
+vocabulary plus <code>PASS</code>, <code>UNSUPPORTED</code>, and others from the audit model.</p>
+<h2 id="identity-and-storage">Identity and storage<a class="heading-anchor" href="#identity-and-storage" aria-label="Link to this section">#</a></h2>
+<p>Transaction IDs are generated from UTC time, the process ID, and six random
+hexadecimal characters:</p>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-text">20261208T164233Z-48121-9f3c07
+</code></pre></div>
+<p>They are filesystem-safe and sort chronologically. The engine accepts only
+IDs matching <code>[A-Za-z0-9._-]{1,128}</code> with no <code>..</code>, which prevents path
+traversal through <code>show</code> and <code>rollback</code>.</p>
+<p>State lives under:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Install</th>
+<th>State directory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System (root)</td>
+<td><code>/var/lib/cnaax</code></td>
+</tr>
+<tr>
+<td>Per-user</td>
+<td><code>$XDG_STATE_HOME/cnaax</code> or <code>~/.local/state/cnaax</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each transaction is stored as:</p>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-text">&lt;state&gt;/transactions/&lt;id&gt;.json       record
+&lt;state&gt;/transactions/&lt;id&gt;/backups/   copied files
+</code></pre></div>
+<p>The JSON record is written after every item, not only at the end. A crash or
+power loss therefore leaves a readable record of what had been attempted up
+to that point. Backups stay on disk until the state directory is removed.</p>
+<h2 id="what-a-transaction-records">What a transaction records<a class="heading-anchor" href="#what-a-transaction-records" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Generated identifier.</td>
+</tr>
+<tr>
+<td><code>started_at</code>, <code>completed_at</code></td>
+<td>UTC timestamps.</td>
+</tr>
+<tr>
+<td><code>profile</code>, <code>role</code></td>
+<td>Selection used for the run.</td>
+</tr>
+<tr>
+<td><code>system_fingerprint</code></td>
+<td>OS ID, version, kernel release, and hostname.</td>
+</tr>
+<tr>
+<td><code>dry_run</code></td>
+<td>Always false for persisted apply transactions.</td>
+</tr>
+<tr>
+<td><code>safe</code></td>
+<td>Whether safe mode filtered the plan.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Transaction status.</td>
+</tr>
+<tr>
+<td><code>items[]</code></td>
+<td>Per-rule results, actions, backups, verification, and errors.</td>
+</tr>
+<tr>
+<td><code>backups[]</code></td>
+<td>Every backed-up file with metadata.</td>
+</tr>
+<tr>
+<td><code>created_files[]</code></td>
+<td>Files that did not exist before the transaction.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each backup entry contains <code>id</code>, <code>original_path</code>, <code>backup_path</code>, <code>mode</code>,
+<code>uid</code>, <code>gid</code>, <code>sha256</code>, and <code>created_at</code>. The digest is recorded when the
+backup is taken; it documents the content that was copied.</p>
+<h2 id="applying">Applying<a class="heading-anchor" href="#applying" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>The plan is rebuilt from a fresh audit of the selected rules.</li>
+<li>Safe mode filters it when <code>--safe</code> is set.</li>
+<li>Items that require confirmation are prompted; declined items are skipped.</li>
+<li>For each retained item, every target path is inspected:
+   - existing files are copied into the transaction backup directory with
+     content, mode, UID, GID, and SHA-256;
+   - missing paths are recorded as created files.</li>
+<li>Typed actions execute in order.</li>
+<li>The rule's check is re-run against a fresh observation.</li>
+<li>On success the item is <code>PASS</code>; on failure the backups are restored, the
+   created files are removed, and the item becomes <code>ROLLBACK_COMPLETED</code> or
+   <code>ROLLBACK_FAILED</code>.</li>
+<li>The record is saved. The run stops only on <code>ERROR</code>, <code>FAILED</code>, or
+   <code>ROLLBACK_FAILED</code>.</li>
+</ol>
+<p><code>apply --dry-run</code> prints the plan and persists nothing. <code>plan</code> never creates
+a transaction directory.</p>
+<h2 id="inspecting">Inspecting<a class="heading-anchor" href="#inspecting" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">cnaax history
+cnaax history --json
+cnaax show &lt;transaction-id&gt;
+cnaax show --json &lt;transaction-id&gt;
+</code></pre></div>
+<p><code>history</code> lists records in ID order, oldest first. <code>--json</code> returns the full
+array of transactions; <code>show</code> returns one. The human view summarizes status,
+profile, role, item counts, backups, and verification outcomes.</p>
+<p><code>show</code> does not require root when the state directory is readable. On a
+system install, the directory is mode <code>0700</code>, so read access normally
+requires root as well.</p>
+<h2 id="rolling-back">Rolling back<a class="heading-anchor" href="#rolling-back" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">sudo cnaax rollback &lt;transaction-id&gt;
+</code></pre></div>
+<p>Rollback performs these steps in order:</p>
+<ol>
+<li>Load and validate the transaction record.</li>
+<li>Acquire the same lock used by <code>apply</code>.</li>
+<li>Restore every backup in reverse transaction order, writing content, mode,
+   UID, and GID atomically.</li>
+<li>Remove created files in reverse order. Non-regular files are refused.</li>
+<li>If any SSH path was restored or removed, validate the SSH configuration
+   and reload the service.</li>
+<li>Set the transaction status to <code>ROLLBACK_COMPLETED</code> and save it.</li>
+</ol>
+<p>If a restore or removal fails, the status becomes <code>ROLLBACK_FAILED</code>, the
+error is returned, and the command exits non-zero. Partial restoration is
+possible; the record preserves which backups were already restored because
+the loop stops at the failing entry.</p>
+<p>Rollback is explicit and does not consult the current state. Restoring an old
+transaction after someone else has edited the same file overwrites those
+later edits with the backed-up content. Treat rollback as a deliberate
+recovery action, not an undo button that is always safe.</p>
+<h2 id="recovery-after-a-crash">Recovery after a crash<a class="heading-anchor" href="#recovery-after-a-crash" aria-label="Link to this section">#</a></h2>
+<p>The state directory is the recovery source:</p>
+<ul>
+<li>A leftover <code>cnaax.lock</code> whose PID is dead is detected and recovered
+  automatically on the next privileged run.</li>
+<li>A transaction JSON that exists but has no <code>completed_at</code> indicates an
+  interrupted run. <code>show</code> displays its last persisted state.</li>
+<li>Backups for that transaction remain under
+  <code>transactions/&lt;id&gt;/backups/</code> and can be restored with <code>rollback &lt;id&gt;</code>, even
+  if the process died mid-item.</li>
+<li>If the JSON itself is unreadable, <code>history</code> skips that record. The backup
+  directory is still on disk; recovery becomes a manual filesystem operation.</li>
+</ul>
+<p>There is no background daemon and no automatic repair. Recovery is an
+operator action, using the evidence the engine recorded.</p>
+<h2 id="retention-and-removal">Retention and removal<a class="heading-anchor" href="#retention-and-removal" aria-label="Link to this section">#</a></h2>
+<p>Transactions are never pruned automatically. They accumulate until the state
+directory is removed:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">sudo make uninstall-purge          # confirmation required
+sudo ./scripts/uninstall.sh --purge --yes
+</code></pre></div>
+<p>Removing state deletes the rollback capability for every transaction. Export
+the JSON records first if they are needed as evidence. Overwriting or
+deleting a transaction directory makes its rollback impossible; CNAAX does not
+attempt to reconstruct backups from the current host.</p>
+<h2 id="design-limits">Design limits<a class="heading-anchor" href="#design-limits" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A transaction is a sequence of independent items, not an atomic
+  all-or-nothing unit. Completed items remain applied when a later item fails
+  and is rolled back.</li>
+<li>Backups cover regular files that the engine writes. They do not snapshot
+  directories, databases, or service state.</li>
+<li>Verification re-runs the check handler. A handler that cannot observe the
+  post-change state reports <code>UNSUPPORTED</code>, and the item is treated as failed
+  for verification purposes.</li>
+<li>Rollback restores what was recorded. It cannot restore a file that was
+  changed by another process between backup and restore.</li>
+<li>The engine keeps no remote copy. State protection is the host's filesystem
+  and permissions.</li>
+</ul>
+<h2 id="see-also">See also<a class="heading-anchor" href="#see-also" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="safety-model.html">Safety Model</a> — filtering, confirmation, and lockout risk</li>
+<li><a href="rules-and-handlers.html">Rules &amp; Handlers</a> — the actions being recorded</li>
+<li><a href="cli-reference.html">CLI Reference</a> — <code>apply</code>, <code>history</code>, <code>show</code>, <code>rollback</code></li>
+<li><a href="troubleshooting.html">Troubleshooting</a> — lock and rollback errors</li>
+</ul>
+</article>
+<aside class="toc" aria-label="On this page">
+<div class="toc-inner">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#transaction-lifecycle">Transaction lifecycle</a></li>
+<li><a href="#identity-and-storage">Identity and storage</a></li>
+<li><a href="#what-a-transaction-records">What a transaction records</a></li>
+<li><a href="#applying">Applying</a></li>
+<li><a href="#inspecting">Inspecting</a></li>
+<li><a href="#rolling-back">Rolling back</a></li>
+<li><a href="#recovery-after-a-crash">Recovery after a crash</a></li>
+<li><a href="#retention-and-removal">Retention and removal</a></li>
+<li><a href="#design-limits">Design limits</a></li>
+<li><a href="#see-also">See also</a></li>
+</ul>
+<a class="toc-top" href="#main">Back to top</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="safety-model.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Previous</span><span class="pager-title">Safety Model</span></a><a class="pager-link pager-next" href="troubleshooting.html"><span class="pager-kicker">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">Troubleshooting</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© 2026 CNAAX Project. All rights reserved.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">Documentation</p><a href="architecture.html">Architecture</a><a href="install-and-build.html">Install &amp; Build</a><a href="cli-reference.html">CLI Reference</a><a href="rules-and-handlers.html">Rules &amp; Handlers</a><a href="rule-catalog.html">Rule Catalog</a></div><div class="footer-col"><p class="footer-title">Operations</p><a href="safety-model.html">Safety Model</a><a href="transactions-and-rollback.html">Transactions &amp; Rollback</a><a href="troubleshooting.html">Troubleshooting</a><a href="development.html">Development</a><a href="licensing.html">Licensing</a></div><div class="footer-col"><p class="footer-title">Project</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">FAQ</a><a href="glossary.html">Glossary</a><a href="licensing.html">License</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>Linux security audit &amp; hardening</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="Search titles, concepts, or commands" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">Esc to close, Enter to open</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -451,7 +451,11 @@ pub fn clean_path(path: &str) -> String {
         out.join("/")
     };
     if result.is_empty() {
-        result = if rooted { "/".to_string() } else { ".".to_string() };
+        result = if rooted {
+            "/".to_string()
+        } else {
+            ".".to_string()
+        };
     }
     result
 }

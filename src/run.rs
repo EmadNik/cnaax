@@ -30,7 +30,9 @@ pub struct ExecRunner {
 
 impl Default for ExecRunner {
     fn default() -> Self {
-        Self { timeout: Duration::from_secs(30) }
+        Self {
+            timeout: Duration::from_secs(30),
+        }
     }
 }
 
@@ -116,7 +118,11 @@ fn signal_error_name(sig: i32) -> String {
 impl Runner for ExecRunner {
     fn run(&self, name: &str, args: &[&str]) -> RunResult {
         let started = Instant::now();
-        let timeout = if self.timeout.is_zero() { Duration::from_secs(30) } else { self.timeout };
+        let timeout = if self.timeout.is_zero() {
+            Duration::from_secs(30)
+        } else {
+            self.timeout
+        };
 
         let program: PathBuf;
         let mut display_name = name.to_string();
@@ -156,7 +162,10 @@ impl Runner for ExecRunner {
         }
 
         let mut cmd = Command::new(&program);
-        cmd.args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+        cmd.args(args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
         let mut child = match cmd.spawn() {
             Ok(c) => c,
             Err(e) => {
@@ -204,8 +213,14 @@ impl Runner for ExecRunner {
                 Err(_) => break,
             }
         }
-        let stdout = stdout_handle.and_then(|h| h.join().ok()).map(|b| String::from_utf8_lossy(&b).to_string()).unwrap_or_default();
-        let stderr = stderr_handle.and_then(|h| h.join().ok()).map(|b| String::from_utf8_lossy(&b).to_string()).unwrap_or_default();
+        let stdout = stdout_handle
+            .and_then(|h| h.join().ok())
+            .map(|b| String::from_utf8_lossy(&b).to_string())
+            .unwrap_or_default();
+        let stderr = stderr_handle
+            .and_then(|h| h.join().ok())
+            .map(|b| String::from_utf8_lossy(&b).to_string())
+            .unwrap_or_default();
         let (exit_code, err) = if timed_out {
             (-1, Some("signal: killed".to_string()))
         } else {
@@ -246,9 +261,19 @@ pub struct FakeRunner {
 }
 
 #[cfg(test)]
+impl Default for FakeRunner {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[cfg(test)]
 impl FakeRunner {
     pub fn new() -> Self {
-        Self { responses: Default::default(), calls: Default::default() }
+        Self {
+            responses: Default::default(),
+            calls: Default::default(),
+        }
     }
     pub fn add(&mut self, key: &str, res: RunResult) {
         self.responses.insert(key.to_string(), res);
@@ -258,7 +283,11 @@ impl FakeRunner {
 #[cfg(test)]
 impl Runner for FakeRunner {
     fn run(&self, name: &str, args: &[&str]) -> RunResult {
-        let key = if args.is_empty() { name.to_string() } else { format!("{} {}", name, args.join(" ")) };
+        let key = if args.is_empty() {
+            name.to_string()
+        } else {
+            format!("{} {}", name, args.join(" "))
+        };
         self.calls.lock().unwrap().push(key.clone());
         if let Some(r) = self.responses.get(&key) {
             return r.clone();

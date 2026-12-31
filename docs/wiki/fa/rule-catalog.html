@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فهرست قواعد · CNAAX Documentation</title>
+<meta name="description" content="۱۲ کنترل همراه CNAAX 1.3.5، با شدت، ریسک، پوشش نقش و وضعیت اصلاح برای هر یک.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="فهرست قواعد · CNAAX Documentation">
+<meta property="og:description" content="۱۲ کنترل همراه CNAAX 1.3.5، با شدت، ریسک، پوشش نقش و وضعیت اصلاح برای هر یک.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="../assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/cnaax-logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">پرش به محتوا</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="../assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">مستندات</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>فهرست قواعد</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">جستجو</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="../rule-catalog.html" hreflang="en"><span>English</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="تغییر پوسته"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="مخزن GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>جستجو</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">نمای کلی</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>معماری</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">شروع</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>نصب و ساخت</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>مرجع خط فرمان</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مفاهیم اصلی</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>قواعد و هندلرها</span></a></li><li><a class="nav-link is-active" href="rule-catalog.html" aria-current="page"><span class="nav-index">05</span><span>فهرست قواعد</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>پروفایل‌ها</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>نقش‌های سرور</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">عملیات</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>مدل ایمنی</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>تراکنش‌ها و بازگردانی</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>عیب‌یابی</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مرجع</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>توسعه</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>پرسش‌های متداول</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>نقشه راه</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>واژه‌نامه</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>مجوز</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>مجوز: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg><span>مفاهیم اصلی</span><span class="eyebrow-sep">/</span><span>05</span></p>
+<h1>فهرست قواعد</h1>
+<p class="page-lede">۱۲ کنترل همراه CNAAX 1.3.5، با شدت، ریسک، پوشش نقش و وضعیت اصلاح برای هر یک.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>5 دقیقه مطالعه</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>CNAAX 1.3.5 دوازده کنترل عرضه می‌کند: هشت کنترل با اصلاح خودکار و چهار کنترل
+فقط‌ممیزی. هر قاعده یک سند YAML زیر <code>rules/</code> است؛ این صفحه رفتار کاتالوگ
+عرضه‌شده را توصیف می‌کند، نه کنترل‌های فرضی.</p>
+<h2 id="section-1">خلاصه<a class="heading-anchor" href="#section-1" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>شناسه</th>
+<th>کنترل</th>
+<th>دسته</th>
+<th>شدت</th>
+<th>ریسک تغییر</th>
+<th>اصلاح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CNAAX-USR-001</code></td>
+<td>تنها یک حساب UID 0</td>
+<td>users</td>
+<td>CRITICAL</td>
+<td>LOW</td>
+<td>فقط‌ممیزی</td>
+</tr>
+<tr>
+<td><code>CNAAX-SUDO-001</code></td>
+<td>محدود کردن مجوزهای sudoers</td>
+<td>sudo</td>
+<td>HIGH</td>
+<td>LOW</td>
+<td>خودکار</td>
+</tr>
+<tr>
+<td><code>CNAAX-FS-001</code></td>
+<td>محدود کردن مجوزهای <code>/etc/passwd</code></td>
+<td>filesystem</td>
+<td>MEDIUM</td>
+<td>LOW</td>
+<td>خودکار</td>
+</tr>
+<tr>
+<td><code>CNAAX-FS-002</code></td>
+<td>محدود کردن مجوزهای <code>/etc/shadow</code></td>
+<td>filesystem</td>
+<td>HIGH</td>
+<td>LOW</td>
+<td>خودکار</td>
+</tr>
+<tr>
+<td><code>CNAAX-SVC-001</code></td>
+<td>بدون unit شکست‌خورده systemd</td>
+<td>services</td>
+<td>MEDIUM</td>
+<td>LOW</td>
+<td>فقط‌ممیزی</td>
+</tr>
+<tr>
+<td><code>CNAAX-LOG-001</code></td>
+<td>فعال بودن journal systemd</td>
+<td>logging</td>
+<td>MEDIUM</td>
+<td>LOW</td>
+<td>فقط‌ممیزی</td>
+</tr>
+<tr>
+<td><code>CNAAX-SSH-001</code></td>
+<td>غیرفعال کردن ورود مستقیم root از SSH</td>
+<td>ssh</td>
+<td>HIGH</td>
+<td>MEDIUM</td>
+<td>خودکار</td>
+</tr>
+<tr>
+<td><code>CNAAX-SSH-002</code></td>
+<td>غیرفعال کردن احراز هویت رمز SSH</td>
+<td>ssh</td>
+<td>HIGH</td>
+<td>HIGH</td>
+<td>خودکار</td>
+</tr>
+<tr>
+<td><code>CNAAX-SSH-003</code></td>
+<td>ممنوع کردن رمزهای خالی SSH</td>
+<td>ssh</td>
+<td>HIGH</td>
+<td>LOW</td>
+<td>خودکار</td>
+</tr>
+<tr>
+<td><code>CNAAX-SSH-004</code></td>
+<td>محدود کردن تلاش‌های احراز هویت SSH</td>
+<td>ssh</td>
+<td>MEDIUM</td>
+<td>LOW</td>
+<td>خودکار</td>
+</tr>
+<tr>
+<td><code>CNAAX-NET-001</code></td>
+<td>غیرفعال کردن forwarding IPv4 مگر در صورت نیاز</td>
+<td>network</td>
+<td>MEDIUM</td>
+<td>MEDIUM</td>
+<td>خودکار</td>
+</tr>
+<tr>
+<td><code>CNAAX-FW-001</code></td>
+<td>تشخیص backend فعال فایروال</td>
+<td>firewall</td>
+<td>HIGH</td>
+<td>LOW</td>
+<td>فقط‌ممیزی</td>
+</tr>
+</tbody>
+</table></div>
+<p>حالت ایمن پنج مورد را نگه می‌دارد: <code>CNAAX-FS-001</code>، <code>CNAAX-FS-002</code>،
+<code>CNAAX-SUDO-001</code>، <code>CNAAX-SSH-003</code> و <code>CNAAX-SSH-004</code>. سایر قواعد خودکار ریسک
+تغییر یا قفل بالاتری دارند یا تأیید می‌خواهند.</p>
+<h2 id="section-2">عضویت در پروفایل<a class="heading-anchor" href="#section-2" aria-label="Link to this section">#</a></h2>
+<p>از آنجا که پروفایل‌ها ارث‌بری می‌کنند، عضویت تجمعی است:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>پروفایل</th>
+<th>قواعد</th>
+<th>تعداد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>basic</code></td>
+<td>USR-001، SUDO-001، FS-001، FS-002، SVC-001، LOG-001</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>standard</code></td>
+<td><code>basic</code> + SSH-001، SSH-003، SSH-004، NET-001، FW-001</td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>strict</code></td>
+<td><code>standard</code> + SSH-002</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>high-security</code></td>
+<td><code>strict</code> + هیچ</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>web</code></td>
+<td><code>standard</code></td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>database</code></td>
+<td><code>standard</code></td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>proxy</code></td>
+<td><code>standard</code></td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>bastion</code></td>
+<td><code>strict</code></td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>container-host</code></td>
+<td><code>basic</code> + SSH-001، SSH-003، SSH-004، FW-001</td>
+<td>10</td>
+</tr>
+</tbody>
+</table></div>
+<p>محدودیت نقش همچنان می‌تواند قاعده انتخاب‌شده را <code>NOT_APPLICABLE</code> کند. مثلاً
+کنترل‌های SSH به نقش‌های generic، web، database، reverse-proxy و bastion محدود
+هستند، بنابراین انتخاب پروفایل <code>container-host</code> با
+<code>--role container-host</code> آن‌ها را ارزیابی نمی‌کند.</p>
+<h2 id="section-3">کنترل‌های هویت و فایل‌سیستم<a class="heading-anchor" href="#section-3" aria-label="Link to this section">#</a></h2>
+<h3 id="section-4">CNAAX-USR-001 — تنها یک حساب UID 0<a class="heading-anchor" href="#section-4" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>بررسی:</strong> <code>users.uid0</code> فایل <code>/etc/passwd</code> را تجزیه می‌کند و دقیقاً یک حساب
+  UID 0 با نام <code>root</code> می‌خواهد.</li>
+<li><strong>اهمیت:</strong> حساب دوم با UID 0 یک پایگاه ارتقای دسترسی است که جداسازی نقش
+  معمول را دور می‌زند.</li>
+<li><strong>اصلاح:</strong> ندارد. تغییر هویت حساب یک تصمیم مدیریتی عامدانه است، نه اصلاح
+  خودکار.</li>
+<li><strong>پروفایل‌ها:</strong> basic، standard، strict، high-security و هر چیزی که از آن‌ها
+  ارث می‌برد.</li>
+</ul>
+<h3 id="section-5">CNAAX-SUDO-001 — محدود کردن مجوزهای sudoers<a class="heading-anchor" href="#section-5" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>بررسی:</strong> <code>file.permission</code> روی <code>/etc/sudoers</code> با <code>compare: restrictive</code>،
+  <code>mode: 0440</code>، <code>uid: 0</code>، <code>gid: 0</code>.</li>
+<li><strong>رفتار:</strong> فایلی محدودتر از <code>0440</code> همچنان قبول است. فایلی که به group یا
+  others دسترسی نوشتن می‌دهد شکست می‌خورد.</li>
+<li><strong>اصلاح:</strong> <code>file.permission</code> اشتراک مجوزهای جاری و انتظاری را اعمال می‌کند.</li>
+<li><strong>حالت ایمن:</strong> شامل می‌شود.</li>
+</ul>
+<h3 id="section-6">CNAAX-FS-001 — محدود کردن مجوزهای <code>/etc/passwd</code><a class="heading-anchor" href="#section-6" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>بررسی:</strong> <code>file.permission</code> روی <code>/etc/passwd</code>، <code>compare: restrictive</code>،
+  <code>mode: 0644</code>، مالک و گروه root.</li>
+<li><strong>اصلاح:</strong> خودکار؛ هرگز مجوز موجود را گسترده نمی‌کند.</li>
+<li><strong>حالت ایمن:</strong> شامل می‌شود.</li>
+</ul>
+<h3 id="section-7">CNAAX-FS-002 — محدود کردن مجوزهای <code>/etc/shadow</code><a class="heading-anchor" href="#section-7" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>بررسی:</strong> <code>file.permission</code> روی <code>/etc/shadow</code>، <code>compare: restrictive</code>،
+  <code>mode: 0640</code>، مالک root. گروه توسط قاعده عرضه‌شده محدود نمی‌شود.</li>
+<li><strong>اهمیت:</strong> <code>/etc/shadow</code> هش رمزها را نگه می‌دارد؛ خوانایی گسترده یک باگ
+  افشای فایل را به شکستن offline تبدیل می‌کند.</li>
+<li><strong>اصلاح:</strong> خودکار؛ اشتراک محدودکننده حالت سخت‌گیرانه‌تر موجود را حفظ می‌کند.</li>
+<li><strong>حالت ایمن:</strong> شامل می‌شود.</li>
+</ul>
+<h3 id="section-8">CNAAX-SVC-001 — بدون unit شکست‌خورده systemd<a class="heading-anchor" href="#section-8" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>بررسی:</strong> <code>systemd.failed</code> unitهای در وضعیت <code>failed</code> را فهرست می‌کند.</li>
+<li><strong>نتیجه:</strong> خروجی خالی قبول است؛ در غیر این صورت فهرست unitها در <code>details</code>
+  می‌آید. پرس‌وجوی systemd در دسترس نباشد <code>UNSUPPORTED</code> است.</li>
+<li><strong>اصلاح:</strong> ندارد. restart یا mask کردن unit شکست‌خورده به قضاوت وابسته به
+  سرویس نیاز دارد.</li>
+<li><strong>پروفایل‌ها:</strong> basic و فرزندان آن.</li>
+</ul>
+<h3 id="section-9">CNAAX-LOG-001 — فعال بودن journal systemd<a class="heading-anchor" href="#section-9" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>بررسی:</strong> <code>service.active</code> روی <code>systemd-journald</code>.</li>
+<li><strong>پیش‌نیاز:</strong> systemd.</li>
+<li><strong>اصلاح:</strong> ندارد. قاعده گزارش می‌دهد که logging مرتبط با امنیت در حال اجراست
+  یا نه؛ سرویس را شروع نمی‌کند.</li>
+<li><strong>پروفایل‌ها:</strong> basic و فرزندان آن، اما نه <code>container-host</code> که فقط زیرمجموعه‌ای
+  از قواعد basic را انتخاب می‌کند.</li>
+</ul>
+<h2 id="section-10">کنترل‌های SSH<a class="heading-anchor" href="#section-10" aria-label="Link to this section">#</a></h2>
+<p>هر چهار قاعده SSH دارای <code>requires: openssh-server</code> هستند، به نقش‌های
+generic-server، web-server، database-server، reverse-proxy و bastion محدودند و
+از طریق <code>/etc/ssh/sshd_config.d/00-cnaax.conf</code> اصلاح می‌کنند. هر تغییر با
+<code>sshd -t</code> اعتبارسنجی و با reload سرویس دنبال می‌شود. بازگردانی drop-in قبلی را
+برمی‌گرداند و SSH را reload می‌کند.</p>
+<h3 id="section-11">CNAAX-SSH-001 — غیرفعال کردن ورود مستقیم root از SSH<a class="heading-anchor" href="#section-11" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>بررسی:</strong> <code>sshd.config</code>، <code>PermitRootLogin</code> برابر <code>no</code>.</li>
+<li><strong>ریسک قفل:</strong> <code>MEDIUM</code>؛ نیازمند تأیید.</li>
+<li><strong>پیش‌فرض در صورت عدم تنظیم:</strong> <code>prohibit-password</code> که این کنترل را شکست
+  می‌دهد.</li>
+<li><strong>حالت ایمن:</strong> به دلیل ریسک تغییر و تأیید کنار گذاشته می‌شود.</li>
+</ul>
+<h3 id="section-12">CNAAX-SSH-002 — غیرفعال کردن احراز هویت رمز SSH<a class="heading-anchor" href="#section-12" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>بررسی:</strong> <code>sshd.config</code>، <code>PasswordAuthentication</code> برابر <code>no</code>.</li>
+<li><strong>ریسک قفل:</strong> <code>HIGH</code>؛ نیازمند تأیید. بررسی علاوه بر آن فایل
+  <code>authorized_keys</code> حساب مدیریتی را بازرسی می‌کند و در صورت نبود کلید قابل
+  استفاده، ریسک قفل را به <code>HIGH</code> می‌رساند.</li>
+<li><strong>پروفایل‌ها:</strong> strict، high-security، bastion (که از strict ارث می‌برد).</li>
+<li><strong>حالت ایمن:</strong> کنار گذاشته می‌شود. این کنترل بیشترین احتمال قفل کردن اپراتور
+  را دارد؛ پیش از فعال کردن، یک نشست console مستقل نگه دارید.</li>
+</ul>
+<h3 id="section-13">CNAAX-SSH-003 — ممنوع کردن رمزهای خالی SSH<a class="heading-anchor" href="#section-13" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>بررسی:</strong> <code>sshd.config</code>، <code>PermitEmptyPasswords</code> برابر <code>no</code>.</li>
+<li><strong>پیش‌فرض OpenSSH:</strong> از قبل <code>no</code> است؛ قاعده ضعیف‌سازی صریح را می‌گیرد.</li>
+<li><strong>ریسک قفل:</strong> <code>LOW</code>؛ بدون تأیید.</li>
+<li><strong>حالت ایمن:</strong> شامل می‌شود.</li>
+</ul>
+<h3 id="section-14">CNAAX-SSH-004 — محدود کردن تلاش‌های احراز هویت SSH<a class="heading-anchor" href="#section-14" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>بررسی:</strong> <code>sshd.config</code>، <code>MaxAuthTries</code> با مقایسه <code>lte</code> نسبت به <code>4</code>.</li>
+<li><strong>رفتار:</strong> مقدار <code>4</code> یا کمتر قبول است؛ <code>5</code> یا بیشتر شکست می‌خورد.</li>
+<li><strong>پیش‌فرض OpenSSH:</strong> <code>6</code>، بنابراین میزبان تنظیم‌نشده شکست می‌خورد.</li>
+<li><strong>ریسک قفل:</strong> <code>LOW</code>؛ بدون تأیید.</li>
+<li><strong>حالت ایمن:</strong> شامل می‌شود.</li>
+</ul>
+<h2 id="section-15">کنترل‌های شبکه و فایروال<a class="heading-anchor" href="#section-15" aria-label="Link to this section">#</a></h2>
+<h3 id="section-16">CNAAX-NET-001 — غیرفعال کردن forwarding IPv4 مگر در صورت نیاز<a class="heading-anchor" href="#section-16" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>بررسی:</strong> <code>sysctl.value</code>، <code>net.ipv4.ip_forward</code> برابر <code>0</code>.</li>
+<li><strong>محدودیت نقش:</strong> برای <code>container-host</code>، <code>vpn-server</code> و <code>reverse-proxy</code> کنار
+  گذاشته می‌شود. این نقش‌ها به‌طور مشروع به forwarding نیاز دارند.</li>
+<li><strong>اصلاح:</strong> فایل <code>99-cnaax-net.ipv4.ip_forward.conf</code> زیر <code>/etc/sysctl.d</code>
+  می‌نویسد و بی‌درنگ اعمال می‌کند.</li>
+<li><strong>ریسک تغییر:</strong> <code>MEDIUM</code>؛ نیازمند تأیید.</li>
+<li><strong>حالت ایمن:</strong> کنار گذاشته می‌شود.</li>
+</ul>
+<h3 id="section-17">CNAAX-FW-001 — تشخیص backend فعال فایروال<a class="heading-anchor" href="#section-17" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>بررسی:</strong> <code>firewall.backend</code> backend و وضعیت کشف‌شده را می‌خواند؛ <code>active</code>
+  قبول است، هر چیز دیگر شکست.</li>
+<li><strong>اصلاح:</strong> ندارد. سیاست فایروال وابسته به محیط است و انتخاب خودکار backend
+  غیرمسئولانه خواهد بود.</li>
+<li><strong>پروفایل‌ها:</strong> standard و فرزندان آن، به‌همراه <code>container-host</code>.</li>
+<li><strong>جزئیات نتیجه:</strong> backend را نام می‌برد، مثلاً <code>nftables</code>، <code>iptables</code> یا
+  <code>ufw</code>، و وضعیت مشاهده‌شده.</li>
+</ul>
+<h2 id="section-18">خواندن کاتالوگ<a class="heading-anchor" href="#section-18" aria-label="Link to this section">#</a></h2>
+<p>شدت می‌گوید نقض چقدر جدی است. ریسک تغییر می‌گوید اصلاح چقدر مختل‌کننده است.
+ریسک قفل می‌گوید احتمال از دست رفتن دسترسی مدیریتی چقدر است. این سه عامدانه
+مستقل‌اند: یک یافته CRITICAL (<code>CNAAX-USR-001</code>) می‌تواند اصلاح خودکار نداشته
+باشد، در حالی که یک یافته MEDIUM می‌تواند هشدار قفل داشته باشد.</p>
+<p>نتیجه <code>UNSUPPORTED</code> قبولی نیست. یعنی موتور نتوانسته مشاهده را انجام دهد —
+مثلاً systemd گمشده یا فایل ناخوانا — و گزارش باید بر همان اساس خوانده شود.</p>
+<h2 id="section-19">جستارهای وابسته<a class="heading-anchor" href="#section-19" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="rules-and-handlers.html">قواعد و هندلرها</a> — زبان پشت این کنترل‌ها</li>
+<li><a href="profiles.html">پروفایل‌ها</a> — انتخاب و ارث‌بری</li>
+<li><a href="server-roles.html">نقش‌های سرور</a> — اینکه چرا برخی کنترل‌ها اعمال نمی‌شوند</li>
+<li><a href="safety-model.html">مدل ایمنی</a> — نحوه استفاده از فراداده ریسک</li>
+<li><a href="roadmap.html">نقشه راه</a> — پوشش اولویت‌دار آینده</li>
+</ul>
+</article>
+<aside class="toc" aria-label="در این صفحه">
+<div class="toc-inner">
+<p class="toc-title">در این صفحه</p>
+<ul>
+<li><a href="#section-1">خلاصه</a></li>
+<li><a href="#section-2">عضویت در پروفایل</a></li>
+<li><a href="#section-3">کنترل‌های هویت و فایل‌سیستم</a><ul>
+<li><a href="#section-4">CNAAX-USR-001 — تنها یک حساب UID 0</a></li>
+<li><a href="#section-5">CNAAX-SUDO-001 — محدود کردن مجوزهای sudoers</a></li>
+<li><a href="#section-6">CNAAX-FS-001 — محدود کردن مجوزهای /etc/passwd</a></li>
+<li><a href="#section-7">CNAAX-FS-002 — محدود کردن مجوزهای /etc/shadow</a></li>
+<li><a href="#section-8">CNAAX-SVC-001 — بدون unit شکست‌خورده systemd</a></li>
+<li><a href="#section-9">CNAAX-LOG-001 — فعال بودن journal systemd</a></li>
+</ul>
+</li>
+<li><a href="#section-10">کنترل‌های SSH</a><ul>
+<li><a href="#section-11">CNAAX-SSH-001 — غیرفعال کردن ورود مستقیم root از SSH</a></li>
+<li><a href="#section-12">CNAAX-SSH-002 — غیرفعال کردن احراز هویت رمز SSH</a></li>
+<li><a href="#section-13">CNAAX-SSH-003 — ممنوع کردن رمزهای خالی SSH</a></li>
+<li><a href="#section-14">CNAAX-SSH-004 — محدود کردن تلاش‌های احراز هویت SSH</a></li>
+</ul>
+</li>
+<li><a href="#section-15">کنترل‌های شبکه و فایروال</a><ul>
+<li><a href="#section-16">CNAAX-NET-001 — غیرفعال کردن forwarding IPv4 مگر در صورت نیاز</a></li>
+<li><a href="#section-17">CNAAX-FW-001 — تشخیص backend فعال فایروال</a></li>
+</ul>
+</li>
+<li><a href="#section-18">خواندن کاتالوگ</a></li>
+<li><a href="#section-19">جستارهای وابسته</a></li>
+</ul>
+<a class="toc-top" href="#main">بازگشت به بالا</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="rules-and-handlers.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>قبلی</span><span class="pager-title">قواعد و هندلرها</span></a><a class="pager-link pager-next" href="profiles.html"><span class="pager-kicker">بعدی<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">پروفایل‌ها</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© ۲۰۲۶ پروژه CNAAX. تمام حقوق محفوظ است.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">مستندات</p><a href="architecture.html">معماری</a><a href="install-and-build.html">نصب و ساخت</a><a href="cli-reference.html">مرجع خط فرمان</a><a href="rules-and-handlers.html">قواعد و هندلرها</a><a href="rule-catalog.html">فهرست قواعد</a></div><div class="footer-col"><p class="footer-title">عملیات</p><a href="safety-model.html">مدل ایمنی</a><a href="transactions-and-rollback.html">تراکنش‌ها و بازگردانی</a><a href="troubleshooting.html">عیب‌یابی</a><a href="development.html">توسعه</a><a href="licensing.html">مجوز</a></div><div class="footer-col"><p class="footer-title">پروژه</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">پرسش‌های متداول</a><a href="glossary.html">واژه‌نامه</a><a href="licensing.html">مجوز</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>ممیزی و سخت‌سازی امنیت لینوکس</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="عنوان، مفهوم یا دستور را جستجو کنید" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">برای بستن Esc، برای انتخاب Enter</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

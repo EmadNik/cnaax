@@ -47,12 +47,15 @@ pub(crate) fn plan_mode_line(dry_run: bool) {
     }
     let mut line = format!("  {}  {}", DIM.s("mode"), pill(kind, mode));
     if dry_run {
-        line.push_str(&format!("   {}", DIM.s("No persistent changes will be made.")));
+        line.push_str(&format!(
+            "   {}",
+            DIM.s("No persistent changes will be made.")
+        ));
     }
     println!("{}", line);
 }
 
-/// Confirmation prompt ------------------------------------------------------
+// Confirmation prompt ------------------------------------------------------
 
 /// ConfirmDivider prints the separator shown before each confirmation.
 pub fn confirm_divider() {
@@ -96,7 +99,7 @@ pub fn confirm_prompt() -> Result<bool, String> {
     Ok(answer == "y" || answer == "yes")
 }
 
-/// rules table labels -------------------------------------------------------
+// rules table labels -------------------------------------------------------
 
 /// RulesEmpty prints the message shown when no rules are found.
 pub fn rules_empty(dir: &str) {

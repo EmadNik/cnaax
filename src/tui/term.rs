@@ -70,15 +70,11 @@ impl Terminal {
             | libc::ICRNL
             | libc::IXON);
         cooked.c_oflag &= !libc::OPOST;
-        cooked.c_lflag &= !(libc::ECHO
-            | libc::ECHONL
-            | libc::ICANON
-            | libc::ISIG
-            | libc::IEXTEN);
+        cooked.c_lflag &= !(libc::ECHO | libc::ECHONL | libc::ICANON | libc::ISIG | libc::IEXTEN);
         cooked.c_cflag &= !(libc::CSIZE | libc::PARENB);
         cooked.c_cflag |= libc::CS8;
-        cooked.c_cc[libc::VMIN as usize] = 1;
-        cooked.c_cc[libc::VTIME as usize] = 0;
+        cooked.c_cc[libc::VMIN] = 1;
+        cooked.c_cc[libc::VTIME] = 0;
 
         set_termios(self.in_file.as_raw_fd(), &cooked)?;
         self.raw_on = true;

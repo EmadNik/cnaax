@@ -92,12 +92,7 @@ impl<R: Read> ByteReader<R> {
 pub fn read_keys<R: Read + Send + 'static>(r: R, tx: Sender<Key>) -> JoinHandle<()> {
     thread::spawn(move || {
         let mut reader = ByteReader::new(r);
-        loop {
-            let b = match reader.read_byte() {
-                Some(b) => b,
-                None => break,
-            };
-
+        while let Some(b) = reader.read_byte() {
             let send = |k: Key| -> bool { tx.send(k).is_ok() };
             let ok = match b {
                 3 => send(Key::Interrupt),
@@ -121,9 +116,7 @@ pub fn read_keys<R: Read + Send + 'static>(r: R, tx: Sender<Key>) -> JoinHandle<
                     }
                 }
                 _ => match b {
-                    b'a' | b'd' | b'p' | b'b' | b't' | b'h' => {
-                        send(view_key(b as char))
-                    }
+                    b'a' | b'd' | b'p' | b'b' | b't' | b'h' => send(view_key(b as char)),
                     b'j' => send(Key::Down),
                     b'k' => send(Key::Up),
                     _ => send(Key::None),

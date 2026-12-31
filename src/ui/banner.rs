@@ -49,13 +49,7 @@ pub fn banner(version: &str) {
     let tag = DIM.s("Linux security audit & hardening");
     if !version.is_empty() {
         let v = version.strip_prefix("CNAAX ").unwrap_or(version);
-        println!(
-            "  {} {}  {} {}",
-            name,
-            WHITE.s(v),
-            SEPARATOR.s("·"),
-            tag
-        );
+        println!("  {} {}  {} {}", name, WHITE.s(v), SEPARATOR.s("·"), tag);
     } else {
         println!("  {}  {} {}", name, SEPARATOR.s("·"), tag);
     }

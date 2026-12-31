@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عیب‌یابی · CNAAX Documentation</title>
+<meta name="description" content="راهنمای عیب‌یابی برای اعتبارسنجی نقش، شکاف دسترسی، قفل‌های کهنه، تراکنش‌های شکست‌خورده، خطاهای نصب و رفتار TUI.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="عیب‌یابی · CNAAX Documentation">
+<meta property="og:description" content="راهنمای عیب‌یابی برای اعتبارسنجی نقش، شکاف دسترسی، قفل‌های کهنه، تراکنش‌های شکست‌خورده، خطاهای نصب و رفتار TUI.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="../assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/cnaax-logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">پرش به محتوا</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="../assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">مستندات</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>عیب‌یابی</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">جستجو</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="../troubleshooting.html" hreflang="en"><span>English</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="تغییر پوسته"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="مخزن GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>جستجو</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">نمای کلی</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>معماری</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">شروع</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>نصب و ساخت</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>مرجع خط فرمان</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مفاهیم اصلی</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>قواعد و هندلرها</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>فهرست قواعد</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>پروفایل‌ها</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>نقش‌های سرور</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">عملیات</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>مدل ایمنی</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>تراکنش‌ها و بازگردانی</span></a></li><li><a class="nav-link is-active" href="troubleshooting.html" aria-current="page"><span class="nav-index">10</span><span>عیب‌یابی</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مرجع</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>توسعه</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>پرسش‌های متداول</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>نقشه راه</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>واژه‌نامه</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>مجوز</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>مجوز: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg><span>عملیات</span><span class="eyebrow-sep">/</span><span>10</span></p>
+<h1>عیب‌یابی</h1>
+<p class="page-lede">راهنمای عیب‌یابی برای اعتبارسنجی نقش، شکاف دسترسی، قفل‌های کهنه، تراکنش‌های شکست‌خورده، خطاهای نصب و رفتار TUI.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>7 دقیقه مطالعه</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>خطاهای CNAAX عامدانه مشخص‌اند: قاعده، مسیر، نقش یا پروفایل شکست‌خورده را نام
+می‌برند. این صفحه شکست‌های رایج را به علت و اقدام نگاشت می‌کند. با فرمانی که
+شکست خورده شروع کنید، سپس داده‌ای را که استفاده کرده بازرسی کنید.</p>
+<h2 id="section-1">فرمان‌های تشخیصی<a class="heading-anchor" href="#section-1" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">cnaax version
+cnaax detect
+cnaax detect --json
+cnaax rules validate
+cnaax profile validate
+cnaax audit --profile standard --role generic-server
+cnaax plan --profile standard --dry-run
+cnaax history
+cnaax show &lt;transaction-id&gt;
+</code></pre></div>
+<p><code>version</code> و <code>help</code> بدون بارگذاری داده یا ساخت وضعیت کار می‌کنند. فرمان‌های
+اعتبارسنجی نقص قواعد و پروفایل را از نقص میزبان جدا می‌کنند.</p>
+<h2 id="section-2">خطاهای انتخاب<a class="heading-anchor" href="#section-2" aria-label="Link to this section">#</a></h2>
+<h3 id="section-3"><code>unknown server role "..."</code><a class="heading-anchor" href="#section-3" aria-label="Link to this section">#</a></h3>
+<p>نقش یکی از هفت نقش شناخته‌شده نیست. نقش‌ها سخت‌گیرانه اعتبارسنجی می‌شوند تا
+غلط تایپی بی‌صدا قواعد محدودشده به نقش را <code>NOT_APPLICABLE</code> نکند. از یکی از این
+موارد استفاده کنید: <code>generic-server</code>، <code>web-server</code>، <code>database-server</code>،
+<code>reverse-proxy</code>، <code>bastion</code>، <code>container-host</code>، <code>vpn-server</code>. نگاه کنید به
+<a href="server-roles.html">نقش‌های سرور</a>.</p>
+<h3 id="section-4"><code>unknown profile "..."</code><a class="heading-anchor" href="#section-4" aria-label="Link to this section">#</a></h3>
+<p>نام پروفایل در پوشه بارگذاری‌شده وجود ندارد، یا حروف آن مطابقت ندارد. جست‌وجوی
+پروفایل حساس به حروف است؛ <code>Standard</code> همان <code>standard</code> نیست. برای دیدن آنچه
+واقعاً بارگذاری شده <code>cnaax profile list</code> را اجرا کنید.</p>
+<h3 id="section-5"><code>profile "..." references unknown rule "..."</code><a class="heading-anchor" href="#section-5" aria-label="Link to this section">#</a></h3>
+<p>پروفایل قاعده‌ای را انتخاب می‌کند که در درخت بارگذاری‌شده نیست. این ممکن است
+پس از حذف یا تغییر نام قاعده رخ دهد. پروفایل را اصلاح کنید یا قاعده را
+بازگردانید؛ <code>cnaax rules list</code> شناسه‌های بارگذاری‌شده را نشان می‌دهد.</p>
+<h3 id="section-6"><code>circular profile inheritance involving "..."</code><a class="heading-anchor" href="#section-6" aria-label="Link to this section">#</a></h3>
+<p>دو یا چند پروفایل از هم ارث می‌برند. ارث‌بری باید یک DAG بسازد. چرخه را در
+فایل‌های YAML بشکنید.</p>
+<h3 id="section-7"><code>duplicate rule ID "..."</code> یا <code>duplicate profile name "..."</code><a class="heading-anchor" href="#section-7" aria-label="Link to this section">#</a></h3>
+<p>دو فایل یک شناسه تعریف می‌کنند. بارگذار ابهام را رد می‌کند. یکی را تغییر نام
+دهید یا حذف کنید.</p>
+<h3 id="section-8"><code>rule ... uses unknown check handler ...</code><a class="heading-anchor" href="#section-8" aria-label="Link to this section">#</a></h3>
+<p>قاعده هندلری را نام می‌برد که موتور پیاده‌سازی نکرده است. غلط تایپی و کاتالوگ
+نسخه جدیدتر که به باینری جدیدتر انتظار دارد، علت‌های معمول‌اند. فهرست هندلرها
+در <a href="rules-and-handlers.html">قواعد و هندلرها</a> و نسخه باینری نصب‌شده را بررسی
+کنید.</p>
+<h2 id="section-9">یافته‌های ممیزی<a class="heading-anchor" href="#section-9" aria-label="Link to this section">#</a></h2>
+<h3 id="section-10"><code>SSH-001</code> مقدار <code>PermitRootLogin=prohibit-password</code> را <code>FAIL</code> گزارش می‌کند<a class="heading-anchor" href="#section-10" aria-label="Link to this section">#</a></h3>
+<p>کنترل <code>no</code> می‌خواهد، نه پیش‌فرض <code>prohibit-password</code> در OpenSSH. بنابراین
+میزبان تنظیم‌نشده شکست می‌خورد. این یافته مورد نظر است، نه باگ تجزیه‌گر.</p>
+<h3 id="section-11"><code>MaxAuthTries</code> روی میزبان پیش‌فرض شکست می‌خورد<a class="heading-anchor" href="#section-11" aria-label="Link to this section">#</a></h3>
+<p>OpenSSH پیش‌فرض <code>6</code> دارد؛ <code>CNAAX-SSH-004</code> مقدار حداکثر <code>4</code> می‌خواهد. بررسی از
+<code>compare: lte</code> استفاده می‌کند، پس <code>4</code> یا کمتر قبول است.</p>
+<h3 id="section-12">نتایج بین <code>sudo</code> و کاربر عادی تغییر می‌کنند<a class="heading-anchor" href="#section-12" aria-label="Link to this section">#</a></h3>
+<p>برخی مشاهده‌ها به root نیاز دارند: پیکربندی اصلی SSH، وضعیت فایروال و بخشی از
+فراداده فایل‌سیستم. اجراهای غیرممتاز به پیش‌فرض‌های مستند برمی‌گردند و محدودیت
+را گزارش می‌کنند. وقتی نتیجه مبنای تصمیم است ممیزی را با <code>sudo</code> اجرا کنید.</p>
+<h3 id="section-13"><code>UNSUPPORTED</code> به‌جای <code>FAIL</code><a class="heading-anchor" href="#section-13" aria-label="Link to this section">#</a></h3>
+<p><code>UNSUPPORTED</code> یعنی موتور نتوانسته مشاهده را انجام دهد: systemd گمشده، فایل
+ناخوانا، کلید sysctl در دسترس نبودن یا پلتفرم ناشناخته. قبولی نیست. <code>details</code>
+و <code>error</code> را در نتیجه بخوانید.</p>
+<h3 id="section-14"><code>NOT_APPLICABLE</code> برای قاعده‌ای که انتظار داشتم<a class="heading-anchor" href="#section-14" aria-label="Link to this section">#</a></h3>
+<p>سه دروازه می‌توانند قاعده را کنار بگذارند، به ترتیب: پلتفرم
+پشتیبانی‌نشده، محدودیت نقش، یا پیش‌نیاز گمشده (<code>openssh-server</code>، <code>systemd</code>).
+رشته <code>details</code> می‌گوید کدام یک اعمال شده است.</p>
+<h3 id="section-15">امتیاز پس از تغییر پیکربندی افت کرد<a class="heading-anchor" href="#section-15" aria-label="Link to this section">#</a></h3>
+<p>یافته‌ها بر امتیاز اثر می‌گذارند؛ <code>WARN</code> جریمه شدت را نصف می‌کند و
+<code>UNSUPPORTED</code>/<code>NOT_APPLICABLE</code> سهمی ندارند. شمارنده‌های هر وضعیت را دوباره
+بخوانید، نه اینکه امتیاز خام پروفایل یا نقش‌های مختلف را مقایسه کنید.</p>
+<h2 id="section-16">خطاهای اعمال و بازگردانی<a class="heading-anchor" href="#section-16" aria-label="Link to this section">#</a></h2>
+<h3 id="section-17"><code>CNAAX is already performing a privileged transaction</code><a class="heading-anchor" href="#section-17" aria-label="Link to this section">#</a></h3>
+<p>یک فرایند زنده <code>cnaax.lock</code> در پوشه وضعیت را نگه داشته است. تا پایان آن صبر
+کنید. اگر فرایند رفته است، CNAAX PID مرده را تشخیص و قفل را خودکار بازیابی
+می‌کند؛ اگر نمی‌تواند فایل را حذف کند، فقط پس از اطمینان از نبود فرایند CNAAX
+آن را دستی حذف کنید.</p>
+<h3 id="section-18"><code>cannot create transaction directory</code> یا <code>permission denied</code><a class="heading-anchor" href="#section-18" aria-label="Link to this section">#</a></h3>
+<p>پوشه وضعیت برای کاربر جاری قابل نوشتن نیست. root از <code>/var/lib/cnaax</code> (حالت
+<code>0700</code>) استفاده می‌کند؛ کاربران از <code>~/.local/state/cnaax</code>. عملیات ممتاز را با
+<code>sudo</code> اجرا کنید یا مالکیت پوشه وضعیت کاربر را اصلاح کنید.</p>
+<h3 id="section-19"><code>backup failed for ...</code><a class="heading-anchor" href="#section-19" aria-label="Link to this section">#</a></h3>
+<p>هدف وجود دارد اما قابل خواندن نیست، یا پوشه تراکنش قابل نوشتن نیست.
+پشتیبان‌گیری پیش از هر کنش اجرا می‌شود؛ برای آن مورد چیزی تغییر نکرده است.
+مجوزها و فضای دیسک را بررسی کنید.</p>
+<h3 id="section-20"><code>verification failed; rollback completed</code><a class="heading-anchor" href="#section-20" aria-label="Link to this section">#</a></h3>
+<p>کنش اجرا شد اما بررسی قاعده همچنان قبول نشد، بنابراین مورد بازگردانی شد.
+علت‌های رایج: فرایند دیگری فایل را برگردانده، بررسی مسیر متفاوتی از کنش
+می‌خواند، یا <code>sshd</code> reload نشده است. مورد تراکنش و مقدار <code>current</code> بررسی را
+بازرسی کنید.</p>
+<h3 id="section-21"><code>verification failed and rollback failed</code><a class="heading-anchor" href="#section-21" aria-label="Link to this section">#</a></h3>
+<p>میزبان ممکن است در وضعیت نیمه‌تغییر باشد. خطا عملیات شکست‌خورده را نام می‌برد.
+از پشتیبان خود یا مدیریت پیکربندی بازیابی کنید، سپس <code>cnaax show &lt;id&gt;</code> را برای
+دیدن دقیق فایل‌های دخیل بازرسی کنید.</p>
+<h3 id="section-22"><code>SSH drop-in configuration unavailable: ...</code><a class="heading-anchor" href="#section-22" aria-label="Link to this section">#</a></h3>
+<p>اصلاح از نوشتن drop-in خودداری می‌کند وقتی نتواند تأیید کند که
+<code>/etc/ssh/sshd_config</code> پوشه <code>/etc/ssh/sshd_config.d</code> را include می‌کند. این
+معمولاً مشکل دسترسی خواندن پیکربندی اصلی یا توزیعی است که include را فعال
+نمی‌کند. include را اصلاح کنید یا از مدیریت پیکربندی استفاده کنید؛ موتور فایل
+اصلی را ویرایش نمی‌کند.</p>
+<h3 id="section-23"><code>sshd binary not found; cannot validate SSH configuration</code><a class="heading-anchor" href="#section-23" aria-label="Link to this section">#</a></h3>
+<p>هندلر SSH تغییرات را با <code>/usr/sbin/sshd -t</code> یا <code>/usr/bin/sshd -t</code> اعتبارسنجی
+می‌کند. روی میزبانی بدون باینری سرور، کنش شکست می‌خورد و بازگردانی می‌شود.
+سرور SSH را نصب کنید یا از اصلاح SSH در آن میزبان پرهیز کنید.</p>
+<h3 id="section-24"><code>unable to reload SSH service</code><a class="heading-anchor" href="#section-24" aria-label="Link to this section">#</a></h3>
+<p>نه <code>systemctl reload ssh</code> و نه <code>systemctl reload sshd</code> موفق نشد. پیکربندی ممکن
+است معتبر باشد، اما موتور reload شکست‌خورده را کنش شکست‌خورده می‌داند و
+بازگردانی می‌کند. وضعیت service manager را بررسی کنید.</p>
+<h3 id="section-25"><code>a transaction failed and later items were not applied</code><a class="heading-anchor" href="#section-25" aria-label="Link to this section">#</a></h3>
+<p>اجرا روی <code>ERROR</code>، <code>FAILED</code> یا <code>ROLLBACK_FAILED</code> متوقف می‌شود. موردی که شکست
+خورده و تمیز بازگردانی شده به <code>ROLLBACK_COMPLETED</code> می‌رسد و اجرا ادامه
+می‌یابد. <code>cnaax show &lt;id&gt;</code> را برای دیدن موردی که اجرا را متوقف کرده و موارد
+قبلی که اعمال‌شده باقی مانده‌اند بازرسی کنید.</p>
+<h3 id="section-26"><code>rollback</code> آنچه انتظار داشتم را بازنگرداند<a class="heading-anchor" href="#section-26" aria-label="Link to this section">#</a></h3>
+<p>بازگردانی دقیقاً پشتیبان‌های ثبت‌شده همان تراکنش را برمی‌گرداند. اگر فرایند
+دیگری فایل‌ها را پس از تراکنش تغییر داده باشد، بازگردانی آن تغییرات بعدی را با
+محتوای پیش از تراکنش بازنویسی می‌کند. بازگردانی یک اقدام بازیابی عامدانه است،
+نه merge. نگاه کنید به <a href="transactions-and-rollback.html">تراکنش‌ها و بازگردانی</a>.</p>
+<h2 id="section-27">خطاهای داده و نصب<a class="heading-anchor" href="#section-27" aria-label="Link to this section">#</a></h2>
+<h3 id="section-28">قواعد یا پروفایل‌ها از پوشه اشتباه بارگذاری می‌شوند<a class="heading-anchor" href="#section-28" aria-label="Link to this section">#</a></h3>
+<p>ترتیب حل: پرچم‌های <code>--rules</code>/<code>--profiles</code>، <code>CNAAX_RULES_DIR</code>/
+<code>CNAAX_PROFILES_DIR</code>، <code>./rules</code> و <code>./profiles</code> در پوشه جاری، سپس داده
+نصب‌شده. به‌عنوان root، داده نصب‌شده همیشه <code>/usr/share/cnaax</code> است. به‌عنوان
+غیرroot، ابتدا <code>$XDG_DATA_HOME/cnaax</code> پرشده (پیش‌فرض <code>~/.local/share/cnaax</code>)
+اولویت دارد، سپس <code>/usr/share/cnaax</code> از بسته بومی یا نصب root، سپس مسیر
+کاربری. اجرا از checkout مخزن بی‌صدا checkout را ترجیح می‌دهد. در اسکریپت‌ها از
+پرچم‌های صریح استفاده کنید.</p>
+<h3 id="section-29">فرمان غیرroot قواعد یا پروفایل‌های نصب‌شده را پیدا نمی‌کند<a class="heading-anchor" href="#section-29" aria-label="Link to this section">#</a></h3>
+<p>هنگام استفاده از بسته بومی بررسی کنید <code>/usr/share/cnaax/rules</code> و
+<code>/usr/share/cnaax/profiles</code> وجود دارند، یا داده را کاربری نصب کنید. اگر هر دو
+وجود دارند، درخت داده کاربری عامدانه درخت سیستمی را بازنویسی می‌کند؛ پرچم‌های
+صریح <code>--rules</code>/<code>--profiles</code> بدهید یا درخت کهنه کاربری را حذف کنید.</p>
+<h3 id="section-30">حذف بسته <code>/var/lib/cnaax</code> را نگه می‌دارد<a class="heading-anchor" href="#section-30" aria-label="Link to this section">#</a></h3>
+<p>این عامدانه است: وضعیت تراکنش و پشتیبان‌ها متعلق به بسته <code>.deb</code> یا <code>.rpm</code>
+نیستند، بنابراین حذف و ارتقا آن‌ها را برای <code>cnaax rollback</code> حفظ می‌کنند. فقط
+وقتی تاریخچه دیگر لازم نیست <code>/var/lib/cnaax</code> را دستی حذف کنید.</p>
+<h3 id="section-31"><code>--no-build requires ./bin/cnaax</code><a class="heading-anchor" href="#section-31" aria-label="Link to this section">#</a></h3>
+<p>نصب‌کننده خواسته باینری موجود را دوباره استفاده کند اما وجود ندارد.
+<code>make build</code> اجرا کنید یا <code>--no-build</code> را حذف کنید.</p>
+<h3 id="section-32"><code>already contains N non-CNAAX file(s)</code><a class="heading-anchor" href="#section-32" aria-label="Link to this section">#</a></h3>
+<p>پوشه داده فایل بیگانه دارد و manifest ندارد. از <code>--data-dir</code> اختصاصی استفاده
+کنید یا پوشه را پاک کنید. نصب‌کننده از بازنویسی داده ناشناخته خودداری می‌کند.</p>
+<h3 id="section-33"><code>cannot write install manifest</code><a class="heading-anchor" href="#section-33" aria-label="Link to this section">#</a></h3>
+<p>پوشه وضعیت قابل نوشتن نیست. مجوزها را اصلاح کنید یا <code>--state-dir</code> بدهید.</p>
+<h3 id="section-34">حذف‌کننده نصب را پیدا نمی‌کند<a class="heading-anchor" href="#section-34" aria-label="Link to this section">#</a></h3>
+<p>حذف‌کننده manifest نصب را از پوشه وضعیت می‌خواند. اگر نصب از مسیرهای سفارشی
+استفاده کرده، <code>--bin-dir</code>، <code>--data-dir</code> و <code>--state-dir</code> را صریح بدهید.</p>
+<h3 id="section-35">وضعیت پس از حذف باقی می‌ماند<a class="heading-anchor" href="#section-35" aria-label="Link to this section">#</a></h3>
+<p>وضعیت تراکنش عامدانه حفظ می‌شود تا تغییرات همچنان قابل بازگردانی باشند. وقتی
+تاریخچه لازم نیست از <code>make uninstall-purge</code> یا
+<code>./scripts/uninstall.sh --purge --yes</code> استفاده کنید.</p>
+<h2 id="section-36">مشکلات TUI<a class="heading-anchor" href="#section-36" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>زیر 46 × 10 سلول، TUI پیام تغییر اندازه نشان می‌دهد نه قاب شکسته.</li>
+<li>رنگ گمشده: <code>NO_COLOR</code>، <code>CNAAX_NO_COLOR</code>، <code>TERM=dumb</code> و <code>--no-color</code> را
+  بررسی کنید.</li>
+<li>کلیدها کار نمی‌کنند: مطمئن شوید ترمینال focus دارد و در حالت copy
+  multiplexer نیست.</li>
+<li><code>q</code> در فشار اول آماده و در دوم خارج می‌شود؛ <code>Ctrl-C</code> فوری خارج می‌شود.</li>
+<li>TUI فقط‌خواندنی است. کلید apply پنهانی ندارد؛ برای تغییرات از CLI استفاده
+  کنید.</li>
+</ul>
+<h2 id="section-37">جمع‌آوری بسته پشتیبانی<a class="heading-anchor" href="#section-37" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">cnaax version
+cnaax detect --json &gt; snapshot.json
+cnaax audit --profile standard --role generic-server --json &gt; audit.json
+cnaax plan --profile standard --role generic-server --dry-run &gt; plan.txt
+cnaax history --json &gt; history.json
+</code></pre></div>
+<p>فرمان شکست‌خورده، کد خروج و متن دقیق خطا را شامل کنید. پیش از اشتراک،
+hostnameها، نام کاربران، مسیرها و محتوای پیکربندی را حذف یا مبهم کنید. هرگز
+<code>/etc/shadow</code>، کلیدهای خصوصی یا فایل کامل <code>sshd_config</code> را نچسبانید.</p>
+<h2 id="section-38">جستارهای وابسته<a class="heading-anchor" href="#section-38" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="install-and-build.html">نصب و ساخت</a> — رفتار نصب‌کننده</li>
+<li><a href="cli-reference.html">مرجع خط فرمان</a> — پرچم‌ها، کدهای خروج، JSON</li>
+<li><a href="safety-model.html">مدل ایمنی</a> — قفل و تأیید</li>
+<li><a href="transactions-and-rollback.html">تراکنش‌ها و بازگردانی</a> — جزئیات بازیابی</li>
+</ul>
+</article>
+<aside class="toc" aria-label="در این صفحه">
+<div class="toc-inner">
+<p class="toc-title">در این صفحه</p>
+<ul>
+<li><a href="#section-1">فرمان‌های تشخیصی</a></li>
+<li><a href="#section-2">خطاهای انتخاب</a><ul>
+<li><a href="#section-3">unknown server role "..."</a></li>
+<li><a href="#section-4">unknown profile "..."</a></li>
+<li><a href="#section-5">profile "..." references unknown rule "..."</a></li>
+<li><a href="#section-6">circular profile inheritance involving "..."</a></li>
+<li><a href="#section-7">duplicate rule ID "..." یا duplicate profile name "..."</a></li>
+<li><a href="#section-8">rule ... uses unknown check handler ...</a></li>
+</ul>
+</li>
+<li><a href="#section-9">یافته‌های ممیزی</a><ul>
+<li><a href="#section-10">SSH-001 مقدار PermitRootLogin=prohibit-password را FAIL گزارش می‌کند</a></li>
+<li><a href="#section-11">MaxAuthTries روی میزبان پیش‌فرض شکست می‌خورد</a></li>
+<li><a href="#section-12">نتایج بین sudo و کاربر عادی تغییر می‌کنند</a></li>
+<li><a href="#section-13">UNSUPPORTED به‌جای FAIL</a></li>
+<li><a href="#section-14">NOT_APPLICABLE برای قاعده‌ای که انتظار داشتم</a></li>
+<li><a href="#section-15">امتیاز پس از تغییر پیکربندی افت کرد</a></li>
+</ul>
+</li>
+<li><a href="#section-16">خطاهای اعمال و بازگردانی</a><ul>
+<li><a href="#section-17">CNAAX is already performing a privileged transaction</a></li>
+<li><a href="#section-18">cannot create transaction directory یا permission denied</a></li>
+<li><a href="#section-19">backup failed for ...</a></li>
+<li><a href="#section-20">verification failed; rollback completed</a></li>
+<li><a href="#section-21">verification failed and rollback failed</a></li>
+<li><a href="#section-22">SSH drop-in configuration unavailable: ...</a></li>
+<li><a href="#section-23">sshd binary not found; cannot validate SSH configuration</a></li>
+<li><a href="#section-24">unable to reload SSH service</a></li>
+<li><a href="#section-25">a transaction failed and later items were not applied</a></li>
+<li><a href="#section-26">rollback آنچه انتظار داشتم را بازنگرداند</a></li>
+</ul>
+</li>
+<li><a href="#section-27">خطاهای داده و نصب</a><ul>
+<li><a href="#section-28">قواعد یا پروفایل‌ها از پوشه اشتباه بارگذاری می‌شوند</a></li>
+<li><a href="#section-29">فرمان غیرroot قواعد یا پروفایل‌های نصب‌شده را پیدا نمی‌کند</a></li>
+<li><a href="#section-30">حذف بسته /var/lib/cnaax را نگه می‌دارد</a></li>
+<li><a href="#section-31">--no-build requires ./bin/cnaax</a></li>
+<li><a href="#section-32">already contains N non-CNAAX file(s)</a></li>
+<li><a href="#section-33">cannot write install manifest</a></li>
+<li><a href="#section-34">حذف‌کننده نصب را پیدا نمی‌کند</a></li>
+<li><a href="#section-35">وضعیت پس از حذف باقی می‌ماند</a></li>
+</ul>
+</li>
+<li><a href="#section-36">مشکلات TUI</a></li>
+<li><a href="#section-37">جمع‌آوری بسته پشتیبانی</a></li>
+<li><a href="#section-38">جستارهای وابسته</a></li>
+</ul>
+<a class="toc-top" href="#main">بازگشت به بالا</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="transactions-and-rollback.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>قبلی</span><span class="pager-title">تراکنش‌ها و بازگردانی</span></a><a class="pager-link pager-next" href="development.html"><span class="pager-kicker">بعدی<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">توسعه</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© ۲۰۲۶ پروژه CNAAX. تمام حقوق محفوظ است.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">مستندات</p><a href="architecture.html">معماری</a><a href="install-and-build.html">نصب و ساخت</a><a href="cli-reference.html">مرجع خط فرمان</a><a href="rules-and-handlers.html">قواعد و هندلرها</a><a href="rule-catalog.html">فهرست قواعد</a></div><div class="footer-col"><p class="footer-title">عملیات</p><a href="safety-model.html">مدل ایمنی</a><a href="transactions-and-rollback.html">تراکنش‌ها و بازگردانی</a><a href="troubleshooting.html">عیب‌یابی</a><a href="development.html">توسعه</a><a href="licensing.html">مجوز</a></div><div class="footer-col"><p class="footer-title">پروژه</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">پرسش‌های متداول</a><a href="glossary.html">واژه‌نامه</a><a href="licensing.html">مجوز</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>ممیزی و سخت‌سازی امنیت لینوکس</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="عنوان، مفهوم یا دستور را جستجو کنید" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">برای بستن Esc، برای انتخاب Enter</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -48,7 +48,11 @@ pub struct ApplyOptions {
 
 impl Engine {
     pub fn new(fs: Arc<dyn Fs>, runner: Arc<dyn Runner>, state_dir: String) -> Self {
-        Self { fs, runner, state_dir }
+        Self {
+            fs,
+            runner,
+            state_dir,
+        }
     }
 
     pub fn known_check_handler(&self, h: &str) -> bool {
@@ -173,7 +177,10 @@ impl Engine {
                 } else {
                     expected_parts.push(format!("mode={}", mode_str));
                     if current_mode != parsed {
-                        failures.push(format!("mode is {:04o}, expected {}", current_mode, mode_str));
+                        failures.push(format!(
+                            "mode is {:04o}, expected {}",
+                            current_mode, mode_str
+                        ));
                     }
                 }
             }
@@ -204,7 +211,12 @@ impl Engine {
         cr
     }
 
-    fn check_ssh_config(&self, rule: &Rule, snap: &SystemSnapshot, mut cr: CheckResult) -> CheckResult {
+    fn check_ssh_config(
+        &self,
+        rule: &Rule,
+        snap: &SystemSnapshot,
+        mut cr: CheckResult,
+    ) -> CheckResult {
         let key = param_string(&rule.check.params, "key", "");
         let expected = param_string(&rule.check.params, "expected", "");
         let compare = param_string(&rule.check.params, "compare", "equals");
@@ -302,7 +314,10 @@ impl Engine {
         if home.is_empty() {
             return (
                 RISK_MEDIUM.into(),
-                format!("cannot determine home directory for administrative user {}", user),
+                format!(
+                    "cannot determine home directory for administrative user {}",
+                    user
+                ),
             );
         }
         let key_file = join_path(&[&home, ".ssh", "authorized_keys"]);
@@ -434,9 +449,10 @@ impl Engine {
     }
 
     fn check_systemd_failed(&self, mut cr: CheckResult) -> CheckResult {
-        let res = self
-            .runner
-            .run("systemctl", &["list-units", "--state=failed", "--no-legend", "--no-pager"]);
+        let res = self.runner.run(
+            "systemctl",
+            &["list-units", "--state=failed", "--no-legend", "--no-pager"],
+        );
         if res.exit_code != 0 {
             cr.status = STATUS_UNSUPPORTED.into();
             cr.error = "systemd failed-unit query unavailable".into();
@@ -471,13 +487,15 @@ impl Engine {
             "file.permission" => {
                 let path = self.file_permission_path(rule);
                 if path.is_empty() {
-                    item.warnings.push("file.permission remediation requires path".into());
+                    item.warnings
+                        .push("file.permission remediation requires path".into());
                     return item;
                 }
                 let exists = match self.fs.exists(&path) {
                     Ok(b) => b,
                     Err(e) => {
-                        item.warnings.push(format!("cannot inspect {}: {}", path, e));
+                        item.warnings
+                            .push(format!("cannot inspect {}: {}", path, e));
                         return item;
                     }
                 };
@@ -590,11 +608,7 @@ impl Engine {
         } else {
             &rule.remediation.params
         };
-        param_string(
-            params,
-            "path",
-            &param_string(check, "path", ""),
-        )
+        param_string(params, "path", &param_string(check, "path", ""))
     }
 
     fn file_permission_action(&self, rule: &Rule, path: &str) -> PlanAction {
@@ -612,11 +626,7 @@ impl Engine {
             action_type: "file_permission".into(),
             description: format!("Correct permissions on {}", path),
             path: path.to_string(),
-            mode: param_string(
-                params,
-                "mode",
-                &param_string(check, "mode", ""),
-            ),
+            mode: param_string(params, "mode", &param_string(check, "mode", "")),
             uid: -1,
             gid: -1,
             restrict,
@@ -890,7 +900,13 @@ impl Engine {
                         .map_err(|e| format!("invalid mode {}: {}", go_quote(&action.mode), e))?
                 };
                 self.fs
-                    .atomic_write(&action.path, action.content.as_bytes(), mode, action.uid, action.gid)
+                    .atomic_write(
+                        &action.path,
+                        action.content.as_bytes(),
+                        mode,
+                        action.uid,
+                        action.gid,
+                    )
                     .map_err(|e| format!("atomic write failed for {}: {}", action.path, e))
             }
             "sshd_config" => self.apply_ssh_setting(&action.key, &action.value),
@@ -988,7 +1004,9 @@ impl Engine {
         if res.exit_code == 0 {
             return Ok(());
         }
-        let res = self.runner.run("sysctl", &["-w", &format!("{}={}", key, value)]);
+        let res = self
+            .runner
+            .run("sysctl", &["-w", &format!("{}={}", key, value)]);
         if res.exit_code != 0 {
             return Err(format!(
                 "failed to apply sysctl value: {}",
@@ -1033,7 +1051,10 @@ impl Engine {
     }
 
     fn restore_backup(&self, backup: &Backup) -> Result<(), String> {
-        let data = self.fs.read_file(&backup.backup_path).map_err(|e| e.to_string())?;
+        let data = self
+            .fs
+            .read_file(&backup.backup_path)
+            .map_err(|e| e.to_string())?;
         let mut mode = 0o644u32;
         if !backup.mode.is_empty() {
             if let Ok(parsed) = parse_octal_u32_go(&backup.mode) {
@@ -1175,11 +1196,10 @@ fn requirements_met(rule: &Rule, snap: &SystemSnapshot) -> bool {
                     return false;
                 }
             }
-            "systemd" => {
-                if !snap.systemd {
-                    return false;
-                }
+            "systemd" if !snap.systemd => {
+                return false;
             }
+            "systemd" => {}
             _ => {}
         }
     }
@@ -1234,7 +1254,7 @@ fn ssh_change_has_lockout_relevance(key: &str, expected: &str) -> bool {
 }
 
 fn sanitize_key(key: &str) -> String {
-    key.replace('.', "-").replace('/', "-")
+    key.replace(['.', '/'], "-")
 }
 
 fn affected_paths(actions: &[PlanAction]) -> Vec<String> {
@@ -1283,7 +1303,11 @@ mod hex {
     }
 }
 
-pub fn param_string(params: &Option<std::collections::BTreeMap<String, Value>>, key: &str, def: &str) -> String {
+pub fn param_string(
+    params: &Option<std::collections::BTreeMap<String, Value>>,
+    key: &str,
+    def: &str,
+) -> String {
     match params {
         Some(map) => match map.get(key) {
             Some(Value::String(s)) => s.clone(),
@@ -1293,7 +1317,10 @@ pub fn param_string(params: &Option<std::collections::BTreeMap<String, Value>>, 
     }
 }
 
-fn param_string_opt(params: &Option<std::collections::BTreeMap<String, Value>>, key: &str) -> Option<String> {
+fn param_string_opt(
+    params: &Option<std::collections::BTreeMap<String, Value>>,
+    key: &str,
+) -> Option<String> {
     match params {
         Some(map) => match map.get(key) {
             Some(Value::String(s)) => Some(s.clone()),

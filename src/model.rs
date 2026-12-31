@@ -28,7 +28,9 @@ mod go_time {
         serializer.serialize_str(&out)
     }
 
-    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<DateTime<Utc>, D::Error> {
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<DateTime<Utc>, D::Error> {
         let s = String::deserialize(deserializer)?;
         DateTime::parse_from_rfc3339(&s)
             .map(|d| d.with_timezone(&Utc))
@@ -220,9 +222,7 @@ pub fn marshal_pretty_json<T: Serialize>(v: &T) -> Result<String, serde_json::Er
 impl Rule {
     pub fn has_tag(&self, tag: &str) -> bool {
         let tag = tag.trim().to_lowercase();
-        self.tags
-            .iter()
-            .any(|t| t.trim().to_lowercase() == tag)
+        self.tags.iter().any(|t| t.trim().to_lowercase() == tag)
     }
 
     pub fn validate(&self) -> Result<(), String> {
@@ -645,6 +645,90 @@ pub struct CategorySummary {
     pub summary: Summary,
 }
 
+/// EvaluationCoverage describes how many selected controls produced an
+/// evaluated result (PASS, FAIL, or WARN) versus how many were skipped by
+/// applicability/platform gates or failed to evaluate.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EvaluationCoverage {
+    #[serde(default)]
+    pub total: i64,
+    #[serde(default)]
+    pub evaluated: i64,
+    #[serde(default)]
+    pub percent: i64,
+    #[serde(default)]
+    pub pass: i64,
+    #[serde(default)]
+    pub fail: i64,
+    #[serde(default)]
+    pub warn: i64,
+    #[serde(default)]
+    pub not_applicable: i64,
+    #[serde(default)]
+    pub unsupported: i64,
+    #[serde(default)]
+    pub error: i64,
+    #[serde(default)]
+    pub skipped: i64,
+}
+
+impl EvaluationCoverage {
+    pub fn is_complete(&self) -> bool {
+        self.total == 0 || self.evaluated == self.total
+    }
+}
+
+/// score_rating maps a numeric score and evaluation coverage to a shared
+/// rating label. Partial coverage can never claim EXCELLENT, and a report
+/// with no evaluated controls is explicitly labelled rather than treated as
+/// a perfect score.
+pub fn score_rating(score: i64, coverage: &EvaluationCoverage) -> &'static str {
+    if coverage.total == 0 {
+        return "NOT EVALUATED";
+    }
+    if coverage.evaluated == 0 {
+        return "NO EVALUATED CONTROLS";
+    }
+    let partial = !coverage.is_complete();
+    match score {
+        90.. => {
+            if partial {
+                "GOOD (PARTIAL)"
+            } else {
+                "EXCELLENT"
+            }
+        }
+        80..=89 => {
+            if partial {
+                "GOOD (PARTIAL)"
+            } else {
+                "GOOD"
+            }
+        }
+        60..=79 => {
+            if partial {
+                "FAIR (PARTIAL)"
+            } else {
+                "FAIR"
+            }
+        }
+        40..=59 => {
+            if partial {
+                "AT RISK (PARTIAL)"
+            } else {
+                "AT RISK"
+            }
+        }
+        _ => {
+            if partial {
+                "CRITICAL (PARTIAL)"
+            } else {
+                "CRITICAL"
+            }
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuditReport {
     #[serde(default = "zero_time", with = "go_time")]
@@ -659,10 +743,14 @@ pub struct AuditReport {
     pub results: Option<Vec<CheckResult>>,
     #[serde(default)]
     pub summary: Summary,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(default)]
+    pub coverage: EvaluationCoverage,
+    #[serde(default)]
     pub categories: Vec<CategorySummary>,
     #[serde(default)]
     pub score: i64,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub grade: String,
 }
 
 impl Default for AuditReport {
@@ -674,8 +762,10 @@ impl Default for AuditReport {
             role: String::new(),
             results: None,
             summary: Default::default(),
+            coverage: Default::default(),
             categories: Vec::new(),
             score: 0,
+            grade: String::new(),
         }
     }
 }

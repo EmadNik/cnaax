@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light" data-root=".">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install &amp; Build · CNAAX Documentation</title>
+<meta name="description" content="Build CNAAX from source, install it for a user or the whole system, manage upgrades, and remove it without leaving guesswork behind.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="Install &amp; Build · CNAAX Documentation">
+<meta property="og:description" content="Build CNAAX from source, install it for a user or the whole system, manage upgrades, and remove it without leaving guesswork behind.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/cnaax-logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Documentation</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>Install &amp; Build</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">Search</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="fa/install-and-build.html" hreflang="fa"><span>فارسی</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>Search</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">Overview</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>Architecture</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Getting started</p><ul class="nav-list"><li><a class="nav-link is-active" href="install-and-build.html" aria-current="page"><span class="nav-index">02</span><span>Install &amp; Build</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>CLI Reference</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Core concepts</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>Rules &amp; Handlers</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>Rule Catalog</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>Profiles</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>Server Roles</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Operations</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>Safety Model</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>Transactions &amp; Rollback</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>Troubleshooting</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Reference</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>Development</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>FAQ</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>Roadmap</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>Glossary</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>Licensing</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>License: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="m7 9 3 3-3 3M13 15h4"></path></svg><span>Getting started</span><span class="eyebrow-sep">/</span><span>02</span></p>
+<h1>Install &amp; Build</h1>
+<p class="page-lede">Build CNAAX from source, install it for a user or the whole system, manage upgrades, and remove it without leaving guesswork behind.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>9 min read</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>CNAAX ships as a single Rust binary together with two data trees: rules and
+profiles. There is no daemon, no database, and no runtime package manager
+dependency. Installation is therefore a binary copy plus validated YAML data.</p>
+<h2 id="requirements">Requirements<a class="heading-anchor" href="#requirements" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rust</td>
+<td>Stable toolchain with Cargo for building from source. Release packaging also needs the <code>x86_64-unknown-linux-musl</code> target. Not needed for prebuilt packages or bundles.</td>
+</tr>
+<tr>
+<td><code>rustfmt</code> / <code>clippy</code></td>
+<td>Only for development checks; not needed to build or run.</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Modern systemd-based distributions. The shipped rules target Debian, Ubuntu, Fedora, and RHEL-compatible systems.</td>
+</tr>
+<tr>
+<td>Shell</td>
+<td>POSIX <code>sh</code> for the installer, uninstaller, packaging, and test scripts.</td>
+</tr>
+<tr>
+<td>Coreutils</td>
+<td><code>cp</code>, <code>mv</code>, <code>mkdir</code>, <code>find</code>, <code>chmod</code>, <code>sha256sum</code>, <code>tar</code>, and standard utilities for installer and packaging.</td>
+</tr>
+<tr>
+<td>Packaging tools</td>
+<td><code>dpkg-deb</code>, <code>rpmbuild</code>, <code>tar</code>, and <code>gzip</code> only when building release packages.</td>
+</tr>
+<tr>
+<td>Container runtime</td>
+<td>Podman or Docker only for <code>scripts/test-packages.sh</code>.</td>
+</tr>
+<tr>
+<td>Make</td>
+<td>Optional; the Makefile is a convenience wrapper around Cargo and the scripts.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Rust crate uses locked third-party crates recorded in <code>Cargo.toml</code> and
+<code>Cargo.lock</code> (including <code>serde</code>, <code>serde_json</code>, <code>serde_yaml</code>, <code>chrono</code>, <code>rand</code>,
+<code>sha2</code>, and <code>libc</code>). The TUI and terminal styling use ANSI/termios-style
+handling without an external TUI framework.</p>
+<h2 id="build-from-source">Build from source<a class="heading-anchor" href="#build-from-source" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">git clone https://github.com/EmadNik/cnaax.git
+cd cnaax
+make build
+</code></pre></div>
+<p><code>make build</code> runs <code>cargo build --locked --release</code> and copies the binary to
+<code>bin/cnaax</code>. It creates <code>bin/</code> first, so it works after <code>make clean</code>.</p>
+<p>Available development targets:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">make build      # cargo build --locked --release -&gt; bin/cnaax
+make test       # cargo test --locked
+make fmt        # cargo fmt
+make vet        # cargo clippy --locked --all-targets -- -D warnings
+make clean      # remove bin/
+sh scripts/test.sh        # fmt check + locked clippy + locked tests
+sh scripts/dev-check.sh   # locked build + clippy + tests + rule/profile validation
+</code></pre></div>
+<p><code>scripts/test.sh</code> exits non-zero when any file needs formatting; it does not
+merely print a list. <code>scripts/dev-check.sh</code> additionally validates the shipped
+rule and profile data.</p>
+<h2 id="install-from-prebuilt-packages">Install from prebuilt packages<a class="heading-anchor" href="#install-from-prebuilt-packages" aria-label="Link to this section">#</a></h2>
+<p><code>scripts/package-release.sh</code> builds reproducible Linux x86_64 artifacts from a
+static <code>x86_64-unknown-linux-musl</code> binary:</p>
+<ul>
+<li><code>cnaax-1.3.5-linux-x86_64.tar.gz</code> — portable bundle containing <code>bin/cnaax</code>,
+  <code>rules/</code>, <code>profiles/</code>, <code>scripts/install.sh</code>, <code>scripts/uninstall.sh</code>,
+  <code>LICENSE</code>, <code>README.md</code>, <code>INSTALL.md</code>, <code>VERSION</code>, and <code>PROVENANCE</code>;</li>
+<li><code>cnaax_1.3.5-1_amd64.deb</code> — native package for Debian and Ubuntu;</li>
+<li><code>cnaax-1.3.5-1.x86_64.rpm</code> — native package for Fedora and RHEL-compatible
+  systems;</li>
+<li><code>cnaax-1.3.5-linux-x86_64.PROVENANCE</code>, per-artifact <code>.sha256</code> files, and
+  <code>SHA256SUMS</code>.</li>
+</ul>
+<p><code>PROVENANCE</code> records the commit, target, build date (<code>SOURCE_DATE_EPOCH</code>),
+compiler versions, and binary/data tree hashes. <code>SOURCE_DATE_EPOCH</code> pins
+archive and package timestamps; otherwise the latest commit time is used.
+Verify every artifact before installing:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">(cd dist &amp;&amp; sha256sum -c SHA256SUMS)
+</code></pre></div>
+<p>The static binary has no host glibc version dependency, so the same package
+runs on Debian, Ubuntu, Fedora, and RHEL-compatible releases.</p>
+<h3 id="native-deb-and-rpm-packages">Native <code>.deb</code> and <code>.rpm</code> packages<a class="heading-anchor" href="#native-deb-and-rpm-packages" aria-label="Link to this section">#</a></h3>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">sudo apt install ./dist/cnaax_1.3.5-1_amd64.deb    # Debian/Ubuntu
+sudo dnf install ./dist/cnaax-1.3.5-1.x86_64.rpm   # Fedora/Rocky/RHEL
+</code></pre></div>
+<p>Package layout:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/usr/bin/cnaax</code></td>
+<td>Static release binary.</td>
+</tr>
+<tr>
+<td><code>/usr/share/cnaax/rules</code></td>
+<td>Shipped rule YAML.</td>
+</tr>
+<tr>
+<td><code>/usr/share/cnaax/profiles</code></td>
+<td>Shipped profile YAML.</td>
+</tr>
+<tr>
+<td><code>/usr/share/doc/cnaax/</code></td>
+<td><code>README.md</code>, <code>INSTALL.md</code>, <code>PROVENANCE</code>; Debian also installs <code>LICENSE</code> and <code>copyright</code>.</td>
+</tr>
+<tr>
+<td><code>/usr/share/licenses/cnaax/LICENSE</code></td>
+<td>License text in the RPM package.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both packages record <code>LicenseRef-CSL-1.0-Draft</code> in their metadata and include
+the verbatim <code>LICENSE</code>. They own only the paths above: <code>/var/lib/cnaax</code>
+transaction state is not part of the package, so removing or upgrading CNAAX
+never discards transaction history or backups.</p>
+<p>Package upgrades and package rollback replace the binary and shipped data
+trees:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">sudo apt install ./cnaax_1.3.6-1_amd64.deb           # upgrade (Debian/Ubuntu)
+sudo apt install ./cnaax_1.3.5-1_amd64.deb           # roll back package version
+sudo dnf upgrade ./cnaax-1.3.6-1.x86_64.rpm          # upgrade (Fedora/RHEL)
+sudo rpm -Uvh --oldpackage ./cnaax-1.3.5-1.x86_64.rpm # roll back package version
+</code></pre></div>
+<p>A package downgrade or binary rollback does not undo host configuration
+changes. Use <code>cnaax rollback &lt;transaction-id&gt;</code> against the preserved state for
+that. Validate after an upgrade:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">cnaax version
+cnaax rules validate
+cnaax profile validate
+cnaax audit --profile standard --role generic-server
+</code></pre></div>
+<p>Non-root users do not need write access to <code>/usr/share/cnaax</code>: command data
+resolution falls back to the packaged <code>/usr/share/cnaax</code> tree, while
+transaction state remains per-user under <code>$XDG_STATE_HOME/cnaax</code> (default
+<code>~/.local/state/cnaax</code>).</p>
+<p>Remove a native package with:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">sudo apt remove cnaax      # or: sudo apt purge cnaax
+sudo dnf remove cnaax
+</code></pre></div>
+<p>Removal deletes the package-owned binary, rules, profiles, and documentation.
+<code>/var/lib/cnaax</code> remains for rollback; remove it manually only after the
+transaction history is no longer needed.</p>
+<h3 id="portable-release-bundle">Portable release bundle<a class="heading-anchor" href="#portable-release-bundle" aria-label="Link to this section">#</a></h3>
+<p>The tarball remains useful when no package manager is available or for a
+per-user install. It contains <code>bin/cnaax</code>, <code>rules/</code>, <code>profiles/</code>,
+<code>scripts/install.sh</code>, <code>scripts/uninstall.sh</code>, <code>LICENSE</code>, <code>README.md</code>,
+<code>INSTALL.md</code>, <code>VERSION</code>, and <code>PROVENANCE</code>.</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">tar -xzf cnaax-1.3.5-linux-x86_64.tar.gz
+cd cnaax-1.3.5-linux-x86_64
+sudo ./scripts/install.sh          # or ./scripts/install.sh for a user install
+</code></pre></div>
+<p>The bundle installer detects the release layout, uses the included binary
+without needing Rust or Cargo, installs data and scripts, validates
+rules/profiles, and runs <code>detect</code> as a smoke test.</p>
+<h2 id="install-from-source">Install from source<a class="heading-anchor" href="#install-from-source" aria-label="Link to this section">#</a></h2>
+<p>The installer has two privilege-aware modes and accepts explicit
+destinations.</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">sudo make install              # system-wide install
+make install                   # per-user install
+sudo make uninstall            # remove, preserving transaction state
+sudo make uninstall-purge      # remove state too (confirmation required)
+</code></pre></div>
+<p>The same operations can call the scripts directly:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">sudo ./scripts/install.sh
+./scripts/install.sh
+sudo ./scripts/uninstall.sh --purge --yes
+./scripts/install.sh --help
+./scripts/uninstall.sh --help
+</code></pre></div>
+<h3 id="destinations">Destinations<a class="heading-anchor" href="#destinations" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Binary</th>
+<th>Rules and profiles</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>root (default)</td>
+<td><code>/usr/local/bin/cnaax</code></td>
+<td><code>/usr/share/cnaax</code></td>
+<td><code>/var/lib/cnaax</code></td>
+</tr>
+<tr>
+<td>user (default)</td>
+<td><code>~/.local/bin/cnaax</code></td>
+<td><code>~/.local/share/cnaax</code></td>
+<td><code>~/.local/state/cnaax</code></td>
+</tr>
+<tr>
+<td>explicit <code>--prefix P</code></td>
+<td><code>P/bin</code></td>
+<td><code>P/share/cnaax</code></td>
+<td>unchanged unless <code>--state-dir</code> is given</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>XDG_DATA_HOME</code> and <code>XDG_STATE_HOME</code> are honored for per-user defaults.
+Finer-grained control is available:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">./scripts/install.sh --bin-dir /opt/cnaax/bin --data-dir /opt/cnaax/data
+./scripts/install.sh --state-dir /srv/cnaax/state
+</code></pre></div>
+<p>Through <code>make</code>, the variables <code>PREFIX</code>, <code>BIN_DIR</code>, <code>DATA_DIR</code>, and
+<code>STATE_DIR</code> map to the installer options of the same name. <code>ARGS</code> is appended
+verbatim:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">make install PREFIX=/opt/cnaax ARGS=--no-build
+make uninstall STATE_DIR=/opt/cnaax/state ARGS=--yes
+</code></pre></div>
+<p>Empty variables keep the privilege-aware defaults.</p>
+<h3 id="what-the-installer-does">What the installer does<a class="heading-anchor" href="#what-the-installer-does" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>Detects a source checkout or a release bundle. In a checkout it checks
+   Cargo and builds with <code>cargo build --locked --release</code> unless <code>--no-build</code>
+   is given. In a release bundle it uses the included <code>bin/cnaax</code>.</li>
+<li>Reuses <code>./bin/cnaax</code> with <code>--no-build</code> in a source checkout.</li>
+<li>Installs the binary atomically: copy to <code>.cnaax.tmp.$$</code> in the destination,
+   set mode <code>0755</code>, then rename over the target.</li>
+<li>Copies the rule and profile trees into the data directory.</li>
+<li>Creates the state directory and, for a privileged install, restricts it to
+   mode <code>0700</code>.</li>
+<li>Records every installed data file in <code>$DATA_DIR/.manifest</code> so later
+   installs and removals act on exactly what CNAAX shipped.</li>
+<li>Writes <code>$STATE_DIR/install-manifest</code> with the binary, data, state, version,
+   and timestamp so the uninstaller does not have to guess.</li>
+<li>Verifies the result: the installed binary runs, <code>rules validate</code> passes,
+   <code>profile validate</code> passes, and <code>detect</code> is exercised as a smoke test.</li>
+</ol>
+<blockquote>
+<p><strong>Foreign data directories are refused.</strong> If the target data directory
+already exists without a CNAAX manifest and contains non-YAML files, the
+installer stops before creating anything. Choose a dedicated <code>--data-dir</code> or
+clean the directory first.</p>
+</blockquote>
+<h3 id="upgrades-and-rollback">Upgrades and rollback<a class="heading-anchor" href="#upgrades-and-rollback" aria-label="Link to this section">#</a></h3>
+<p>Re-running the installer is the upgrade path. From a release bundle, extract
+the new archive and re-run its <code>scripts/install.sh</code> with the same
+destinations. The previous data manifest is used to reconcile the directory:
+files recorded by an earlier install but no longer shipped are removed, and
+the new manifest replaces the old one. State, transaction history, and
+backups are preserved. Validate the installed binary and rules after an
+upgrade:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">cnaax version
+cnaax profile validate
+cnaax audit --profile standard --role generic-server
+</code></pre></div>
+<p>There is no self-updating daemon or network updater. To roll back the binary
+to an earlier release, install that release bundle again with the same
+destinations (or keep the old binary and replace it atomically). Native
+<code>.deb</code> and <code>.rpm</code> packages are also produced for 1.3.5; use the package manager
+or <code>sudo rpm -Uvh --oldpackage</code> as described above. Installing an older binary
+does not undo host configuration changes; use <code>cnaax rollback &lt;transaction-id&gt;</code>
+against the preserved state for that.</p>
+<h2 id="uninstall">Uninstall<a class="heading-anchor" href="#uninstall" aria-label="Link to this section">#</a></h2>
+<h3 id="native-packages">Native packages<a class="heading-anchor" href="#native-packages" aria-label="Link to this section">#</a></h3>
+<p><code>apt remove</code>/<code>apt purge</code> or <code>dnf remove</code>/<code>rpm -e</code> remove the package-owned
+binary, data, and documentation. They do not remove <code>/var/lib/cnaax</code>
+transaction state, so applied changes remain recoverable. Remove that state
+manually only when it is no longer needed.</p>
+<h3 id="bundle-and-source-installs">Bundle and source installs<a class="heading-anchor" href="#bundle-and-source-installs" aria-label="Link to this section">#</a></h3>
+<p>The uninstaller reads the install manifest and removes:</p>
+<ul>
+<li>the binary and any stale <code>.cnaax.tmp.*</code> staging file;</li>
+<li>exactly the rule and profile files recorded in the data manifest;</li>
+<li>directories that became empty, never shared XDG roots and never a directory
+  that still holds files CNAAX did not create.</li>
+</ul>
+<p>Transaction state is preserved by default so applied changes can still be
+rolled back. <code>--purge</code> removes it after interactive confirmation; combine it
+with <code>--yes</code> for automation. Repeated runs are idempotent.</p>
+<p>The uninstaller refuses to operate on the filesystem root and on protected
+top-level system paths. Manifest parsing is space-safe, so prefixes and state
+directories containing spaces work.</p>
+<h3 id="install-troubleshooting">Install troubleshooting<a class="heading-anchor" href="#install-troubleshooting" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--no-build requires ./bin/cnaax</code></td>
+<td>No artifact exists in a source checkout.</td>
+<td>Run <code>make build</code>, or omit <code>--no-build</code>.</td>
+</tr>
+<tr>
+<td>Cargo not found</td>
+<td>Building from source without a Rust toolchain.</td>
+<td>Install Rust/Cargo, or use a prebuilt release bundle.</td>
+</tr>
+<tr>
+<td><code>already contains N non-CNAAX file(s)</code></td>
+<td>The data directory has foreign files and no manifest.</td>
+<td>Use a dedicated <code>--data-dir</code> or clean it.</td>
+</tr>
+<tr>
+<td><code>cannot create ... (try running with sudo)</code></td>
+<td>The destination needs privileges.</td>
+<td>Re-run with <code>sudo</code>, or choose a user-writable prefix.</td>
+</tr>
+<tr>
+<td>PATH hint after a user install</td>
+<td><code>~/.local/bin</code> is not on <code>PATH</code>.</td>
+<td>Add the printed <code>export PATH=...</code> line to the shell profile.</td>
+</tr>
+<tr>
+<td><code>cannot write install manifest</code></td>
+<td>The state directory is not writable.</td>
+<td>Fix permissions or pass <code>--state-dir</code>.</td>
+</tr>
+<tr>
+<td>Uninstall cannot find the installation</td>
+<td>State was installed under a different path.</td>
+<td>Pass <code>--bin-dir</code>, <code>--data-dir</code>, and <code>--state-dir</code> explicitly.</td>
+</tr>
+<tr>
+<td>State remains after uninstall</td>
+<td>It is preserved for rollback by design.</td>
+<td>Use <code>--purge</code> when the history is no longer needed.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="runtime-directory-resolution">Runtime directory resolution<a class="heading-anchor" href="#runtime-directory-resolution" aria-label="Link to this section">#</a></h2>
+<p>Commands that load data resolve directories in this order:</p>
+<ol>
+<li><code>--rules</code> and <code>--profiles</code> flags;</li>
+<li><code>CNAAX_RULES_DIR</code> and <code>CNAAX_PROFILES_DIR</code> environment variables;</li>
+<li><code>./rules</code> and <code>./profiles</code> in the current working directory, for repository
+   checkouts;</li>
+<li>installed locations:
+   - root always uses <code>/usr/share/cnaax</code>;
+   - non-root prefers a populated <code>$XDG_DATA_HOME/cnaax</code> (default
+     <code>~/.local/share/cnaax</code>), then uses <code>/usr/share/cnaax</code> when a system
+     package or root install provides it, and otherwise falls back to the
+     per-user path.</li>
+</ol>
+<p>This lets non-root users run the native package's data without read/write
+access to <code>/usr/share/cnaax</code>, while a deliberate per-user install still takes
+precedence. Running a binary from an unpacked release bundle or source checkout
+uses <code>--rules</code>/<code>--profiles</code>, <code>CNAAX_RULES_DIR</code>/<code>CNAAX_PROFILES_DIR</code>, or the
+current directory's <code>rules</code>/<code>profiles</code> first.</p>
+<p>Transaction state is always resolved separately: <code>/var/lib/cnaax</code> for root,
+<code>$XDG_STATE_HOME/cnaax</code> (default <code>~/.local/state/cnaax</code>) otherwise; an empty
+<code>XDG_STATE_HOME</code> is ignored. Root and user histories are intentionally
+separate. Native package removal preserves <code>/var/lib/cnaax</code> for rollback.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CNAAX_RULES_DIR</code></td>
+<td>Overrides the rules directory.</td>
+</tr>
+<tr>
+<td><code>CNAAX_PROFILES_DIR</code></td>
+<td>Overrides the profiles directory.</td>
+</tr>
+<tr>
+<td><code>XDG_DATA_HOME</code></td>
+<td>Changes the per-user data root.</td>
+</tr>
+<tr>
+<td><code>XDG_STATE_HOME</code></td>
+<td>Changes the per-user state root.</td>
+</tr>
+<tr>
+<td><code>CNAAX_COLOR</code></td>
+<td>Forces ANSI styling when truthy.</td>
+</tr>
+<tr>
+<td><code>CNAAX_NO_COLOR</code></td>
+<td>Disables ANSI styling when truthy.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="versioning">Versioning<a class="heading-anchor" href="#versioning" aria-label="Link to this section">#</a></h2>
+<p>The crate version lives in <code>Cargo.toml</code> and <code>Cargo.lock</code>. The human release
+string lives in <code>src/version.rs</code> and is mirrored in <code>VERSION</code>. Release output,
+the installer, and the documentation use the same version (<code>CNAAX 1.3.5</code>). Update
+all of them together when releasing.</p>
+<h2 id="see-also">See also<a class="heading-anchor" href="#see-also" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="cli-reference.html">CLI Reference</a> — commands and flags</li>
+<li><a href="troubleshooting.html">Troubleshooting</a> — runtime diagnostics</li>
+<li><a href="development.html">Development</a> — contribution, tests, and release packaging</li>
+<li><a href="roadmap.html">Roadmap</a> — planned packaging and control coverage</li>
+</ul>
+</article>
+<aside class="toc" aria-label="On this page">
+<div class="toc-inner">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#requirements">Requirements</a></li>
+<li><a href="#build-from-source">Build from source</a></li>
+<li><a href="#install-from-prebuilt-packages">Install from prebuilt packages</a><ul>
+<li><a href="#native-deb-and-rpm-packages">Native .deb and .rpm packages</a></li>
+<li><a href="#portable-release-bundle">Portable release bundle</a></li>
+</ul>
+</li>
+<li><a href="#install-from-source">Install from source</a><ul>
+<li><a href="#destinations">Destinations</a></li>
+<li><a href="#what-the-installer-does">What the installer does</a></li>
+<li><a href="#upgrades-and-rollback">Upgrades and rollback</a></li>
+</ul>
+</li>
+<li><a href="#uninstall">Uninstall</a><ul>
+<li><a href="#native-packages">Native packages</a></li>
+<li><a href="#bundle-and-source-installs">Bundle and source installs</a></li>
+<li><a href="#install-troubleshooting">Install troubleshooting</a></li>
+</ul>
+</li>
+<li><a href="#runtime-directory-resolution">Runtime directory resolution</a></li>
+<li><a href="#versioning">Versioning</a></li>
+<li><a href="#see-also">See also</a></li>
+</ul>
+<a class="toc-top" href="#main">Back to top</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="architecture.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Previous</span><span class="pager-title">Architecture</span></a><a class="pager-link pager-next" href="cli-reference.html"><span class="pager-kicker">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">CLI Reference</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© 2026 CNAAX Project. All rights reserved.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">Documentation</p><a href="architecture.html">Architecture</a><a href="install-and-build.html">Install &amp; Build</a><a href="cli-reference.html">CLI Reference</a><a href="rules-and-handlers.html">Rules &amp; Handlers</a><a href="rule-catalog.html">Rule Catalog</a></div><div class="footer-col"><p class="footer-title">Operations</p><a href="safety-model.html">Safety Model</a><a href="transactions-and-rollback.html">Transactions &amp; Rollback</a><a href="troubleshooting.html">Troubleshooting</a><a href="development.html">Development</a><a href="licensing.html">Licensing</a></div><div class="footer-col"><p class="footer-title">Project</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">FAQ</a><a href="glossary.html">Glossary</a><a href="licensing.html">License</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>Linux security audit &amp; hardening</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="Search titles, concepts, or commands" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">Esc to close, Enter to open</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

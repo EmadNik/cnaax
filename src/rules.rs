@@ -24,8 +24,8 @@ fn is_yaml_path(path: &str) -> bool {
 
 fn walk_dir(cur: &str, is_root: bool, out: &mut Vec<String>) -> Result<(), String> {
     if is_root {
-        let meta = fs::symlink_metadata(cur)
-            .map_err(|e| fsutil::path_err("lstat", cur, e).to_string())?;
+        let meta =
+            fs::symlink_metadata(cur).map_err(|e| fsutil::path_err("lstat", cur, e).to_string())?;
         if !meta.is_dir() {
             if is_yaml_path(cur) {
                 out.push(cur.to_string());
@@ -66,9 +66,7 @@ pub fn walk_yaml_files(dir: &str) -> Result<Vec<String>, String> {
 }
 
 fn read_rule_file(path: &str) -> Result<Rule, String> {
-    let data = OsFs
-        .read_file(path)
-        .map_err(|e| e.to_string())?;
+    let data = OsFs.read_file(path).map_err(|e| e.to_string())?;
     let text = std::str::from_utf8(&data).map_err(|e| format!("yaml: invalid UTF-8: {}", e))?;
     serde_yaml::from_str::<Rule>(text).map_err(|e| e.to_string())
 }

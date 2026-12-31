@@ -1,103 +1,134 @@
-<p align="center">
-  <a href="index.html">
-    <img src="assets/cnaax-logo.png" alt="CNAAX — Security Audit &amp; Hardening" width="420">
-  </a>
-</p>
-
-<p align="center">
-  <strong>CNAAX Wiki</strong> ·
-  <a href="index.html">Home</a> ·
-  <a href="fa/Server-Roles.md" lang="fa" dir="rtl">فارسی</a>
-</p>
-
----
-
 # Server Roles
 
-A role describes what kind of server is being audited. Roles let rules stand
-down where they would break the server's purpose — a NAT/VPN gateway
-legitimately forwards packets, so a "disable ip_forward" rule must not flag
-or remediate it.
+A server role tells CNAAX what the host is for. Roles do not add or remove
+rules from a profile; they decide whether a selected rule is applicable. This
+separation lets one `standard` profile serve a web tier and a database tier
+without pretending their network requirements are identical.
 
-## Valid roles
-
-| Role | Documented in rules as |
-|------|------------------------|
-| `generic-server` | default role; allowed by the SSH rules |
-| `web-server` | allowed by the SSH rules |
-| `database-server` | allowed by the SSH rules |
-| `reverse-proxy` | allowed by the SSH rules; excluded by the ip_forward rule |
-| `bastion` | allowed by the SSH rules |
-| `container-host` | allowed only by rules without an allowlist; excluded by the ip_forward rule |
-| `vpn-server` | excluded by the ip_forward rule |
-
-Role matching is case-insensitive; the default is `generic-server`.
-
-## Constraint semantics
-
-Per rule, in `role_constraints`:
-
-- `allowed` — if set, the role **must** be in this list.
-- `excluded` — the role must not be in this list.
-
-Both are checked after platform support and before requirements. A rule that
-does not match is reported as `NOT_APPLICABLE` with the details string
-"Rule is not applicable to the selected server role." — it is visible in
-reports and JSON, never hidden.
-
-```yaml
-role_constraints:
-  allowed:  [generic-server, web-server, database-server, reverse-proxy, bastion]
-  excluded: [container-host, vpn-server]
+```sh
+cnaax audit --profile standard --role web-server
 ```
 
-If `allowed` is absent, the rule is eligible for every role except those in
-`excluded`. If both are absent, the rule is role-neutral.
+## Known roles
 
-## Validation
+| Role | Intended host |
+|------|---------------|
+| `generic-server` | Default. A general-purpose Linux server with no specialized network function. |
+| `web-server` | HTTP/HTTPS front ends and application servers. |
+| `database-server` | Database hosts. |
+| `reverse-proxy` | Reverse proxies, load balancers, and ingress tiers. |
+| `bastion` | Administrative jump hosts. |
+| `container-host` | Hosts running container workloads, where forwarding and CNI behavior differ. |
+| `vpn-server` | VPN terminators that legitimately route or forward traffic. |
 
-Unknown roles are **rejected with an error** before evaluation:
+The default is `generic-server`. The value is matched case-insensitively and
+surrounding whitespace is ignored, so `Web-Server` and `web-server` are the
+same role. An empty value falls back to the default.
 
-```console
-$ cnaax audit --role webserver
-Error: unknown server role "webserver" (valid roles: generic-server, web-server,
+## Strict validation
+
+An unknown role is rejected before any rule is evaluated:
+
+```text
+Error: unknown server role "web" (valid roles: generic-server, web-server,
 database-server, reverse-proxy, bastion, container-host, vpn-server)
 ```
 
-This is deliberate. If a typo silently degraded concealment — marking
-role-constrained rules NOT_APPLICABLE — an audit would look better without
-being any safer. The strict error trades convenience for reporting honesty.
+This is deliberate. If a typo silently selected no role, role-constrained
+rules could become `NOT_APPLICABLE` and the report would look cleaner than
+the host. The engine refuses the ambiguity instead.
 
-## Interaction with profiles
+Role validation applies to `audit`, `verify`, `plan`, `apply`, and the TUI.
+`detect`, `history`, `show`, and the data inspection commands do not evaluate
+rules and do not need a role.
 
-Profiles and roles are orthogonal:
+## How a role is applied
 
-- **Profiles** answer "which controls do we consider?" (rule sets, usually
-  mirrored to the organization's intent for a server class).
-- **Roles** answer "may this control apply to this server?" per rule.
+A rule may declare:
 
-They are not cross-checked: `--profile database --role bastion` is your call
-and audited as stated. Role profiles such as `profiles/server/web.yaml`
-exist as convenient starting points; applying role constraints inside rules
-keeps enforcement in one, data-driven place.
+```yaml
+role_constraints:
+  allowed:
+    - generic-server
+    - web-server
+    - bastion
+  excluded:
+    - container-host
+```
+
+Evaluation proceeds in this order:
+
+1. If `allowed` is non-empty, the selected role must appear in it.
+2. If the role appears in `excluded`, the rule is not applicable even when it
+   is also allowed.
+3. Otherwise the rule applies.
+
+A mismatch produces `NOT_APPLICABLE` with the reason recorded in `details`.
+The result remains visible in the report and contributes no score penalty.
+
+## Applicability of the shipped catalog
+
+Seven controls have no role constraints and therefore apply to every role:
+`CNAAX-USR-001`, `CNAAX-SUDO-001`, `CNAAX-FS-001`, `CNAAX-FS-002`,
+`CNAAX-SVC-001`, `CNAAX-LOG-001`, and `CNAAX-FW-001`.
+
+The SSH controls (`CNAAX-SSH-001` through `CNAAX-SSH-004`) are allowed only
+for `generic-server`, `web-server`, `database-server`, `reverse-proxy`, and
+`bastion`.
+
+`CNAAX-NET-001` (IPv4 forwarding) is excluded for `container-host`,
+`vpn-server`, and `reverse-proxy`.
+
+The resulting full-catalog applicability:
+
+| Role | Applicable controls | Not applicable |
+|------|--------------------:|----------------|
+| `generic-server` | 12 | — |
+| `web-server` | 12 | — |
+| `database-server` | 12 | — |
+| `bastion` | 12 | — |
+| `reverse-proxy` | 11 | `NET-001` |
+| `container-host` | 7 | SSH controls, `NET-001` |
+| `vpn-server` | 7 | SSH controls, `NET-001` |
+
+This table describes rule-level applicability with `--profile all`. A profile
+selects a subset first, so the counts in a real run can be lower. For example,
+`--profile container-host --role container-host` selects ten rules and
+evaluates seven; the three SSH rules in that profile are `NOT_APPLICABLE`.
+
+## Why container hosts differ
+
+Container hosts commonly enable IP forwarding and manage firewall rules
+through the container runtime. Disabling forwarding blindly would break pod
+networking, and SSH controls are excluded because many container hosts are
+managed through an orchestrator rather than direct SSH. Rather than guess,
+CNAAX reports those controls as not applicable and leaves the decision to an
+operator who knows the platform.
+
+## Why reverse proxies exclude forwarding
+
+A reverse proxy may terminate or route traffic in ways that require
+forwarding, depending on the deployment. The shipped catalog takes the
+conservative path: `NET-001` is not applied to `reverse-proxy`, and the
+operator can add a custom rule or profile if the host is a pure HTTP proxy
+that should have forwarding disabled.
 
 ## Choosing a role
 
-| Server purpose | Suggested role |
-|----------------|----------------|
-| Unknown or mixed | `generic-server` |
-| HTTP/HTTPS application host | `web-server` |
-| Database host | `database-server` |
-| Reverse proxy / load balancer | `reverse-proxy` |
-| Administrative jump host | `bastion` |
-| Container runtime host | `container-host` |
-| VPN / NAT gateway | `vpn-server` |
+Choose the narrowest role that describes the host's primary function:
 
-When in doubt, use `generic-server`; the report will tell you which controls
-were considered inapplicable and why.
+- A host running both a web front end and a database should use
+  `generic-server` or a custom rule set; CNAAX does not model multi-role hosts.
+- A jump host should be `bastion`, even if it also runs a web service.
+- A Kubernetes node is `container-host`, not `generic-server`, because
+  forwarding and SSH expectations differ.
+- A WireGuard or OpenVPN endpoint is `vpn-server`.
+- When unsure, use `generic-server` and read the `NOT_APPLICABLE` reasons in
+  the report. They tell you exactly which constraints were skipped.
 
 ## See also
 
-- [Profiles](Profiles.md) — rule selection
-- [Rule Catalog](Rule-Catalog.md) — role constraints per rule
-- [CLI Reference](CLI-Reference.md) — `--role` flag
+- [Rules & Handlers](Rules-and-Handlers.md) — `role_constraints` syntax
+- [Profiles](Profiles.md) — selection before applicability
+- [Rule Catalog](Rule-Catalog.md) — per-rule constraints
+- [CLI Reference](CLI-Reference.md) — `--role` parsing and errors

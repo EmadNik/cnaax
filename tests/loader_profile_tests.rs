@@ -54,7 +54,11 @@ fn missing_dir_and_invalid_yaml() {
     let dir = TempDir::new("rules-errors");
     let missing = format!("{}/nope", dir.str());
     let err = rules::load_dir(&missing).unwrap_err();
-    assert!(err.contains("lstat") || err.contains("no such file"), "err = {}", err);
+    assert!(
+        err.contains("lstat") || err.contains("no such file"),
+        "err = {}",
+        err
+    );
 
     std::fs::write(dir.join("bad.yaml"), "id: [unterminated\n").unwrap();
     assert!(rules::load_dir(&dir.str()).is_err());
@@ -129,7 +133,11 @@ fn profile_loading_validation_and_dedup() {
     std::fs::write(dir2.join("a.yaml"), "name: same\n").unwrap();
     std::fs::write(dir2.join("b.yaml"), "name: same\n").unwrap();
     let err = policy::load_dir(&dir2.str()).unwrap_err();
-    assert!(err.contains("duplicate profile name \"same\""), "err = {}", err);
+    assert!(
+        err.contains("duplicate profile name \"same\""),
+        "err = {}",
+        err
+    );
     assert!(err.contains("b.yaml"), "err = {}", err);
 
     let dir3 = TempDir::new("profiles-missing-name");
@@ -144,7 +152,11 @@ fn profile_loading_validation_and_dedup() {
     let mut profiles: HashMap<String, Profile> = HashMap::new();
     profiles.insert(
         "parent".into(),
-        Profile { name: "parent".into(), rules: Some(vec![" R1 ".into(), "".into(), "R1".into()]), ..Default::default() },
+        Profile {
+            name: "parent".into(),
+            rules: Some(vec![" R1 ".into(), "".into(), "R1".into()]),
+            ..Default::default()
+        },
     );
     profiles.insert(
         "child".into(),
@@ -160,18 +172,34 @@ fn profile_loading_validation_and_dedup() {
 
     profiles.insert(
         "cycle1".into(),
-        Profile { name: "cycle1".into(), inherits: vec!["cycle2".into()], ..Default::default() },
+        Profile {
+            name: "cycle1".into(),
+            inherits: vec!["cycle2".into()],
+            ..Default::default()
+        },
     );
     profiles.insert(
         "cycle2".into(),
-        Profile { name: "cycle2".into(), inherits: vec!["cycle1".into()], ..Default::default() },
+        Profile {
+            name: "cycle2".into(),
+            inherits: vec!["cycle1".into()],
+            ..Default::default()
+        },
     );
     let err = policy::resolve_rules(&profiles["cycle1"], &profiles, &rule_ids).unwrap_err();
-    assert!(err.contains("circular profile inheritance"), "err = {}", err);
+    assert!(
+        err.contains("circular profile inheritance"),
+        "err = {}",
+        err
+    );
 
     profiles.insert(
         "badref".into(),
-        Profile { name: "badref".into(), rules: Some(vec!["r1".into()]), ..Default::default() },
+        Profile {
+            name: "badref".into(),
+            rules: Some(vec!["r1".into()]),
+            ..Default::default()
+        },
     );
     let err = policy::resolve_rules(&profiles["badref"], &profiles, &rule_ids).unwrap_err();
     assert!(err.contains("unknown rule"), "err = {}", err);
@@ -186,7 +214,8 @@ fn shipped_catalog_counts_and_validation() {
     assert_eq!(profiles.len(), 9, "shipped profile count");
     let rule_ids: HashSet<String> = loaded_rules.iter().map(|r| r.id.clone()).collect();
     for (name, p) in &profiles {
-        p.validate().unwrap_or_else(|e| panic!("profile {}: {}", name, e));
+        p.validate()
+            .unwrap_or_else(|e| panic!("profile {}: {}", name, e));
         let resolved = policy::resolve_rules(p, &profiles, &rule_ids)
             .unwrap_or_else(|e| panic!("resolve {}: {}", name, e));
         if name == "container-host" {
@@ -194,6 +223,7 @@ fn shipped_catalog_counts_and_validation() {
         }
     }
     for r in &loaded_rules {
-        r.validate().unwrap_or_else(|e| panic!("rule {}: {}", r.id, e));
+        r.validate()
+            .unwrap_or_else(|e| panic!("rule {}: {}", r.id, e));
     }
 }

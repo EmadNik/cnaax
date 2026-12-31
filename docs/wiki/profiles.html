@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light" data-root=".">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profiles · CNAAX Documentation</title>
+<meta name="description" content="Named, inheritable rule sets that express an organisation&#x27;s security intent without changing the engine.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="Profiles · CNAAX Documentation">
+<meta property="og:description" content="Named, inheritable rule sets that express an organisation&#x27;s security intent without changing the engine.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/cnaax-logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Documentation</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>Profiles</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">Search</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="fa/profiles.html" hreflang="fa"><span>فارسی</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>Search</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">Overview</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>Architecture</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Getting started</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>Install &amp; Build</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>CLI Reference</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Core concepts</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>Rules &amp; Handlers</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>Rule Catalog</span></a></li><li><a class="nav-link is-active" href="profiles.html" aria-current="page"><span class="nav-index">06</span><span>Profiles</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>Server Roles</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Operations</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>Safety Model</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>Transactions &amp; Rollback</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>Troubleshooting</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Reference</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>Development</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>FAQ</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>Roadmap</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>Glossary</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>Licensing</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>License: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg><span>Core concepts</span><span class="eyebrow-sep">/</span><span>06</span></p>
+<h1>Profiles</h1>
+<p class="page-lede">Named, inheritable rule sets that express an organisation&#x27;s security intent without changing the engine.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>4 min read</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>A profile is a named selection of rules. Profiles make the catalog operable:
+operators choose a posture by intent (<code>standard</code>, <code>strict</code>, <code>web</code>) instead of
+listing control IDs on every command.</p>
+<div class="code-block" data-lang="yaml"><div class="code-bar"><span class="code-lang">yaml</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-yaml">name: standard
+
+description: &gt;
+  Standard server security posture suitable for many production systems.
+
+inherits:
+  - basic
+
+rules:
+  - CNAAX-SSH-001
+  - CNAAX-SSH-003
+  - CNAAX-SSH-004
+  - CNAAX-NET-001
+  - CNAAX-FW-001
+</code></pre></div>
+<p>Profiles live in the profiles directory (<code>profiles/</code> by default), which is
+searched recursively. Each <code>.yaml</code> or <code>.yml</code> file defines one profile.</p>
+<h2 id="resolution-model">Resolution model<a class="heading-anchor" href="#resolution-model" aria-label="Link to this section">#</a></h2>
+<p><code>--profile NAME</code> resolves as follows:</p>
+<ol>
+<li><code>NAME</code> is empty or case-insensitively equals <code>all</code>: every loaded rule is
+   selected, sorted by rule ID.</li>
+<li>Otherwise the profile is looked up by exact, case-sensitive name.</li>
+<li>Parents listed in <code>inherits</code> are resolved first, depth-first, in the order
+   written.</li>
+<li>The profile's own rules are appended in file order.</li>
+<li>Duplicate rule IDs are ignored after the first occurrence.</li>
+</ol>
+<p>Inheritance is cumulative, not overriding. A child cannot remove a rule that
+a parent selected; use a different profile when the posture differs. The
+shipped <code>standard</code> profile, for example, contains six rules from <code>basic</code> plus
+five of its own.</p>
+<p>Resolution is validated before use. A missing parent, an unknown rule
+reference, or a cycle aborts the command with an error. Nothing is silently
+skipped.</p>
+<h2 id="shipped-profiles">Shipped profiles<a class="heading-anchor" href="#shipped-profiles" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Inherits</th>
+<th>Own rules</th>
+<th>Resolved</th>
+<th>Intended use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>basic</code></td>
+<td>—</td>
+<td>6</td>
+<td>6</td>
+<td>Conservative baseline with low operational risk.</td>
+</tr>
+<tr>
+<td><code>standard</code></td>
+<td><code>basic</code></td>
+<td>5</td>
+<td>11</td>
+<td>Default posture for general production servers.</td>
+</tr>
+<tr>
+<td><code>strict</code></td>
+<td><code>standard</code></td>
+<td>1</td>
+<td>12</td>
+<td>Managed servers with key-based SSH access.</td>
+</tr>
+<tr>
+<td><code>high-security</code></td>
+<td><code>strict</code></td>
+<td>0</td>
+<td>12</td>
+<td>Alias posture for controlled environments; same rules as strict.</td>
+</tr>
+<tr>
+<td><code>web</code></td>
+<td><code>standard</code></td>
+<td>0</td>
+<td>11</td>
+<td>General web servers.</td>
+</tr>
+<tr>
+<td><code>database</code></td>
+<td><code>standard</code></td>
+<td>0</td>
+<td>11</td>
+<td>Database servers.</td>
+</tr>
+<tr>
+<td><code>proxy</code></td>
+<td><code>standard</code></td>
+<td>0</td>
+<td>11</td>
+<td>Reverse proxies and load balancers.</td>
+</tr>
+<tr>
+<td><code>bastion</code></td>
+<td><code>strict</code></td>
+<td>0</td>
+<td>12</td>
+<td>Administrative jump hosts.</td>
+</tr>
+<tr>
+<td><code>container-host</code></td>
+<td><code>basic</code></td>
+<td>4</td>
+<td>10</td>
+<td>Container hosts; excludes IPv4 forwarding.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Role constraints still apply after selection. <code>container-host</code> selects
+<code>CNAAX-SSH-001</code>, <code>CNAAX-SSH-003</code>, and <code>CNAAX-SSH-004</code>, but those rules allow
+only generic, web, database, reverse-proxy, and bastion roles. Auditing with
+<code>--profile container-host --role container-host</code> therefore reports them as
+<code>NOT_APPLICABLE</code>. This is intentional: a profile is a rule set, while a role
+is an applicability boundary.</p>
+<h2 id="commands">Commands<a class="heading-anchor" href="#commands" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">cnaax profile list
+cnaax profile list --json
+cnaax profile validate
+cnaax audit --profile strict --role generic-server
+cnaax plan --profile all --dry-run
+</code></pre></div>
+<p><code>profile list</code> shows each profile's description and rule count. In JSON the
+output is an object keyed by profile name; each value contains <code>name</code>,
+<code>description</code>, <code>inherits</code>, and <code>rules</code>.</p>
+<p><code>profile validate</code> loads the rule catalog, loads every profile, and resolves
+each one. It fails if any profile references a rule that is not loaded, if a
+parent is missing, if a name is duplicated, or if inheritance is circular.
+It does not modify anything.</p>
+<p><code>--profile all</code> bypasses profiles entirely. It is useful for catalog-wide
+audits and for validating a new rule, but it is rarely the right choice for
+day-to-day posture because it selects controls that may not fit the host's
+role.</p>
+<h2 id="validation-rules">Validation rules<a class="heading-anchor" href="#validation-rules" aria-label="Link to this section">#</a></h2>
+<p>A profile is rejected when:</p>
+<ul>
+<li><code>name</code> is empty;</li>
+<li>two files define the same name;</li>
+<li><code>inherits</code> names a profile that does not exist;</li>
+<li><code>rules</code> names a rule that is not loaded;</li>
+<li>inheritance forms a cycle, directly or indirectly.</li>
+</ul>
+<p>A profile is accepted when:</p>
+<ul>
+<li>it inherits rules that are also inherited elsewhere (deduplicated);</li>
+<li>it lists the same rule twice (deduplicated, not an error);</li>
+<li>it defines no rules of its own and relies entirely on inheritance;</li>
+<li>its name contains dots, dashes, or mixed case (names are exact strings).</li>
+</ul>
+<p>Empty entries in <code>rules</code> are ignored. Whitespace around rule IDs is trimmed.</p>
+<h2 id="designing-a-profile">Designing a profile<a class="heading-anchor" href="#designing-a-profile" aria-label="Link to this section">#</a></h2>
+<p>A profile should encode a posture, not a host. Keep these principles:</p>
+<ol>
+<li><strong>Start from a parent.</strong> Inherit <code>basic</code> or <code>standard</code> and add only what
+   the posture requires. Duplicating the parent's list makes drift likely.</li>
+<li><strong>Do not fight role constraints.</strong> If a control is excluded for a role,
+   adding it to the role's profile produces <code>NOT_APPLICABLE</code>, not coverage.</li>
+<li><strong>Respect lockout risk.</strong> Adding <code>CNAAX-SSH-002</code> to a profile means every
+   apply run will require a confirmation for it. That is appropriate only
+   when key access is already proven.</li>
+<li><strong>Keep names stable.</strong> Profiles are referenced by operators and scripts;
+   renaming one breaks both.</li>
+<li><strong>Validate both trees.</strong> <code>cnaax profile validate</code> catches dangling
+   references, but only <code>cnaax rules validate</code> catches a malformed new rule
+   before profiles are resolved.</li>
+</ol>
+<h2 id="adding-a-profile">Adding a profile<a class="heading-anchor" href="#adding-a-profile" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="yaml"><div class="code-bar"><span class="code-lang">yaml</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-yaml"># profiles/server/app-server.yaml
+name: app-server
+
+description: &gt;
+  Application servers with standard SSH hardening but no forwarding changes.
+
+inherits:
+  - standard
+
+rules: []
+</code></pre></div>
+<p>The file is picked up on the next command; there is no registry to update.
+Run <code>cnaax profile validate</code> and then a dry run:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">cnaax profile validate
+cnaax audit --profile app-server --role generic-server
+cnaax plan --profile app-server --dry-run
+</code></pre></div>
+<h2 id="relationship-to-rules">Relationship to rules<a class="heading-anchor" href="#relationship-to-rules" aria-label="Link to this section">#</a></h2>
+<p>Rule files also carry a <code>profiles</code> list. That field is declarative metadata
+for readers and the TUI; selection is driven exclusively by the profile
+files. When adding a rule to a profile, edit the profile, not the rule's
+metadata, and keep both consistent for documentation.</p>
+<h2 id="see-also">See also<a class="heading-anchor" href="#see-also" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="rules-and-handlers.html">Rules &amp; Handlers</a> — rule validation and handlers</li>
+<li><a href="rule-catalog.html">Rule Catalog</a> — which rules each profile selects</li>
+<li><a href="server-roles.html">Server Roles</a> — applicability after selection</li>
+<li><a href="cli-reference.html">CLI Reference</a> — <code>--profile</code> behavior</li>
+</ul>
+</article>
+<aside class="toc" aria-label="On this page">
+<div class="toc-inner">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#resolution-model">Resolution model</a></li>
+<li><a href="#shipped-profiles">Shipped profiles</a></li>
+<li><a href="#commands">Commands</a></li>
+<li><a href="#validation-rules">Validation rules</a></li>
+<li><a href="#designing-a-profile">Designing a profile</a></li>
+<li><a href="#adding-a-profile">Adding a profile</a></li>
+<li><a href="#relationship-to-rules">Relationship to rules</a></li>
+<li><a href="#see-also">See also</a></li>
+</ul>
+<a class="toc-top" href="#main">Back to top</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="rule-catalog.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Previous</span><span class="pager-title">Rule Catalog</span></a><a class="pager-link pager-next" href="server-roles.html"><span class="pager-kicker">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">Server Roles</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© 2026 CNAAX Project. All rights reserved.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">Documentation</p><a href="architecture.html">Architecture</a><a href="install-and-build.html">Install &amp; Build</a><a href="cli-reference.html">CLI Reference</a><a href="rules-and-handlers.html">Rules &amp; Handlers</a><a href="rule-catalog.html">Rule Catalog</a></div><div class="footer-col"><p class="footer-title">Operations</p><a href="safety-model.html">Safety Model</a><a href="transactions-and-rollback.html">Transactions &amp; Rollback</a><a href="troubleshooting.html">Troubleshooting</a><a href="development.html">Development</a><a href="licensing.html">Licensing</a></div><div class="footer-col"><p class="footer-title">Project</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">FAQ</a><a href="glossary.html">Glossary</a><a href="licensing.html">License</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>Linux security audit &amp; hardening</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="Search titles, concepts, or commands" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">Esc to close, Enter to open</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

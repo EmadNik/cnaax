@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light" data-root=".">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ · CNAAX Documentation</title>
+<meta name="description" content="Direct answers about scope, privileges, safe mode, profiles, transactions, licensing, and operational limits.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="FAQ · CNAAX Documentation">
+<meta property="og:description" content="Direct answers about scope, privileges, safe mode, profiles, transactions, licensing, and operational limits.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/cnaax-logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Documentation</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>FAQ</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">Search</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="fa/faq.html" hreflang="fa"><span>فارسی</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>Search</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">Overview</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>Architecture</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Getting started</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>Install &amp; Build</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>CLI Reference</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Core concepts</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>Rules &amp; Handlers</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>Rule Catalog</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>Profiles</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>Server Roles</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Operations</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>Safety Model</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>Transactions &amp; Rollback</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>Troubleshooting</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Reference</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>Development</span></a></li><li><a class="nav-link is-active" href="faq.html" aria-current="page"><span class="nav-index">12</span><span>FAQ</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>Roadmap</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>Glossary</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>Licensing</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>License: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"></path></svg><span>Reference</span><span class="eyebrow-sep">/</span><span>12</span></p>
+<h1>FAQ</h1>
+<p class="page-lede">Direct answers about scope, privileges, safe mode, profiles, transactions, licensing, and operational limits.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>5 min read</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<details>
+<summary><strong>Does a passing audit mean the server is secure?</strong></summary>
+<p>No. CNAAX reports whether the selected controls passed, failed, were
+unsupported, or were not applicable. The score is an indicator over evaluated
+controls, not a security verdict. A host can score 100 while controls are
+<code>UNSUPPORTED</code>. Read the summary and the per-control details. See
+<a href="safety-model.html">Safety Model</a>.</p>
+</details>
+<details>
+<summary><strong>Does <code>cnaax audit</code> change anything?</strong></summary>
+<p>No. <code>detect</code>, <code>audit</code>, <code>verify</code>, <code>plan</code>, <code>history</code>, <code>show</code>, the list/validate
+commands, and the TUI are read-only. Only <code>apply</code> and <code>rollback</code> mutate the
+host, and both are transactional.</p>
+</details>
+<details>
+<summary><strong>Do I need root?</strong></summary>
+<p>Audits run unprivileged but with reduced fidelity: some SSH configuration,
+firewall state, and file metadata are unreadable without root. <code>apply</code> and
+<code>rollback</code> need privileges for the files and services they touch and for the
+state directory. Use <code>sudo</code> when the result will drive a decision.</p>
+</details>
+<details>
+<summary><strong>How do I install CNAAX?</strong></summary>
+<p>Use a release <code>.deb</code> on Debian/Ubuntu, a release <code>.rpm</code> on Fedora and
+RHEL-compatible systems, or the portable <code>.tar.gz</code> for a per-user or
+package-manager-free install. Prebuilt artifacts are static Linux x86_64
+binaries and do not require Rust or Cargo. Build them with
+<code>scripts/package-release.sh</code> and verify <code>SHA256SUMS</code> before installing. See
+<a href="install-and-build.html">Install &amp; Build</a> and <code>docs/release/INSTALL.md</code>.</p>
+</details>
+<details>
+<summary><strong>What is the difference between a profile and a role?</strong></summary>
+<p>A profile selects <strong>which rules</strong> are evaluated. A role decides <strong>whether a
+selected rule applies</strong> to this host type. A profile can include an SSH rule
+that a <code>container-host</code> role then marks <code>NOT_APPLICABLE</code>. See
+<a href="profiles.html">Profiles</a> and <a href="server-roles.html">Server Roles</a>.</p>
+</details>
+<details>
+<summary><strong>What does <code>apply --safe</code> keep?</strong></summary>
+<p>Only items with at least one action, <code>change_risk: LOW</code>, lockout risk <code>LOW</code>
+or unset, no confirmation requirement, and available rollback. In 1.3.5 that is
+<code>FS-001</code>, <code>FS-002</code>, <code>SUDO-001</code>, <code>SSH-003</code>, and <code>SSH-004</code> when they fail. The
+filter is authoritative; run <code>cnaax plan</code> first to see the full set. See
+<a href="safety-model.html">Safety Model</a>.</p>
+</details>
+<details>
+<summary><strong>Why does SSH-001 fail when I never changed SSH?</strong></summary>
+<p>Most distributions default <code>PermitRootLogin</code> to <code>prohibit-password</code>. The
+control requires <code>no</code>, so an unconfigured host fails. That is the purpose of
+the rule: it makes the current default visible instead of assuming it is
+acceptable.</p>
+</details>
+<details>
+<summary><strong>Why does <code>MaxAuthTries</code> fail on a default host?</strong></summary>
+<p>OpenSSH defaults to <code>6</code>; <code>CNAAX-SSH-004</code> requires at most <code>4</code>. The check uses
+a numeric <code>lte</code> comparison, so <code>4</code> passes and <code>5</code> fails.</p>
+</details>
+<details>
+<summary><strong>Can I add my own rules and profiles?</strong></summary>
+<p>Yes. Rules and profiles are YAML data loaded at runtime. Add a rule under
+<code>rules/</code>, add it to a profile, and validate with <code>cnaax rules validate</code> and
+<code>cnaax profile validate</code>. A new rule can only use existing handlers; new
+behavior requires engine code. See <a href="rules-and-handlers.html">Rules &amp; Handlers</a>.</p>
+</details>
+<details>
+<summary><strong>Does the TUI apply changes?</strong></summary>
+<p>No. The dashboard is read-only. Use <code>cnaax plan</code> and <code>cnaax apply</code> from the
+CLI. The TUI has no apply key and never requests privilege escalation.</p>
+</details>
+<details>
+<summary><strong>Where does CNAAX store state and backups?</strong></summary>
+<p><code>/var/lib/cnaax</code> when run as root; <code>~/.local/state/cnaax</code> (or
+<code>$XDG_STATE_HOME/cnaax</code>) otherwise. Backups live under
+<code>transactions/&lt;id&gt;/backups/</code>. State survives native package removal and
+uninstall so rollback remains possible; script installs can use
+<code>uninstall-purge</code>, while native packages require manual <code>/var/lib/cnaax</code>
+cleanup when the history is no longer needed.</p>
+</details>
+<details>
+<summary><strong>How do I get machine-readable output?</strong></summary>
+<p>Use <code>--json</code> with <code>detect</code>, <code>audit</code>, <code>verify</code>, <code>plan</code>, <code>history</code>, <code>show</code>,
+<code>rules list</code>, or <code>profile list</code>. JSON is never colored. <code>apply</code> and <code>rollback</code>
+print transaction summaries; use <code>show &lt;id&gt; --json</code> or <code>history --json</code> for
+structured transaction data. See <a href="cli-reference.html">CLI Reference</a>.</p>
+</details>
+<details>
+<summary><strong>Which Linux distributions are supported?</strong></summary>
+<p>Modern systemd-based Linux, with shipped platform gates for Debian, Ubuntu,
+Fedora, and RHEL-compatible distributions. Other platforms are reported as
+<code>UNSUPPORTED</code> rather than guessed.</p>
+</details>
+<details>
+<summary><strong>Does CNAAX manage remote hosts or run as an agent?</strong></summary>
+<p>No. It runs locally, audits the local host, and makes no network calls. It
+has no daemon and no remote control plane.</p>
+</details>
+<details>
+<summary><strong>What happens if one remediation fails?</strong></summary>
+<p>The item is restored immediately from its backups. If rollback succeeds the
+item ends <code>ROLLBACK_COMPLETED</code> and the run continues with independent items;
+if rollback fails the run stops and the transaction is <code>FAILED</code>. See
+<a href="transactions-and-rollback.html">Transactions &amp; Rollback</a>.</p>
+</details>
+<details>
+<summary><strong>Can rollback undo anything?</strong></summary>
+<p>It restores the backups recorded for one transaction and removes regular
+files that transaction created. It does not revert changes made outside
+CNAAX, and it overwrites later edits to the same files with the recorded
+pre-transaction content. Treat it as deliberate recovery, not a general undo.</p>
+</details>
+<details>
+<summary><strong>Why did my score change between runs?</strong></summary>
+<p>The score reflects evaluated controls and findings. <code>WARN</code> halves the severity
+penalty; <code>UNSUPPORTED</code>, <code>NOT_APPLICABLE</code>, <code>ERROR</code>, and <code>SKIPPED</code> contribute
+nothing. A different profile, role, or privilege level changes which controls
+are evaluated.</p>
+</details>
+<details>
+<summary><strong>What are the exit codes?</strong></summary>
+<p><code>0</code> for a completed operation, including audits with findings by default;
+<code>1</code> for runtime or usage errors such as an unknown role or command, or for an
+audit that matches an opt-in <code>--exit-code</code> / <code>--fail-on</code> policy; <code>2</code> for a
+missing command, missing transaction ID, or flag parse failure. <code>--fail-on</code>
+supports <code>fail</code>, <code>warn</code>, <code>error</code>, <code>unsupported</code>, <code>skipped</code>, <code>not-applicable</code>,
+<code>any</code>, and severity thresholds. See <a href="cli-reference.html">CLI Reference</a>.</p>
+</details>
+<details>
+<summary><strong>What license applies to CNAAX?</strong></summary>
+<p>The CNAAX Source License (CSL) 1.0 Draft. Non-commercial use, modification,
+and distribution are permitted under its terms. Commercial use requires prior
+written authorization from the copyright holder. See
+<a href="licensing.html">Licensing</a>.</p>
+</details>
+<details>
+<summary><strong>How do I uninstall completely?</strong></summary>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh"># Native packages (remove binary, data, and docs)
+sudo apt remove cnaax        # Debian/Ubuntu; apt purge works too
+sudo dnf remove cnaax        # Fedora/RHEL-compatible
+
+# Source or release bundle installs
+sudo make uninstall          # remove files, keep state for rollback
+sudo make uninstall-purge    # remove state too (confirmation required)
+</code></pre></div>
+<p>Native package removal always keeps <code>/var/lib/cnaax</code>; delete it manually only
+when the transaction history and backups are no longer needed. See
+<a href="install-and-build.html">Install &amp; Build</a>.</p>
+</details>
+<details>
+<summary><strong>What is CNAAX? Is it an acronym?</strong></summary>
+<p>CNAAX is a coined project name, not an acronym, and has no required expansion.
+It refers to the project, CLI binary, rule language, and documentation as a
+whole.</p>
+</details>
+<details>
+<summary><strong>What is the difference between score, coverage, and grade?</strong></summary>
+<p>The score is the numeric posture indicator over evaluated controls.
+<code>coverage</code> records how many selected controls were actually evaluated
+(<code>PASS</code>, <code>FAIL</code>, and <code>WARN</code>) versus <code>NOT_APPLICABLE</code>, <code>UNSUPPORTED</code>, <code>ERROR</code>,
+or <code>SKIPPED</code>. <code>grade</code> summarizes both: partial coverage is marked
+<code>(PARTIAL)</code> and can never display <code>EXCELLENT</code>; no evaluated controls reports
+<code>NO EVALUATED CONTROLS</code>. Human output, TUI, and JSON use the same values. See
+<a href="cli-reference.html">CLI Reference</a>.</p>
+</details>
+<details>
+<summary><strong>What are CNAAX's current limitations?</strong></summary>
+<p>CNAAX 1.3.5 ships twelve controls focused on file permissions, UID 0 accounts,
+SSH, systemd state, IPv4 forwarding, and firewall detection. It is not a full
+CIS/STIG benchmark and does not apply package changes, firewall rewrites, user
+deletions, or arbitrary shell commands. Unprivileged audits have reduced
+observation fidelity and report that in result details. It only audits and
+modifies the local host, does not manage remote fleets, and is not a
+compliance certification. See <a href="roadmap.html">Roadmap</a> for prioritized future
+coverage.</p>
+</details>
+<h2 id="see-also">See also<a class="heading-anchor" href="#see-also" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="glossary.html">Glossary</a> — precise definitions</li>
+<li><a href="troubleshooting.html">Troubleshooting</a> — specific error messages</li>
+<li><a href="licensing.html">Licensing</a> — CSL terms in operational language</li>
+<li><a href="roadmap.html">Roadmap</a> — prioritized future coverage</li>
+</ul>
+</article>
+<aside class="toc" aria-label="On this page">
+<div class="toc-inner">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#see-also">See also</a></li>
+</ul>
+<a class="toc-top" href="#main">Back to top</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="development.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Previous</span><span class="pager-title">Development</span></a><a class="pager-link pager-next" href="roadmap.html"><span class="pager-kicker">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">Roadmap</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© 2026 CNAAX Project. All rights reserved.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">Documentation</p><a href="architecture.html">Architecture</a><a href="install-and-build.html">Install &amp; Build</a><a href="cli-reference.html">CLI Reference</a><a href="rules-and-handlers.html">Rules &amp; Handlers</a><a href="rule-catalog.html">Rule Catalog</a></div><div class="footer-col"><p class="footer-title">Operations</p><a href="safety-model.html">Safety Model</a><a href="transactions-and-rollback.html">Transactions &amp; Rollback</a><a href="troubleshooting.html">Troubleshooting</a><a href="development.html">Development</a><a href="licensing.html">Licensing</a></div><div class="footer-col"><p class="footer-title">Project</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">FAQ</a><a href="glossary.html">Glossary</a><a href="licensing.html">License</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>Linux security audit &amp; hardening</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="Search titles, concepts, or commands" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">Esc to close, Enter to open</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

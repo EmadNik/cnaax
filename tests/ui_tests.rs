@@ -30,7 +30,11 @@ fn truncate_baseline() {
     force_color();
     let styled = CRITICAL.s("CRITICAL");
     let got = truncate(&styled, 5);
-    assert!(width(&got) <= 5, "styled truncate too wide: {}", width(&got));
+    assert!(
+        width(&got) <= 5,
+        "styled truncate too wide: {}",
+        width(&got)
+    );
     refresh();
 }
 
@@ -53,7 +57,11 @@ fn gauge_boundaries() {
         assert!(g.contains('█'), "Gauge(100,{}) has no filled block", w);
     }
     let g = gauge(0, 12);
-    assert!(!g.chars().any(|c| c == '█'), "Gauge(0) should have no filled block: {}", g);
+    assert!(
+        !g.chars().any(|c| c == '█'),
+        "Gauge(0) should have no filled block: {}",
+        g
+    );
     refresh();
 }
 
@@ -223,4 +231,67 @@ fn theme_environment_precedence() {
     no_color();
     assert!(!enabled());
     clear();
+}
+
+#[test]
+fn coverage_helpers_never_overstate_partial_reports() {
+    use cnaax::model::EvaluationCoverage;
+    let _g = guard();
+    no_color();
+    assert_eq!(
+        coverage_summary(&EvaluationCoverage::default()),
+        "coverage 0% (no controls selected)"
+    );
+    let complete = EvaluationCoverage {
+        total: 4,
+        evaluated: 4,
+        percent: 100,
+        pass: 3,
+        fail: 1,
+        ..Default::default()
+    };
+    assert_eq!(coverage_summary(&complete), "coverage 100% (4/4 evaluated)");
+    let partial = EvaluationCoverage {
+        total: 4,
+        evaluated: 2,
+        percent: 50,
+        pass: 1,
+        fail: 1,
+        unsupported: 1,
+        not_applicable: 1,
+        ..Default::default()
+    };
+    assert_eq!(
+        coverage_summary(&partial),
+        "coverage 50% (2/4 evaluated; N/A 1, UNS 1)"
+    );
+
+    // The human and TUI renderers share these helpers, so partial coverage
+    // cannot claim EXCELLENT in either surface.
+    assert_eq!(score_label_with_coverage(95, &complete), "EXCELLENT");
+    assert_eq!(score_label_with_coverage(95, &partial), "GOOD (PARTIAL)");
+    assert_eq!(score_label_with_coverage(85, &complete), "GOOD");
+    assert_eq!(score_label_with_coverage(85, &partial), "GOOD (PARTIAL)");
+    assert_eq!(score_label_with_coverage(70, &partial), "FAIR (PARTIAL)");
+    assert_eq!(score_label_with_coverage(50, &partial), "AT RISK (PARTIAL)");
+    assert_eq!(
+        score_label_with_coverage(30, &partial),
+        "CRITICAL (PARTIAL)"
+    );
+    assert_eq!(
+        score_label_with_coverage(100, &EvaluationCoverage::default()),
+        "NOT EVALUATED"
+    );
+    assert_eq!(
+        score_label_with_coverage(
+            100,
+            &EvaluationCoverage {
+                total: 2,
+                evaluated: 0,
+                ..Default::default()
+            }
+        ),
+        "NO EVALUATED CONTROLS"
+    );
+    refresh();
 }

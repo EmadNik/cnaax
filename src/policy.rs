@@ -1,5 +1,5 @@
-use crate::model::*;
 use crate::fsutil::{Fs, OsFs};
+use crate::model::*;
 use crate::rules::walk_yaml_files;
 use crate::util::go_quote;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -14,7 +14,11 @@ pub fn load_dir(dir: &str) -> Result<HashMap<String, Profile>, String> {
         p.description = p.description.trim().to_string();
         p.validate().map_err(|e| format!("{}: {}", path, e))?;
         if profiles.contains_key(&p.name) {
-            return Err(format!("duplicate profile name {} in {}", go_quote(&p.name), path));
+            return Err(format!(
+                "duplicate profile name {} in {}",
+                go_quote(&p.name),
+                path
+            ));
         }
         profiles.insert(p.name.clone(), p);
     }
@@ -41,7 +45,10 @@ pub fn resolve_rules(
         seen: &mut HashSet<String>,
     ) -> Result<(), String> {
         if visiting.contains(name) {
-            return Err(format!("circular profile inheritance involving {}", go_quote(name)));
+            return Err(format!(
+                "circular profile inheritance involving {}",
+                go_quote(name)
+            ));
         }
         if visited.contains(name) {
             return Ok(());
@@ -62,7 +69,8 @@ pub fn resolve_rules(
                 if !rule_ids.contains(rule_id) {
                     return Err(format!(
                         "profile {} references unknown rule {}",
-                        go_quote(name), go_quote(rule_id)
+                        go_quote(name),
+                        go_quote(rule_id)
                     ));
                 }
                 if seen.contains(rule_id) {
@@ -77,7 +85,15 @@ pub fn resolve_rules(
         Ok(())
     }
 
-    walk(&p.name, profiles, rule_ids, &mut visited, &mut visiting, &mut out, &mut seen)?;
+    walk(
+        &p.name,
+        profiles,
+        rule_ids,
+        &mut visited,
+        &mut visiting,
+        &mut out,
+        &mut seen,
+    )?;
     Ok(out)
 }
 
@@ -90,5 +106,8 @@ pub fn sorted_profile_names(profiles: &HashMap<String, Profile>) -> Vec<String> 
 
 #[allow(dead_code)]
 pub fn profile_map_sorted(profiles: &HashMap<String, Profile>) -> BTreeMap<String, Profile> {
-    profiles.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
+    profiles
+        .iter()
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect()
 }

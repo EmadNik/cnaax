@@ -137,7 +137,10 @@ fn resolve_theme(st: &mut ThemeState) {
 }
 
 fn truthy(v: &str) -> bool {
-    matches!(v.trim().to_lowercase().as_str(), "1" | "on" | "yes" | "true")
+    matches!(
+        v.trim().to_lowercase().as_str(),
+        "1" | "on" | "yes" | "true"
+    )
 }
 
 fn lookup_env_not_empty(names: &[&str]) -> Option<String> {
@@ -379,14 +382,18 @@ pub static NEUTRAL: Style = Style { f: neutral_seq };
 pub static WHITE: Style = Style { f: white_seq };
 pub static UNDERLINE: Style = Style { f: underline_seq };
 pub static BORDER: Style = Style { f: border_seq };
-pub static BORDER_FOCUS: Style = Style { f: border_focus_seq };
+pub static BORDER_FOCUS: Style = Style {
+    f: border_focus_seq,
+};
 pub static PANEL_TITLE: Style = Style { f: panel_title_seq };
 pub static BOX_TEXT: Style = Style { f: box_text_seq };
 pub static BAR: Style = Style { f: bar_seq };
 pub static BAR_DIM: Style = Style { f: bar_dim_seq };
 pub static SELECTION: Style = Style { f: selection_seq };
 pub static KEYCAP: Style = Style { f: keycap_seq };
-pub static SCROLL_THUMB: Style = Style { f: scroll_thumb_seq };
+pub static SCROLL_THUMB: Style = Style {
+    f: scroll_thumb_seq,
+};
 
 /// GradientBrand renders each letter of s with a cool-to-violet gradient.
 pub fn gradient_brand(s: &str) -> String {
@@ -395,12 +402,10 @@ pub fn gradient_brand(s: &str) -> String {
     }
     let colors = [51, 45, 39, 33, 99, 135];
     let mut b = String::new();
-    let mut i = 0usize;
-    for r in s.chars() {
+    for (i, r) in s.chars().enumerate() {
         let c = colors[i % colors.len()];
         b.push_str(&fg(c, ANSI_CYAN));
         b.push(r);
-        i += 1;
     }
     b.push_str(ANSI_RESET);
     b
@@ -502,14 +507,7 @@ pub fn pill(kind: &str, label: &str) -> String {
         return format!("[{}]", label);
     }
     let (fgc, bgc, _) = pill_palette(kind);
-    format!(
-        "{}{}{} {} {}",
-        ANSI_BOLD,
-        fgc,
-        bgc,
-        label,
-        ANSI_RESET
-    )
+    format!("{}{}{} {} {}", ANSI_BOLD, fgc, bgc, label, ANSI_RESET)
 }
 
 pub fn pill_inline(kind: &str, label: &str) -> String {
@@ -553,11 +551,7 @@ pub fn key_hint(key: &str, description: &str) -> String {
     if !enabled() {
         return format!("[{}] {}", key, description);
     }
-    format!(
-        "{} {}",
-        KEYCAP.s(&format!(" {} ", key)),
-        DIM.s(description)
-    )
+    format!("{} {}", KEYCAP.s(&format!(" {} ", key)), DIM.s(description))
 }
 
 pub fn score_label(score: i64) -> &'static str {
@@ -572,6 +566,23 @@ pub fn score_label(score: i64) -> &'static str {
     } else {
         "CRITICAL"
     }
+}
+
+pub fn score_label_with_coverage(
+    score: i64,
+    coverage: &crate::model::EvaluationCoverage,
+) -> &'static str {
+    crate::model::score_rating(score, coverage)
+}
+
+pub fn score_style_with_coverage(score: i64, coverage: &crate::model::EvaluationCoverage) -> Style {
+    if coverage.total > 0 && coverage.evaluated == 0 {
+        return INFO;
+    }
+    if coverage.total > 0 && !coverage.is_complete() && score >= 80 {
+        return WARNING;
+    }
+    score_style(score)
 }
 
 pub fn score_style(score: i64) -> Style {

@@ -33,7 +33,9 @@ pub struct TempDir {
 
 impl TempDir {
     pub fn new(prefix: &str) -> Self {
-        Self { path: temp_dir(prefix) }
+        Self {
+            path: temp_dir(prefix),
+        }
     }
 
     pub fn str(&self) -> String {
@@ -92,7 +94,11 @@ impl ScriptRunner {
                 stdout: String::new(),
                 stderr: String::new(),
                 duration: std::time::Duration::ZERO,
-                err: if code == 0 { None } else { Some(format!("exit status {}", code)) },
+                err: if code == 0 {
+                    None
+                } else {
+                    Some(format!("exit status {}", code))
+                },
             },
         );
         self
@@ -129,7 +135,12 @@ impl Runner for ScriptRunner {
 
 #[derive(Debug, Clone)]
 enum Node {
-    File { data: Vec<u8>, mode: u32, uid: i64, gid: i64 },
+    File {
+        data: Vec<u8>,
+        mode: u32,
+        uid: i64,
+        gid: i64,
+    },
     Dir,
 }
 
@@ -152,7 +163,9 @@ impl MemoryFs {
     pub fn new() -> Self {
         let mut m = BTreeMap::new();
         m.insert("/".to_string(), Node::Dir);
-        Self { nodes: Mutex::new(m) }
+        Self {
+            nodes: Mutex::new(m),
+        }
     }
 
     pub fn add_file(&self, path: &str, data: &str, mode: u32) {
@@ -172,12 +185,15 @@ impl MemoryFs {
             }
             cur.push_str(part);
             if i + 1 == parts.len() {
-                tree.insert(cur.clone(), Node::File {
-                    data: data.to_vec(),
-                    mode,
-                    uid,
-                    gid,
-                });
+                tree.insert(
+                    cur.clone(),
+                    Node::File {
+                        data: data.to_vec(),
+                        mode,
+                        uid,
+                        gid,
+                    },
+                );
             } else if !tree.contains_key(&cur) {
                 tree.insert(cur.clone(), Node::Dir);
             }
@@ -240,39 +256,59 @@ impl Fs for MemoryFs {
                 *d = data.to_vec();
             }
             _ => {
-                tree.insert(path.to_string(), Node::File {
-                    data: data.to_vec(),
-                    mode,
-                    uid: 0,
-                    gid: 0,
-                });
+                tree.insert(
+                    path.to_string(),
+                    Node::File {
+                        data: data.to_vec(),
+                        mode,
+                        uid: 0,
+                        gid: 0,
+                    },
+                );
             }
         }
         Ok(())
     }
 
-    fn atomic_write(&self, path: &str, data: &[u8], mode: u32, uid: i64, gid: i64) -> io::Result<()> {
+    fn atomic_write(
+        &self,
+        path: &str,
+        data: &[u8],
+        mode: u32,
+        uid: i64,
+        gid: i64,
+    ) -> io::Result<()> {
         let dir = cnaax::util::dir_path(path);
         self.mkdir_all(&dir, 0o755)?;
         let mut tree = self.nodes.lock().unwrap();
-        let (u, g) = if uid >= 0 && gid >= 0 { (uid, gid) } else {
+        let (u, g) = if uid >= 0 && gid >= 0 {
+            (uid, gid)
+        } else {
             match tree.get(path) {
                 Some(Node::File { uid, gid, .. }) => (*uid, *gid),
                 _ => (uid, gid),
             }
         };
-        tree.insert(path.to_string(), Node::File {
-            data: data.to_vec(),
-            mode,
-            uid: u,
-            gid: g,
-        });
+        tree.insert(
+            path.to_string(),
+            Node::File {
+                data: data.to_vec(),
+                mode,
+                uid: u,
+                gid: g,
+            },
+        );
         Ok(())
     }
 
     fn stat(&self, path: &str) -> io::Result<FileStat> {
         match self.nodes.lock().unwrap().get(path) {
-            Some(Node::File { data, mode, uid, gid }) => Ok(FileStat {
+            Some(Node::File {
+                data,
+                mode,
+                uid,
+                gid,
+            }) => Ok(FileStat {
                 mode: *mode & 0o777,
                 uid: *uid as u32,
                 gid: *gid as u32,
@@ -312,7 +348,10 @@ impl Fs for MemoryFs {
             cur.push_str(part);
             match tree.get(&cur) {
                 Some(Node::File { .. }) => {
-                    return Err(io::Error::new(io::ErrorKind::NotADirectory, "not a directory"));
+                    return Err(io::Error::new(
+                        io::ErrorKind::NotADirectory,
+                        "not a directory",
+                    ));
                 }
                 _ => {
                     tree.entry(cur.clone()).or_insert(Node::Dir);
@@ -340,7 +379,7 @@ impl Fs for MemoryFs {
             Some(Node::Dir) => {
                 let prefix = format!("{}/", path.trim_end_matches('/'));
                 if tree.keys().any(|k| k != path && k.starts_with(&prefix)) {
-                    return Err(io::Error::new(io::ErrorKind::Other, "directory not empty"));
+                    return Err(io::Error::other("directory not empty"));
                 }
                 tree.remove(path);
                 Ok(())

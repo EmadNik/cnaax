@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CNAAX — ممیزی و سخت‌سازی امنیت لینوکس</title>
+<meta name="description" content="CNAAX یک موتور ساختاریافته امنیت لینوکس است: کنترل‌های YAML، پروفایل‌های نقش‌آگاه، برنامه‌های اصلاح صریح و اعمال تراکنشی با تأیید و بازگردانی.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="CNAAX — ممیزی و سخت‌سازی امنیت لینوکس">
+<meta property="og:description" content="CNAAX یک موتور ساختاریافته امنیت لینوکس است: کنترل‌های YAML، پروفایل‌های نقش‌آگاه، برنامه‌های اصلاح صریح و اعمال تراکنشی با تأیید و بازگردانی.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CNAAX">
+<link rel="icon" href="../assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/cnaax-logo.png">
+<link rel="canonical" href="index.html">
+<link rel="alternate" hreflang="en" href="../index.html">
+<link rel="stylesheet" href="../assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="landing landing--fa" data-search-base="">
+<a class="skip-link" href="#main">پرش به محتوا</a>
+<header class="landing-header"><div class="landing-header-inner"><button class="icon-btn landing-menu" type="button" data-landing-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="landing-brand" href="index.html" aria-label="CNAAX home"><img class="logo-on-light" src="../assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="landing-nav" aria-label="Primary"><a href="#overview">نمای کلی</a><a href="#capabilities">توانمندی‌ها</a><a href="#lifecycle">چرخه</a><a href="#docs">مستندات</a><a href="licensing.html">مجوز</a></nav><div class="landing-actions"><button class="icon-btn" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button><a class="icon-btn" href="../index.html" hreflang="en"><span>English</span></a><button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a><a class="btn btn--primary landing-cta" href="architecture.html">ورود به مستندات</a></div><nav class="landing-mobile-nav" data-landing-nav hidden aria-label="Mobile"><a href="#overview">نمای کلی</a><a href="#capabilities">توانمندی‌ها</a><a href="#lifecycle">چرخه</a><a href="#docs">مستندات</a><a href="licensing.html">مجوز</a><a class="btn btn--primary" href="architecture.html">ورود به مستندات</a></nav></header>
+<main id="main">
+<section class="hero">
+<div class="hero-inner">
+<div class="hero-copy">
+<p class="hero-eyebrow"><span class="pulse"></span>CNAAX 1.3.5 · ممیزی و سخت‌سازی امنیت لینوکس</p>
+<h1>سخت‌سازی امنیت،<br><em>مهندسی‌شده به‌مثابه یک سامانه.</em></h1>
+<p class="hero-lede">CNAAX میزبان لینوکس را در برابر کنترل‌های نسخه‌دار YAML ممیزی می‌کند، پروفایل‌های نقش‌آگاه را حل می‌کند، هر اصلاح را صریح برنامه‌ریزی می‌کند و مجموعه‌ای محدود از تغییرات محافظت‌شده را درون تراکنش‌هایی اعمال می‌کند که قابل تأیید و بازگردانی هستند.</p>
+<div class="hero-badges"><span>۱۲ کنترل</span><span>۹ پروفایل</span><span>۷ نقش</span><span>CSL 1.0 Draft</span></div>
+<div class="hero-cta">
+<a class="btn btn--primary" href="architecture.html">شروع از معماری <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+<a class="btn" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg>مشاهده در GitHub</a>
+</div>
+</div>
+<div class="hero-visual">
+<div class="hero-terminal" aria-hidden="true">
+<div class="terminal-bar"><span class="terminal-dots"><span></span><span></span><span></span></span><span class="terminal-title">cnaax — audit</span></div>
+<div class="terminal-body"><div><span class="t-dim">$</span> <span class="t-cream">cnaax audit --profile standard --role generic-server</span></div><div></div><div><span class="t-line">  ╭─ وضعیت امنیتی ─────────────────────────────────╮</span></div><div><span class="t-line">  │</span>  <span class="t-ok">۸۰ / ۱۰۰   خوب</span></div><div><span class="t-line">  │</span>  ██████████████████████████████████████░░░░</div><div><span class="t-line">  │</span>  <span class="t-dim">پوشش ۱۰۰٪ (۱۱/۱۱ ارزیابی‌شده)</span></div><div><span class="t-line">  │</span>  <span class="t-dim">پروفایل standard   نقش generic-server</span></div><div><span class="t-line">  ╰─────────────────────────────────────────────────╯</span></div><div></div><div>  [<span class="t-ok">موفق ۸</span>]  [<span class="t-bad">ناموفق ۳</span>]</div><div></div><div>  <span class="t-dim">این امتیاز تنها نشانگر کنترل‌های ارزیابی‌شده است.</span></div></div>
+</div>
+<div class="terminal-card">
+<span class="terminal-card-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+<div><strong>به‌طور پیش‌فرض فقط‌خواندنی</strong><span>detect و audit هرگز میزبان را تغییر نمی‌دهند.</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<div class="stat-band"><div class="stat-grid"><div class="stat"><span class="stat-value">۱۲</span><span class="stat-label">کنترل داخلی</span></div><div class="stat"><span class="stat-value">۹</span><span class="stat-label">پروفایل ارث‌بر</span></div><div class="stat"><span class="stat-value">۷</span><span class="stat-label">نقش سرور</span></div><div class="stat"><span class="stat-value">۵</span><span class="stat-label">اصلاح در حالت ایمن</span></div></div></div>
+
+<section class="section" id="overview">
+<div class="wrap">
+<div class="section-head">
+<div><p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5M3 16l9 5 9-5"></path></svg>مدل</p><h2>یک موتور امنیتی،<br>نه مجموعه‌ای از اسکریپت‌ها.</h2></div>
+<p>CNAAX مشاهده را از تصمیم و تصمیم را از تغییر جدا می‌کند. خط فرمان ورودی را تجزیه می‌کند؛ برنامه هماهنگی می‌کند؛ موتور ارزیابی، برنامه‌ریزی، اعمال، تأیید و بازگردانی را انجام می‌دهد. هیچ لایه‌ای بالاتر از موتور تصمیم ایمنی نمی‌گیرد.</p>
+</div>
+<div class="workflow" id="lifecycle"><div class="workflow-step"><span class="workflow-num">01</span><h3>تشخیص</h3><p>سیستم‌عامل، سرویس‌ها، کاربران، فایروال، SSH و نقاط اتصال را در یک عکس وضعیت فقط‌خواندنی فهرست می‌کند.</p></div><div class="workflow-step"><span class="workflow-num">02</span><h3>ممیزی</h3><p>کنترل‌های انتخاب‌شده را ارزیابی و هر نتیجه را گزارش می‌کند، از جمله نامرتبط و پشتیبانی‌نشده.</p></div><div class="workflow-step"><span class="workflow-num">03</span><h3>برنامه</h3><p>یافته‌ها را به کنش‌های نوع‌دار با مسیرهای متأثر، ریسک، هشدار و الزام تأیید تبدیل می‌کند.</p></div><div class="workflow-step"><span class="workflow-num">04</span><h3>اعمال</h3><p>فیلتر، تأیید، قفل، پشتیبان‌گیری و تغییر اتمی را درون یک تراکنش ثبت‌شده انجام می‌دهد.</p></div><div class="workflow-step"><span class="workflow-num">05</span><h3>تأیید</h3><p>بررسی را دوباره اجرا می‌کند. شکست، مورد را بی‌درنگ بازگردانی می‌کند و تاریخچه قابل بررسی می‌ماند.</p></div></div>
+</div>
+</section>
+
+<section class="section section--paper" id="capabilities">
+<div class="wrap">
+<div class="section-head">
+<div><p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>توانمندی‌ها</p><h2>ساخته‌شده برای شواهد،<br>نه گمانه‌زنی.</h2></div>
+<p>موتور عامدانه محدود است. تنها از هندلرهایی عبور می‌کند که می‌شناسد، آنچه را لمس کرده ثبت می‌کند و تغییراتی را که نمی‌تواند تأیید کند نمی‌پذیرد.</p>
+</div>
+<div class="cap-grid"><article class="cap-card"><span class="cap-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5M3 16l9 5 9-5"></path></svg></span><h3>قواعد به‌مثابه داده نسخه‌دار</h3><p>کنترل‌های YAML با شناسه پایدار، دروازه‌های پلتفرم و پیش‌نیاز، و اعتبارسنجی هنگام بارگذاری. کاتالوگ را بدون کامپایل مجدد موتور گسترش دهید.</p></article><article class="cap-card"><span class="cap-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg></span><h3>پروفایل‌های ارث‌بر</h3><p>مجموعه‌های قاعده نام‌دار به‌صورت قطعی حل می‌شوند، چرخه‌ها را رد می‌کنند و در ارجاع ناشناخته شکست می‌خورند. انتخابگر all همه قواعد بارگذاری‌شده را ممیزی می‌کند.</p></article><article class="cap-card"><span class="cap-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg></span><h3>نقش‌ها با مرزهای روشن</h3><p>هفت نقش سرور درباره اعمال‌پذیری تصمیم می‌گیرند. نقش ناشناخته رد می‌شود تا گزارش به‌طور خاموش ضعیف نشود.</p></article><article class="cap-card"><span class="cap-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="m7 9 3 3-3 3M13 15h4"></path></svg></span><h3>کنش‌های اصلاح نوع‌دار</h3><p>کنش‌های file_permission، sshd_config و sysctl پارامترهای صریح دارند. بدون درج پوسته و بدون اسکریپت مبهم.</p></article><article class="cap-card"><span class="cap-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg></span><h3>تغییرات تراکنشی</h3><p>پشتیبان‌ها محتوا، مجوز، مالکیت و SHA-256 را ثبت می‌کنند. موارد شکست‌خورده بی‌درنگ بازگردانی می‌شوند و وضعیت تراکنش به‌تدریج ذخیره می‌شود.</p></article><article class="cap-card"><span class="cap-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"></path></svg></span><h3>سطوح عملیاتی</h3><p>داشبورد TUI برای بررسی، JSON برای خودکارسازی و قرارداد یکسان کد خروج برای خطوط لوله.</p></article></div>
+</div>
+</section>
+
+<section class="section" id="docs">
+<div class="wrap">
+<div class="section-head">
+<div><p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg>مستندات</p><h2>یک راهنمای عملیات،<br>از آغاز تا پایان.</h2></div>
+<p>پانزده صفحه دقیق، معماری، مدل قواعد و پروفایل، مرز ایمنی، اعمال تراکنشی، نقشه راه پوشش و قرارداد دقیق خط فرمان را پوشش می‌دهد.</p>
+</div>
+<div class="doc-grid"><div class="doc-group"><p class="doc-group-title">نمای کلی<span>01</span></p><ul><li><a href="architecture.html">معماری</a></li></ul></div><div class="doc-group"><p class="doc-group-title">شروع<span>02</span></p><ul><li><a href="install-and-build.html">نصب و ساخت</a></li><li><a href="cli-reference.html">مرجع خط فرمان</a></li></ul></div><div class="doc-group"><p class="doc-group-title">مفاهیم اصلی<span>04</span></p><ul><li><a href="rules-and-handlers.html">قواعد و هندلرها</a></li><li><a href="rule-catalog.html">فهرست قواعد</a></li><li><a href="profiles.html">پروفایل‌ها</a></li><li><a href="server-roles.html">نقش‌های سرور</a></li></ul></div><div class="doc-group"><p class="doc-group-title">عملیات<span>03</span></p><ul><li><a href="safety-model.html">مدل ایمنی</a></li><li><a href="transactions-and-rollback.html">تراکنش‌ها و بازگردانی</a></li><li><a href="troubleshooting.html">عیب‌یابی</a></li></ul></div><div class="doc-group"><p class="doc-group-title">مرجع<span>05</span></p><ul><li><a href="development.html">توسعه</a></li><li><a href="faq.html">پرسش‌های متداول</a></li><li><a href="roadmap.html">نقشه راه</a></li><li><a href="glossary.html">واژه‌نامه</a></li><li><a href="licensing.html">مجوز</a></li></ul></div></div>
+</div>
+</section>
+
+<section class="section section--paper" id="quickstart">
+<div class="wrap">
+<div class="section-head">
+<div><p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="m7 9 3 3-3 3M13 15h4"></path></svg>شروع سریع</p><h2>از دریافت کد تا نخستین ممیزی.</h2></div>
+<p>از منبع بسازید، برای کاربر جاری یا کل سیستم نصب کنید و پیش از هر تغییر، یک ممیزی فقط‌خواندنی اجرا کنید.</p>
+</div>
+<div class="quick-grid">
+<div class="quick-code">
+<div class="code-block" data-lang="sh">
+<div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div>
+<pre><code class="language-sh">git clone https://github.com/EmadNik/cnaax.git
+cd cnaax
+make build
+make install
+
+cnaax detect
+cnaax audit --profile standard --role generic-server
+cnaax plan --profile standard --dry-run
+sudo cnaax apply --safe</code></pre></div>
+</div>
+<div class="quick-notes"><div class="quick-note"><span class="quick-note-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"></path></svg></span><div><strong>Rust stable + Cargo</strong><p>موتور به‌صورت یک crate Rust با وابستگی‌های قفل‌شده ساخته می‌شود و به سرویس پس‌زمینه نیاز ندارد.</p></div></div><div class="quick-note"><span class="quick-note-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"></path></svg></span><div><strong>ممیزی فقط‌خواندنی است</strong><p>تنها apply و rollback میزبان را تغییر می‌دهند؛ هر دو تراکنشی هستند.</p></div></div><div class="quick-note"><span class="quick-note-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"></path></svg></span><div><strong>با --safe آغاز کنید</strong><p>حالت ایمن تنها موارد کم‌ریسک، بدون تأیید و دارای بازگردانی را نگه می‌دارد.</p></div></div><div class="quick-note"><span class="quick-note-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"></path></svg></span><div><strong>یک کنسول باز نگه دارید</strong><p>پیش از تغییر احراز هویت SSH همیشه دسترسی خارج از باند داشته باشید.</p></div></div></div>
+</div>
+</div>
+</section>
+
+<section class="section" id="licensing">
+<div class="wrap">
+<div class="license-panel">
+<div>
+<span class="license-badge"><span class="dot"></span>CSL 1.0 · Draft</span>
+<h2>منبع در دسترس با مجوز CSL 1.0 Draft.</h2>
+<p>استفاده، تغییر و توزیع غیرتجاری تحت مجوز منبع CNAAX (CSL) 1.0 Draft مجاز است. استفاده تجاری به اجازه کتبی پیشین دارنده حق تکثیر نیاز دارد. در همه موارد، متن مجوز حاکم است.</p>
+</div>
+<a class="btn" href="licensing.html">مطالعه راهنمای مجوز <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+</div>
+</section>
+</main>
+<footer class="site-footer landing-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p class="footer-copy">CNAAX یک موتور ممیزی و سخت‌سازی امنیت لینوکس است که پیرامون قواعد صریح، اصلاح محافظت‌شده و گزارش صادقانه ساخته شده است.</p><p>© ۲۰۲۶ پروژه CNAAX. تمام حقوق محفوظ است.</p><p class="footer-license"><a href="licensing.html">مجوز: CSL 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">مستندات</p><a href="architecture.html">معماری</a><a href="install-and-build.html">نصب و ساخت</a><a href="cli-reference.html">مرجع خط فرمان</a></div><div class="footer-col"><p class="footer-title">مستندات</p><a href="rules-and-handlers.html">قواعد و هندلرها</a><a href="rule-catalog.html">فهرست قواعد</a><a href="profiles.html">پروفایل‌ها</a><a href="safety-model.html">مدل ایمنی</a></div><div class="footer-col"><p class="footer-title">پروژه</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">پرسش‌های متداول</a><a href="glossary.html">واژه‌نامه</a><a href="licensing.html">مجوز</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>سخت‌سازی امنیت، همراه با ردپای ممیزی.</span></div></footer>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="عنوان، مفهوم یا دستور را جستجو کنید" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">برای بستن Esc، برای انتخاب Enter</p></div></div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -82,10 +82,7 @@ fn parse_os_release_data(data: &str) -> OSInfo {
             None => continue,
         };
         let val = match parts.next() {
-            Some(v) => v
-                .trim()
-                .trim_matches(|c| c == '\'' || c == '"')
-                .to_string(),
+            Some(v) => v.trim().trim_matches(|c| c == '\'' || c == '"').to_string(),
             None => continue,
         };
         match key {
@@ -131,10 +128,24 @@ pub fn detect_package_manager(id: &str, id_like: &str, exists: &dyn Fn(&str) -> 
         }
         false
     };
-    if one_of(&["fedora", "rhel", "rocky", "almalinux", "centos", "ol", "amzn"]) {
-        if exists("/usr/bin/dnf") { return "dnf".into(); }
-        if exists("/usr/bin/yum") { return "yum".into(); }
-        if exists("/usr/bin/rpm") { return "rpm".into(); }
+    if one_of(&[
+        "fedora",
+        "rhel",
+        "rocky",
+        "almalinux",
+        "centos",
+        "ol",
+        "amzn",
+    ]) {
+        if exists("/usr/bin/dnf") {
+            return "dnf".into();
+        }
+        if exists("/usr/bin/yum") {
+            return "yum".into();
+        }
+        if exists("/usr/bin/rpm") {
+            return "rpm".into();
+        }
     } else if one_of(&["debian", "ubuntu", "linuxmint", "kali", "pop", "elementary"]) {
         if exists("/usr/bin/apt") || exists("/usr/bin/apt-get") || exists("/usr/bin/dpkg") {
             return "dpkg/apt".into();
@@ -144,17 +155,33 @@ pub fn detect_package_manager(id: &str, id_like: &str, exists: &dyn Fn(&str) -> 
             return "apk".into();
         }
     } else if one_of(&["opensuse", "suse", "sled", "sles"]) {
-        if exists("/usr/bin/zypper") { return "zypper".into(); }
-    } else if one_of(&["arch", "manjaro"]) {
-        if exists("/usr/bin/pacman") { return "pacman".into(); }
+        if exists("/usr/bin/zypper") {
+            return "zypper".into();
+        }
+    } else if one_of(&["arch", "manjaro"]) && exists("/usr/bin/pacman") {
+        return "pacman".into();
     }
-    if exists("/usr/bin/dnf") { return "dnf".into(); }
-    if exists("/usr/bin/apt") || exists("/usr/bin/apt-get") || exists("/usr/bin/dpkg") { return "dpkg/apt".into(); }
-    if exists("/usr/bin/yum") { return "yum".into(); }
-    if exists("/sbin/apk") || exists("/usr/sbin/apk") { return "apk".into(); }
-    if exists("/usr/bin/zypper") { return "zypper".into(); }
-    if exists("/usr/bin/pacman") { return "pacman".into(); }
-    if exists("/usr/bin/rpm") { return "rpm".into(); }
+    if exists("/usr/bin/dnf") {
+        return "dnf".into();
+    }
+    if exists("/usr/bin/apt") || exists("/usr/bin/apt-get") || exists("/usr/bin/dpkg") {
+        return "dpkg/apt".into();
+    }
+    if exists("/usr/bin/yum") {
+        return "yum".into();
+    }
+    if exists("/sbin/apk") || exists("/usr/sbin/apk") {
+        return "apk".into();
+    }
+    if exists("/usr/bin/zypper") {
+        return "zypper".into();
+    }
+    if exists("/usr/bin/pacman") {
+        return "pacman".into();
+    }
+    if exists("/usr/bin/rpm") {
+        return "rpm".into();
+    }
     "unknown".into()
 }
 
@@ -177,8 +204,14 @@ fn parse_passwd_data(data: &str) -> Vec<UserInfo> {
         if fields.len() < 7 {
             continue;
         }
-        let uid = match fields[2].parse::<i64>() { Ok(v) => v, Err(_) => continue };
-        let gid = match fields[3].parse::<i64>() { Ok(v) => v, Err(_) => continue };
+        let uid = match fields[2].parse::<i64>() {
+            Ok(v) => v,
+            Err(_) => continue,
+        };
+        let gid = match fields[3].parse::<i64>() {
+            Ok(v) => v,
+            Err(_) => continue,
+        };
         users.push(UserInfo {
             username: fields[0].to_string(),
             uid,
@@ -243,7 +276,16 @@ fn list_services(runner: &dyn Runner) -> Vec<ServiceInfo> {
     if !look_path("systemctl") {
         return Vec::new();
     }
-    let res = runner.run("systemctl", &["list-units", "--type=service", "--all", "--no-legend", "--no-pager"]);
+    let res = runner.run(
+        "systemctl",
+        &[
+            "list-units",
+            "--type=service",
+            "--all",
+            "--no-legend",
+            "--no-pager",
+        ],
+    );
     if res.exit_code != 0 {
         return Vec::new();
     }
@@ -254,14 +296,26 @@ fn parse_services_output(stdout: &str) -> Vec<ServiceInfo> {
     let mut services = Vec::new();
     for raw in stdout.lines() {
         let line = raw.trim();
-        if line.is_empty() { continue; }
+        if line.is_empty() {
+            continue;
+        }
         let fields: Vec<&str> = line.split_whitespace().collect();
-        if fields.len() < 4 { continue; }
-        let name = fields[0].strip_suffix(".service").unwrap_or(fields[0]).to_string();
+        // Failed units may be prefixed with a status marker such as ● or *
+        // even when --no-legend is passed. The marker is not part of the
+        // unit name.
+        let mut idx = 0;
+        if matches!(fields.first().copied(), Some("●" | "*" | "•")) {
+            idx = 1;
+        }
+        if fields.len() < idx + 4 {
+            continue;
+        }
+        let unit = fields[idx];
+        let name = unit.strip_suffix(".service").unwrap_or(unit).to_string();
         services.push(ServiceInfo {
             name,
-            active: fields[2].to_string(),
-            state: fields[3].to_string(),
+            active: fields[idx + 2].to_string(),
+            state: fields[idx + 3].to_string(),
             enabled: String::new(),
         });
     }
@@ -273,8 +327,21 @@ fn service_active(runner: &dyn Runner, name: &str) -> bool {
 }
 
 fn detect_firewall(runner: &dyn Runner) -> FirewallInfo {
-    let mut fw = FirewallInfo { backend: "none".into(), state: "unknown".into(), notes: String::new() };
-    if look_path("firewalld") || service_active(runner, "firewalld") {
+    detect_firewall_with(runner, &look_path)
+}
+
+/// detect_firewall_with accepts an executable-lookup predicate so firewall
+/// detection can be exercised with fixtures without depending on the host.
+pub fn detect_firewall_with(
+    runner: &dyn Runner,
+    has_command: &dyn Fn(&str) -> bool,
+) -> FirewallInfo {
+    let mut fw = FirewallInfo {
+        backend: "none".into(),
+        state: "unknown".into(),
+        notes: String::new(),
+    };
+    if has_command("firewalld") || service_active(runner, "firewalld") {
         fw.backend = "firewalld".into();
         if service_active(runner, "firewalld") {
             fw.state = "active".into();
@@ -283,7 +350,7 @@ fn detect_firewall(runner: &dyn Runner) -> FirewallInfo {
         }
         return fw;
     }
-    if look_path("nft") {
+    if has_command("nft") {
         fw.backend = "nftables".into();
         if service_active(runner, "nftables") {
             fw.state = "active".into();
@@ -297,7 +364,7 @@ fn detect_firewall(runner: &dyn Runner) -> FirewallInfo {
         }
         return fw;
     }
-    if look_path("iptables") {
+    if has_command("iptables") {
         fw.backend = "iptables".into();
         fw.state = "unknown".into();
         return fw;
@@ -306,43 +373,77 @@ fn detect_firewall(runner: &dyn Runner) -> FirewallInfo {
 }
 
 fn detect_ssh() -> SSHInfo {
+    detect_ssh_with(&exists)
+}
+
+/// detect_ssh_with accepts an existence predicate so SSH discovery can be
+/// tested with filesystem fixtures without touching the host.
+pub fn detect_ssh_with(exists_path: &dyn Fn(&str) -> bool) -> SSHInfo {
     let mut info = SSHInfo {
         server_installed: false,
         config_path: "/etc/ssh/sshd_config".into(),
         effective: None,
     };
     for c in ["/usr/sbin/sshd", "/usr/bin/sshd"] {
-        if exists(c) {
+        if exists_path(c) {
             info.server_installed = true;
             break;
         }
     }
-    if !exists(&info.config_path) {
+    if !exists_path(&info.config_path) {
         info.config_path.clear();
     }
     info
 }
 
 fn detect_mac() -> MACInfo {
-    let mut mac = MACInfo { selinux: "not available".into(), apparmor: "not available".into() };
-    if dir_exists("/sys/fs/selinux") {
-        mac.selinux = "available".into();
-        let enforce = read_first_line("/sys/fs/selinux/enforce");
-        if enforce == "1" {
-            mac.selinux = "enforcing".into();
-        } else if enforce == "0" {
-            mac.selinux = "permissive".into();
-        }
+    let selinux_dir = dir_exists("/sys/fs/selinux");
+    let selinux_enforce = if selinux_dir && exists("/sys/fs/selinux/enforce") {
+        Some(read_first_line("/sys/fs/selinux/enforce"))
+    } else {
+        None
+    };
+    let apparmor_enabled = if exists("/sys/module/apparmor/parameters/enabled") {
+        Some(read_first_line("/sys/module/apparmor/parameters/enabled"))
+    } else {
+        None
+    };
+    MACInfo {
+        selinux: classify_selinux(selinux_dir, selinux_enforce.as_deref()),
+        apparmor: classify_apparmor(apparmor_enabled.as_deref()),
     }
-    if exists("/sys/module/apparmor/parameters/enabled") {
-        let enabled = read_first_line("/sys/module/apparmor/parameters/enabled");
-        if enabled == "Y" {
-            mac.apparmor = "enabled".into();
-        } else {
-            mac.apparmor = "disabled".into();
-        }
+}
+
+/// classify_selinux distinguishes an absent SELinux filesystem, a mounted
+/// filesystem with SELinux disabled, enforcing, permissive, and unreadable
+/// or unexpected enforce values.
+pub fn classify_selinux(selinux_dir_exists: bool, enforce: Option<&str>) -> String {
+    if !selinux_dir_exists {
+        return "unavailable".into();
     }
-    mac
+    let enforce = match enforce {
+        Some(v) => v,
+        None => return "disabled".into(),
+    };
+    match enforce.trim().to_lowercase().as_str() {
+        "1" | "enforcing" => "enforcing".into(),
+        "0" | "permissive" => "permissive".into(),
+        _ => "unknown".into(),
+    }
+}
+
+/// classify_apparmor distinguishes an unavailable module, disabled module,
+/// enabled module, and unreadable or unexpected values.
+pub fn classify_apparmor(enabled: Option<&str>) -> String {
+    let enabled = match enabled {
+        Some(v) => v,
+        None => return "unavailable".into(),
+    };
+    match enabled.trim().to_lowercase().as_str() {
+        "y" | "yes" | "enabled" => "enabled".into(),
+        "n" | "no" | "disabled" => "disabled".into(),
+        _ => "unknown".into(),
+    }
 }
 
 fn read_first_line(path: &str) -> String {
@@ -369,7 +470,9 @@ fn parse_mounts_data(data: &str) -> Vec<FilesystemInfo> {
     let mut mounts = Vec::new();
     for raw in data.lines() {
         let fields: Vec<&str> = raw.split_whitespace().collect();
-        if fields.len() < 3 { continue; }
+        if fields.len() < 3 {
+            continue;
+        }
         mounts.push(FilesystemInfo {
             mountpoint: fields[1].to_string(),
             fs_type: fields[2].to_string(),
@@ -377,7 +480,6 @@ fn parse_mounts_data(data: &str) -> Vec<FilesystemInfo> {
     }
     mounts
 }
-
 
 #[cfg(test)]
 mod parser_tests {
@@ -436,5 +538,43 @@ mod parser_tests {
         assert_eq!(services[1].name, "foo.timer");
         assert_eq!(services[1].active, "inactive");
         assert_eq!(services[1].state, "dead");
+    }
+
+    #[test]
+    fn services_output_parsing_markers_templates_and_names() {
+        let data = concat!(
+            "● nginx.service loaded failed failed A high performance web server\n",
+            "  getty@tty1.service loaded active running Getty on tty1\n",
+            "  user@1000.service loaded active running User Manager for UID 1000\n",
+            "  my-long_service.name@blue.service loaded inactive dead Example\n",
+            "* broken-unit.service loaded failed failed Marker star\n",
+            "  simple.service loaded active exited Cleanup\n",
+            "  ● spaced-marker.service loaded active running Marker after spacing\n",
+        );
+        let services = parse_services_output(data);
+        let names: Vec<&str> = services.iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(
+            names,
+            vec![
+                "nginx",
+                "getty@tty1",
+                "user@1000",
+                "my-long_service.name@blue",
+                "broken-unit",
+                "simple",
+                "spaced-marker",
+            ]
+        );
+        assert_eq!(services[0].active, "failed");
+        assert_eq!(services[0].state, "failed");
+        assert_eq!(services[1].active, "active");
+        assert_eq!(services[1].state, "running");
+        assert_eq!(services[3].active, "inactive");
+        assert_eq!(services[3].state, "dead");
+        assert_eq!(services[4].active, "failed");
+        assert_eq!(services[5].active, "active");
+        assert_eq!(services[5].state, "exited");
+        assert_eq!(services[6].active, "active");
+        assert_eq!(services[6].state, "running");
     }
 }

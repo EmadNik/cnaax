@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light" data-root=".">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · CNAAX Documentation</title>
+<meta name="description" content="A diagnostic guide for role validation, privilege gaps, stale locks, failed transactions, installer errors, and TUI behaviour.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="Troubleshooting · CNAAX Documentation">
+<meta property="og:description" content="A diagnostic guide for role validation, privilege gaps, stale locks, failed transactions, installer errors, and TUI behaviour.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/cnaax-logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Documentation</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>Troubleshooting</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">Search</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="fa/troubleshooting.html" hreflang="fa"><span>فارسی</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>Search</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">Overview</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>Architecture</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Getting started</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>Install &amp; Build</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>CLI Reference</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Core concepts</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>Rules &amp; Handlers</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>Rule Catalog</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>Profiles</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>Server Roles</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Operations</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>Safety Model</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>Transactions &amp; Rollback</span></a></li><li><a class="nav-link is-active" href="troubleshooting.html" aria-current="page"><span class="nav-index">10</span><span>Troubleshooting</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Reference</p><ul class="nav-list"><li><a class="nav-link" href="development.html"><span class="nav-index">11</span><span>Development</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>FAQ</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>Roadmap</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>Glossary</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>Licensing</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>License: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg><span>Operations</span><span class="eyebrow-sep">/</span><span>10</span></p>
+<h1>Troubleshooting</h1>
+<p class="page-lede">A diagnostic guide for role validation, privilege gaps, stale locks, failed transactions, installer errors, and TUI behaviour.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>7 min read</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>Errors in CNAAX are intentionally specific: they name the rule, path, role,
+or profile that failed. This page maps the common failures to causes and
+actions. Start with the command that failed, then inspect the data it used.</p>
+<h2 id="diagnostic-commands">Diagnostic commands<a class="heading-anchor" href="#diagnostic-commands" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">cnaax version
+cnaax detect
+cnaax detect --json
+cnaax rules validate
+cnaax profile validate
+cnaax audit --profile standard --role generic-server
+cnaax plan --profile standard --dry-run
+cnaax history
+cnaax show &lt;transaction-id&gt;
+</code></pre></div>
+<p><code>version</code> and <code>help</code> work without loading data or creating state. The
+validation commands isolate rule and profile defects from host defects.</p>
+<h2 id="selection-errors">Selection errors<a class="heading-anchor" href="#selection-errors" aria-label="Link to this section">#</a></h2>
+<h3 id="unknown-server-role"><code>unknown server role "..."</code><a class="heading-anchor" href="#unknown-server-role" aria-label="Link to this section">#</a></h3>
+<p>The role is not one of the seven known roles. Roles are validated strictly so
+a typo cannot silently turn role-constrained rules into <code>NOT_APPLICABLE</code>.
+Use one of: <code>generic-server</code>, <code>web-server</code>, <code>database-server</code>,
+<code>reverse-proxy</code>, <code>bastion</code>, <code>container-host</code>, <code>vpn-server</code>. See
+<a href="server-roles.html">Server Roles</a>.</p>
+<h3 id="unknown-profile"><code>unknown profile "..."</code><a class="heading-anchor" href="#unknown-profile" aria-label="Link to this section">#</a></h3>
+<p>The profile name does not exist in the loaded profile directory, or the name
+case does not match. Profile lookup is case-sensitive; <code>Standard</code> is not
+<code>standard</code>. Run <code>cnaax profile list</code> to see what is actually loaded.</p>
+<h3 id="profile-references-unknown-rule"><code>profile "..." references unknown rule "..."</code><a class="heading-anchor" href="#profile-references-unknown-rule" aria-label="Link to this section">#</a></h3>
+<p>The profile selects a rule ID that is not in the loaded rule tree. This can
+happen after removing or renaming a rule. Fix the profile or restore the
+rule; <code>cnaax rules list</code> shows loaded IDs.</p>
+<h3 id="circular-profile-inheritance-involving"><code>circular profile inheritance involving "..."</code><a class="heading-anchor" href="#circular-profile-inheritance-involving" aria-label="Link to this section">#</a></h3>
+<p>Two or more profiles inherit each other. Inheritance must form a DAG. Break
+the cycle in the YAML files.</p>
+<h3 id="duplicate-rule-id-or-duplicate-profile-name"><code>duplicate rule ID "..."</code> or <code>duplicate profile name "..."</code><a class="heading-anchor" href="#duplicate-rule-id-or-duplicate-profile-name" aria-label="Link to this section">#</a></h3>
+<p>Two files define the same identifier. The loader refuses the ambiguity.
+Rename or remove one file.</p>
+<h3 id="rule-uses-unknown-check-handler"><code>rule ... uses unknown check handler ...</code><a class="heading-anchor" href="#rule-uses-unknown-check-handler" aria-label="Link to this section">#</a></h3>
+<p>The rule names a handler the engine does not implement. Typos and
+catalog versions that expect a newer binary are the usual causes. Check the
+handler list in <a href="rules-and-handlers.html">Rules &amp; Handlers</a> and the installed
+binary version.</p>
+<h2 id="audit-findings">Audit findings<a class="heading-anchor" href="#audit-findings" aria-label="Link to this section">#</a></h2>
+<h3 id="ssh-001-reports-permitrootloginprohibit-password-as-fail"><code>SSH-001</code> reports <code>PermitRootLogin=prohibit-password</code> as <code>FAIL</code><a class="heading-anchor" href="#ssh-001-reports-permitrootloginprohibit-password-as-fail" aria-label="Link to this section">#</a></h3>
+<p>The control requires <code>no</code>, not OpenSSH's default <code>prohibit-password</code>. An
+unconfigured host therefore fails. This is the intended finding, not a parser
+bug.</p>
+<h3 id="maxauthtries-fails-on-a-default-host"><code>MaxAuthTries</code> fails on a default host<a class="heading-anchor" href="#maxauthtries-fails-on-a-default-host" aria-label="Link to this section">#</a></h3>
+<p>OpenSSH defaults to <code>6</code>; <code>CNAAX-SSH-004</code> requires the value to be at most <code>4</code>.
+The check uses <code>compare: lte</code>, so <code>4</code> or lower passes.</p>
+<h3 id="results-change-between-sudo-and-a-normal-user">Results change between <code>sudo</code> and a normal user<a class="heading-anchor" href="#results-change-between-sudo-and-a-normal-user" aria-label="Link to this section">#</a></h3>
+<p>Some observations require root: the main SSH configuration, firewall state,
+and parts of the filesystem metadata. Unprivileged runs fall back to
+documented defaults and report the limitation. Run audits with <code>sudo</code> when
+the result will be used for a decision.</p>
+<h3 id="unsupported-instead-of-fail"><code>UNSUPPORTED</code> instead of <code>FAIL</code><a class="heading-anchor" href="#unsupported-instead-of-fail" aria-label="Link to this section">#</a></h3>
+<p><code>UNSUPPORTED</code> means the engine could not make the observation: a missing
+systemd, an unreadable file, an unavailable sysctl key, or an unknown
+platform. It is not a pass. Read <code>details</code> and <code>error</code> in the result.</p>
+<h3 id="not_applicable-for-a-rule-i-expected"><code>NOT_APPLICABLE</code> for a rule I expected<a class="heading-anchor" href="#not_applicable-for-a-rule-i-expected" aria-label="Link to this section">#</a></h3>
+<p>Three gates can exclude a rule, in order: unsupported platform, role
+constraint, or a missing requirement (<code>openssh-server</code>, <code>systemd</code>). The
+<code>details</code> string states which one applied.</p>
+<h3 id="the-score-dropped-after-a-configuration-change">The score dropped after a configuration change<a class="heading-anchor" href="#the-score-dropped-after-a-configuration-change" aria-label="Link to this section">#</a></h3>
+<p>Findings affect the score; <code>WARN</code> halves the severity penalty and
+<code>UNSUPPORTED</code>/<code>NOT_APPLICABLE</code> contribute nothing. Re-read the per-status
+counts rather than comparing raw scores from different profiles or roles.</p>
+<h2 id="apply-and-rollback-errors">Apply and rollback errors<a class="heading-anchor" href="#apply-and-rollback-errors" aria-label="Link to this section">#</a></h2>
+<h3 id="cnaax-is-already-performing-a-privileged-transaction"><code>CNAAX is already performing a privileged transaction</code><a class="heading-anchor" href="#cnaax-is-already-performing-a-privileged-transaction" aria-label="Link to this section">#</a></h3>
+<p>A live process holds <code>cnaax.lock</code> in the state directory. Wait for it to
+finish. If the process is gone, CNAAX detects the dead PID and recovers the
+lock automatically; if it cannot remove the file, remove it manually only
+after confirming no CNAAX process is running.</p>
+<h3 id="cannot-create-transaction-directory-or-permission-denied"><code>cannot create transaction directory</code> or <code>permission denied</code><a class="heading-anchor" href="#cannot-create-transaction-directory-or-permission-denied" aria-label="Link to this section">#</a></h3>
+<p>The state directory is not writable by the current user. Root uses
+<code>/var/lib/cnaax</code> (mode <code>0700</code>); users use <code>~/.local/state/cnaax</code>. Run the
+privileged operation with <code>sudo</code>, or fix ownership of the user state
+directory.</p>
+<h3 id="backup-failed-for"><code>backup failed for ...</code><a class="heading-anchor" href="#backup-failed-for" aria-label="Link to this section">#</a></h3>
+<p>The target exists but cannot be read, or the transaction directory cannot be
+written. Backups run before any action; nothing was changed for that item.
+Check permissions and free space.</p>
+<h3 id="verification-failed-rollback-completed"><code>verification failed; rollback completed</code><a class="heading-anchor" href="#verification-failed-rollback-completed" aria-label="Link to this section">#</a></h3>
+<p>The action ran but the rule's check still did not pass, so the item was
+restored. Common causes: another process reverted the file, the check reads a
+different path than the action writes, or <code>sshd</code> did not reload. Inspect the
+transaction item and the check's <code>current</code> value.</p>
+<h3 id="verification-failed-and-rollback-failed"><code>verification failed and rollback failed</code><a class="heading-anchor" href="#verification-failed-and-rollback-failed" aria-label="Link to this section">#</a></h3>
+<p>The host may be in a partially changed state. The error names the failing
+operations. Restore from your own backup or configuration management, then
+inspect <code>cnaax show &lt;id&gt;</code> for exactly which files were involved.</p>
+<h3 id="ssh-drop-in-configuration-unavailable"><code>SSH drop-in configuration unavailable: ...</code><a class="heading-anchor" href="#ssh-drop-in-configuration-unavailable" aria-label="Link to this section">#</a></h3>
+<p>The remediation refuses to write the drop-in when it cannot confirm that
+<code>/etc/ssh/sshd_config</code> includes <code>/etc/ssh/sshd_config.d</code>. This is usually a
+privilege problem reading the main config or a distribution that does not
+enable the include. Fix the include or use configuration management; the
+engine will not edit the main file.</p>
+<h3 id="sshd-binary-not-found-cannot-validate-ssh-configuration"><code>sshd binary not found; cannot validate SSH configuration</code><a class="heading-anchor" href="#sshd-binary-not-found-cannot-validate-ssh-configuration" aria-label="Link to this section">#</a></h3>
+<p>The SSH handler validates changes with <code>/usr/sbin/sshd -t</code> or
+<code>/usr/bin/sshd -t</code>. On a host without the server binary, the action fails and
+is rolled back. Install the SSH server or avoid SSH remediation there.</p>
+<h3 id="unable-to-reload-ssh-service"><code>unable to reload SSH service</code><a class="heading-anchor" href="#unable-to-reload-ssh-service" aria-label="Link to this section">#</a></h3>
+<p>Neither <code>systemctl reload ssh</code> nor <code>systemctl reload sshd</code> succeeded. The
+configuration may already be valid, but the engine treats a failed reload as
+a failed action and rolls back. Check the service manager state.</p>
+<h3 id="a-transaction-failed-and-later-items-were-not-applied"><code>a transaction failed and later items were not applied</code><a class="heading-anchor" href="#a-transaction-failed-and-later-items-were-not-applied" aria-label="Link to this section">#</a></h3>
+<p>The run stops on <code>ERROR</code>, <code>FAILED</code>, or <code>ROLLBACK_FAILED</code>. An item that failed
+and was cleanly rolled back ends in <code>ROLLBACK_COMPLETED</code> and the run
+continues. Inspect <code>cnaax show &lt;id&gt;</code> to see which item stopped the run and
+which earlier items remain applied.</p>
+<h3 id="rollback-did-not-restore-what-i-expected"><code>rollback</code> did not restore what I expected<a class="heading-anchor" href="#rollback-did-not-restore-what-i-expected" aria-label="Link to this section">#</a></h3>
+<p>Rollback restores the exact backups recorded by that transaction. If another
+process changed the files after the transaction, rollback overwrites those
+later changes with the pre-transaction content. Rollback is a deliberate
+recovery action, not a merge. See
+<a href="transactions-and-rollback.html">Transactions &amp; Rollback</a>.</p>
+<h2 id="data-and-installation-errors">Data and installation errors<a class="heading-anchor" href="#data-and-installation-errors" aria-label="Link to this section">#</a></h2>
+<h3 id="rules-or-profiles-load-from-the-wrong-directory">Rules or profiles load from the wrong directory<a class="heading-anchor" href="#rules-or-profiles-load-from-the-wrong-directory" aria-label="Link to this section">#</a></h3>
+<p>Resolution order is <code>--rules</code>/<code>--profiles</code> flags, <code>CNAAX_RULES_DIR</code>/
+<code>CNAAX_PROFILES_DIR</code>, <code>./rules</code> and <code>./profiles</code> in the current working
+directory, then installed data. As root, installed data is always
+<code>/usr/share/cnaax</code>. As non-root, a populated <code>$XDG_DATA_HOME/cnaax</code> (default
+<code>~/.local/share/cnaax</code>) takes precedence, then <code>/usr/share/cnaax</code> from a native
+package or root install, then the per-user path. Running from a repository
+checkout silently prefers the checkout. Use explicit flags in scripts.</p>
+<h3 id="non-root-command-cannot-find-installed-rules-or-profiles">Non-root command cannot find installed rules or profiles<a class="heading-anchor" href="#non-root-command-cannot-find-installed-rules-or-profiles" aria-label="Link to this section">#</a></h3>
+<p>Check that <code>/usr/share/cnaax/rules</code> and <code>/usr/share/cnaax/profiles</code> exist when
+using a native package, or install the data per-user. If both exist, a
+per-user data tree overrides the system tree by design; pass explicit
+<code>--rules</code>/<code>--profiles</code> flags or remove the stale per-user tree.</p>
+<h3 id="package-removal-keeps-varlibcnaax">Package removal keeps <code>/var/lib/cnaax</code><a class="heading-anchor" href="#package-removal-keeps-varlibcnaax" aria-label="Link to this section">#</a></h3>
+<p>This is intentional: transaction state and backups are not owned by the <code>.deb</code>
+or <code>.rpm</code> package, so removal and upgrades preserve them for <code>cnaax rollback</code>.
+Remove <code>/var/lib/cnaax</code> manually only when the history is no longer needed.</p>
+<h3 id="-no-build-requires-bincnaax"><code>--no-build requires ./bin/cnaax</code><a class="heading-anchor" href="#-no-build-requires-bincnaax" aria-label="Link to this section">#</a></h3>
+<p>The installer was asked to reuse a binary that does not exist. Run
+<code>make build</code>, or omit <code>--no-build</code>.</p>
+<h3 id="already-contains-n-non-cnaax-files"><code>already contains N non-CNAAX file(s)</code><a class="heading-anchor" href="#already-contains-n-non-cnaax-files" aria-label="Link to this section">#</a></h3>
+<p>The data directory has foreign files and no CNAAX manifest. Use a dedicated
+<code>--data-dir</code> or clean the directory. The installer refuses to overwrite
+unknown data.</p>
+<h3 id="cannot-write-install-manifest"><code>cannot write install manifest</code><a class="heading-anchor" href="#cannot-write-install-manifest" aria-label="Link to this section">#</a></h3>
+<p>The state directory is not writable. Fix permissions or pass <code>--state-dir</code>.</p>
+<h3 id="uninstall-cannot-find-the-installation">Uninstall cannot find the installation<a class="heading-anchor" href="#uninstall-cannot-find-the-installation" aria-label="Link to this section">#</a></h3>
+<p>The uninstaller reads the install manifest from the state directory. If the
+install used custom paths, pass <code>--bin-dir</code>, <code>--data-dir</code>, and <code>--state-dir</code>
+explicitly.</p>
+<h3 id="state-remains-after-uninstall">State remains after uninstall<a class="heading-anchor" href="#state-remains-after-uninstall" aria-label="Link to this section">#</a></h3>
+<p>Transaction state is preserved by design so changes can still be rolled
+back. Use <code>make uninstall-purge</code> or <code>./scripts/uninstall.sh --purge --yes</code>
+when the history is no longer needed.</p>
+<h2 id="tui-problems">TUI problems<a class="heading-anchor" href="#tui-problems" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Below 46 × 10 cells the TUI shows a resize notice rather than a broken
+  frame.</li>
+<li>Missing color: check <code>NO_COLOR</code>, <code>CNAAX_NO_COLOR</code>, <code>TERM=dumb</code>, and
+  <code>--no-color</code>.</li>
+<li>Keys do nothing: ensure the terminal has focus and is not in multiplexer
+  copy mode.</li>
+<li><code>q</code> arms on the first press and quits on the second; <code>Ctrl-C</code> quits
+  immediately.</li>
+<li>The TUI is read-only. There is no hidden apply key; use the CLI for
+  mutations.</li>
+</ul>
+<h2 id="collecting-a-support-bundle">Collecting a support bundle<a class="heading-anchor" href="#collecting-a-support-bundle" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">cnaax version
+cnaax detect --json &gt; snapshot.json
+cnaax audit --profile standard --role generic-server --json &gt; audit.json
+cnaax plan --profile standard --role generic-server --dry-run &gt; plan.txt
+cnaax history --json &gt; history.json
+</code></pre></div>
+<p>Include the failing command, its exit code, and the exact error text. Redact
+hostnames, usernames, paths, and any configuration content before sharing.
+Never paste <code>/etc/shadow</code>, private keys, or full <code>sshd_config</code> files.</p>
+<h2 id="see-also">See also<a class="heading-anchor" href="#see-also" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="install-and-build.html">Install &amp; Build</a> — installer behavior</li>
+<li><a href="cli-reference.html">CLI Reference</a> — flags, exit codes, JSON</li>
+<li><a href="safety-model.html">Safety Model</a> — locking and confirmation</li>
+<li><a href="transactions-and-rollback.html">Transactions &amp; Rollback</a> — recovery details</li>
+</ul>
+</article>
+<aside class="toc" aria-label="On this page">
+<div class="toc-inner">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#diagnostic-commands">Diagnostic commands</a></li>
+<li><a href="#selection-errors">Selection errors</a><ul>
+<li><a href="#unknown-server-role">unknown server role "..."</a></li>
+<li><a href="#unknown-profile">unknown profile "..."</a></li>
+<li><a href="#profile-references-unknown-rule">profile "..." references unknown rule "..."</a></li>
+<li><a href="#circular-profile-inheritance-involving">circular profile inheritance involving "..."</a></li>
+<li><a href="#duplicate-rule-id-or-duplicate-profile-name">duplicate rule ID "..." or duplicate profile name "..."</a></li>
+<li><a href="#rule-uses-unknown-check-handler">rule ... uses unknown check handler ...</a></li>
+</ul>
+</li>
+<li><a href="#audit-findings">Audit findings</a><ul>
+<li><a href="#ssh-001-reports-permitrootloginprohibit-password-as-fail">SSH-001 reports PermitRootLogin=prohibit-password as FAIL</a></li>
+<li><a href="#maxauthtries-fails-on-a-default-host">MaxAuthTries fails on a default host</a></li>
+<li><a href="#results-change-between-sudo-and-a-normal-user">Results change between sudo and a normal user</a></li>
+<li><a href="#unsupported-instead-of-fail">UNSUPPORTED instead of FAIL</a></li>
+<li><a href="#not_applicable-for-a-rule-i-expected">NOT_APPLICABLE for a rule I expected</a></li>
+<li><a href="#the-score-dropped-after-a-configuration-change">The score dropped after a configuration change</a></li>
+</ul>
+</li>
+<li><a href="#apply-and-rollback-errors">Apply and rollback errors</a><ul>
+<li><a href="#cnaax-is-already-performing-a-privileged-transaction">CNAAX is already performing a privileged transaction</a></li>
+<li><a href="#cannot-create-transaction-directory-or-permission-denied">cannot create transaction directory or permission denied</a></li>
+<li><a href="#backup-failed-for">backup failed for ...</a></li>
+<li><a href="#verification-failed-rollback-completed">verification failed; rollback completed</a></li>
+<li><a href="#verification-failed-and-rollback-failed">verification failed and rollback failed</a></li>
+<li><a href="#ssh-drop-in-configuration-unavailable">SSH drop-in configuration unavailable: ...</a></li>
+<li><a href="#sshd-binary-not-found-cannot-validate-ssh-configuration">sshd binary not found; cannot validate SSH configuration</a></li>
+<li><a href="#unable-to-reload-ssh-service">unable to reload SSH service</a></li>
+<li><a href="#a-transaction-failed-and-later-items-were-not-applied">a transaction failed and later items were not applied</a></li>
+<li><a href="#rollback-did-not-restore-what-i-expected">rollback did not restore what I expected</a></li>
+</ul>
+</li>
+<li><a href="#data-and-installation-errors">Data and installation errors</a><ul>
+<li><a href="#rules-or-profiles-load-from-the-wrong-directory">Rules or profiles load from the wrong directory</a></li>
+<li><a href="#non-root-command-cannot-find-installed-rules-or-profiles">Non-root command cannot find installed rules or profiles</a></li>
+<li><a href="#package-removal-keeps-varlibcnaax">Package removal keeps /var/lib/cnaax</a></li>
+<li><a href="#-no-build-requires-bincnaax">--no-build requires ./bin/cnaax</a></li>
+<li><a href="#already-contains-n-non-cnaax-files">already contains N non-CNAAX file(s)</a></li>
+<li><a href="#cannot-write-install-manifest">cannot write install manifest</a></li>
+<li><a href="#uninstall-cannot-find-the-installation">Uninstall cannot find the installation</a></li>
+<li><a href="#state-remains-after-uninstall">State remains after uninstall</a></li>
+</ul>
+</li>
+<li><a href="#tui-problems">TUI problems</a></li>
+<li><a href="#collecting-a-support-bundle">Collecting a support bundle</a></li>
+<li><a href="#see-also">See also</a></li>
+</ul>
+<a class="toc-top" href="#main">Back to top</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="transactions-and-rollback.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Previous</span><span class="pager-title">Transactions &amp; Rollback</span></a><a class="pager-link pager-next" href="development.html"><span class="pager-kicker">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">Development</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© 2026 CNAAX Project. All rights reserved.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">Documentation</p><a href="architecture.html">Architecture</a><a href="install-and-build.html">Install &amp; Build</a><a href="cli-reference.html">CLI Reference</a><a href="rules-and-handlers.html">Rules &amp; Handlers</a><a href="rule-catalog.html">Rule Catalog</a></div><div class="footer-col"><p class="footer-title">Operations</p><a href="safety-model.html">Safety Model</a><a href="transactions-and-rollback.html">Transactions &amp; Rollback</a><a href="troubleshooting.html">Troubleshooting</a><a href="development.html">Development</a><a href="licensing.html">Licensing</a></div><div class="footer-col"><p class="footer-title">Project</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">FAQ</a><a href="glossary.html">Glossary</a><a href="licensing.html">License</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>Linux security audit &amp; hardening</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="Search titles, concepts, or commands" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">Esc to close, Enter to open</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

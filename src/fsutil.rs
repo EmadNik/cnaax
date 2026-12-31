@@ -22,7 +22,14 @@ pub struct DirEntryInfo {
 pub trait Fs: Send + Sync {
     fn read_file(&self, path: &str) -> io::Result<Vec<u8>>;
     fn write_file(&self, path: &str, data: &[u8], mode: u32) -> io::Result<()>;
-    fn atomic_write(&self, path: &str, data: &[u8], mode: u32, uid: i64, gid: i64) -> io::Result<()>;
+    fn atomic_write(
+        &self,
+        path: &str,
+        data: &[u8],
+        mode: u32,
+        uid: i64,
+        gid: i64,
+    ) -> io::Result<()>;
     fn stat(&self, path: &str) -> io::Result<FileStat>;
     fn exists(&self, path: &str) -> io::Result<bool>;
     fn mkdir_all(&self, path: &str, mode: u32) -> io::Result<()>;
@@ -82,7 +89,8 @@ impl Fs for OsFs {
     fn read_file(&self, path: &str) -> io::Result<Vec<u8>> {
         let mut f = File::open(path).map_err(|e| path_err("open", path, e))?;
         let mut buf = Vec::new();
-        f.read_to_end(&mut buf).map_err(|e| path_err("read", path, e))?;
+        f.read_to_end(&mut buf)
+            .map_err(|e| path_err("read", path, e))?;
         Ok(buf)
     }
 
@@ -90,10 +98,26 @@ impl Fs for OsFs {
         let mut opts = OpenOptions::new();
         opts.create(true).write(true).truncate(true).mode(mode);
         let mut f = opts.open(path).map_err(|e| path_err("open", path, e))?;
+        // OpenOptions::mode is only a creation hint and is masked by the
+        // process umask. Apply the requested mode explicitly so restrictive
+        // and permissive umasks, as well as overwrites of existing files,
+        // converge on the same authoritative permissions. For backups this
+        // keeps the stored copy at 0600 even if the source was broader.
+        let rc = unsafe { libc::fchmod(f.as_raw_fd(), mode as libc::mode_t) };
+        if rc != 0 {
+            return Err(path_err("chmod", path, io::Error::last_os_error()));
+        }
         f.write_all(data).map_err(|e| path_err("write", path, e))
     }
 
-    fn atomic_write(&self, path: &str, data: &[u8], mode: u32, uid: i64, gid: i64) -> io::Result<()> {
+    fn atomic_write(
+        &self,
+        path: &str,
+        data: &[u8],
+        mode: u32,
+        uid: i64,
+        gid: i64,
+    ) -> io::Result<()> {
         let dir_str = crate::util::dir_path(path);
         create_dir_all_mode(&dir_str, 0o755)?;
 
@@ -206,7 +230,8 @@ impl Fs for OsFs {
     }
 
     fn chown(&self, path: &str, uid: i64, gid: i64) -> io::Result<()> {
-        let cpath = std::ffi::CString::new(path).map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "invalid path"))?;
+        let cpath = std::ffi::CString::new(path)
+            .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "invalid path"))?;
         let rc = unsafe { libc::chown(cpath.as_ptr(), uid as libc::uid_t, gid as libc::gid_t) };
         if rc != 0 {
             return Err(path_err("chown", path, io::Error::last_os_error()));
@@ -235,18 +260,15 @@ impl Fs for OsFs {
 
 pub fn create_dir_all_mode(path: &str, mode: u32) -> io::Result<()> {
     // Mirrors Go's os.MkdirAll algorithm, including its error paths.
-    match fs::metadata(path) {
-        Ok(meta) => {
-            if meta.is_dir() {
-                return Ok(());
-            }
-            return Err(path_err(
-                "mkdir",
-                path,
-                io::Error::from_raw_os_error(libc::ENOTDIR),
-            ));
+    if let Ok(meta) = fs::metadata(path) {
+        if meta.is_dir() {
+            return Ok(());
         }
-        Err(_) => {}
+        return Err(path_err(
+            "mkdir",
+            path,
+            io::Error::from_raw_os_error(libc::ENOTDIR),
+        ));
     }
 
     let bytes = path.as_bytes();

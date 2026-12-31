@@ -1,12 +1,12 @@
 mod keys;
 mod paint;
-mod term;
-mod view;
 #[cfg(test)]
 mod state_tests;
+mod term;
+mod view;
 
-pub use keys::{key_name, read_keys, Key};
 use keys::read_keys as spawn_read_keys;
+pub use keys::{key_name, read_keys, Key};
 
 use crate::app::{self, App};
 use crate::model::*;
@@ -364,7 +364,8 @@ impl Tui {
             Ok(report) => {
                 self.status_by_rule = HashMap::new();
                 for r in report.results.as_deref().unwrap_or(&[]) {
-                    self.status_by_rule.insert(r.rule_id.clone(), r.status.clone());
+                    self.status_by_rule
+                        .insert(r.rule_id.clone(), r.status.clone());
                 }
                 self.report = report;
                 self.report_error = None;
@@ -483,7 +484,6 @@ impl Tui {
         match k {
             Key::Quit | Key::Escape => {
                 self.request_quit();
-                return;
             }
             Key::Help => self.help = true,
             Key::ViewDashboard => self.show(ViewId::Dashboard),

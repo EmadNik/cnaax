@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light" data-root=".">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development · CNAAX Documentation</title>
+<meta name="description" content="Repository layout, build and test workflow, code conventions, extending rules and profiles, and the documentation pipeline.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="Development · CNAAX Documentation">
+<meta property="og:description" content="Repository layout, build and test workflow, code conventions, extending rules and profiles, and the documentation pipeline.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/cnaax-logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Documentation</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>Development</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">Search</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="fa/development.html" hreflang="fa"><span>فارسی</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>Search</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">Overview</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>Architecture</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Getting started</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>Install &amp; Build</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>CLI Reference</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Core concepts</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>Rules &amp; Handlers</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>Rule Catalog</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>Profiles</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>Server Roles</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Operations</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>Safety Model</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>Transactions &amp; Rollback</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>Troubleshooting</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">Reference</p><ul class="nav-list"><li><a class="nav-link is-active" href="development.html" aria-current="page"><span class="nav-index">11</span><span>Development</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>FAQ</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>Roadmap</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>Glossary</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>Licensing</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>License: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"></path></svg><span>Reference</span><span class="eyebrow-sep">/</span><span>11</span></p>
+<h1>Development</h1>
+<p class="page-lede">Repository layout, build and test workflow, code conventions, extending rules and profiles, and the documentation pipeline.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>7 min read</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>CNAAX is a Rust project with a deliberately small surface: one crate, locked
+dependencies, no daemon, no code generation, and a static documentation build.
+This page describes the repository, the check workflow, and the conventions a
+change is expected to follow.</p>
+<h2 id="requirements">Requirements<a class="heading-anchor" href="#requirements" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Version</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rust</td>
+<td>Stable</td>
+<td>Building and testing the engine.</td>
+</tr>
+<tr>
+<td>Cargo</td>
+<td>Bundled with Rust</td>
+<td>Dependency management, build, tests, clippy.</td>
+</tr>
+<tr>
+<td><code>rustfmt</code></td>
+<td>Matching stable toolchain</td>
+<td>Formatting checks.</td>
+</tr>
+<tr>
+<td><code>clippy</code></td>
+<td>Matching stable toolchain</td>
+<td>Lint checks with warnings denied.</td>
+</tr>
+<tr>
+<td>Make</td>
+<td>Any POSIX-compatible version</td>
+<td>Convenience targets.</td>
+</tr>
+<tr>
+<td>POSIX <code>sh</code></td>
+<td>Any</td>
+<td>Installer, uninstaller, packaging, and check scripts.</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.9+</td>
+<td>Regenerating the HTML documentation.</td>
+</tr>
+<tr>
+<td><code>python-markdown</code></td>
+<td>Current</td>
+<td>Rendering the wiki sources (<code>pip install markdown</code>).</td>
+</tr>
+<tr>
+<td><code>dpkg-deb</code> / <code>rpmbuild</code></td>
+<td>Host packages</td>
+<td>Building <code>.deb</code>/<code>.rpm</code> release artifacts.</td>
+</tr>
+<tr>
+<td>Podman or Docker</td>
+<td>Current</td>
+<td>Running <code>scripts/test-packages.sh</code> integration tests.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Linux is the target platform. Tests use fake filesystems and runners where
+the behavior under test does not require a real host. The Rust crate in
+<code>src/</code> is the sole implementation.</p>
+<h2 id="repository-layout">Repository layout<a class="heading-anchor" href="#repository-layout" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-text">src/main.rs          CLI entrypoint, parsing, dispatch
+src/app.rs           orchestration, locking, safety filter, rendering, exit rules
+src/engine.rs        evaluation, planning, apply, verify, rollback
+src/model.rs         shared types and canonical enumerations
+src/rules.rs         recursive YAML rule loader
+src/policy.rs        profile loader and inheritance resolution
+src/sysinfo.rs       system discovery
+src/fsutil.rs        filesystem abstraction and atomic writes
+src/run.rs           command runner abstraction
+src/ui/              terminal theming and human-readable output
+src/tui/             read-only interactive dashboard
+src/version.rs       version string
+tests/               integration, fixture, and script tests
+rules/               shipped rule YAML, grouped by category
+profiles/            shipped profiles, including profiles/server
+schemas/             rule and profile JSON schemas
+scripts/             install, uninstall, check, smoke, and release packaging
+docs/wiki/           Markdown sources, build script, assets
+docs/release/        release package and bundle install instructions
+.github/workflows/   Linux CI matrix
+</code></pre></div>
+<h2 id="build-and-test">Build and test<a class="heading-anchor" href="#build-and-test" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">make build     # cargo build --locked --release -&gt; bin/cnaax
+make test      # cargo test --locked
+make fmt       # cargo fmt
+make vet       # cargo clippy --locked --all-targets -- -D warnings
+make clean     # remove bin/
+</code></pre></div>
+<p>Full checks:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">sh scripts/test.sh        # cargo fmt --check + locked clippy + locked tests
+sh scripts/dev-check.sh   # locked build + clippy + tests + rule/profile validation
+</code></pre></div>
+<p><code>scripts/test.sh</code> fails if any file needs formatting; it does not merely print
+a list. CI runs these checks on Ubuntu, builds and reproduces the release
+packages, and exercises the build and read-only integration smoke test in
+Debian, Ubuntu, Fedora, and Rocky Linux (RHEL-compatible) containers. The
+fixture tests cover SSH present/absent, nftables/firewalld/no firewall,
+firewall and MAC status classification, umask variants, non-root audit
+behavior, safe-mode dry-run ordering, and the audit exit-code matrix. Run the
+local check scripts before opening a pull request.</p>
+<h2 id="release-packaging">Release packaging<a class="heading-anchor" href="#release-packaging" aria-label="Link to this section">#</a></h2>
+<p>Release artifacts are built reproducibly for Linux x86_64 from a static
+<code>x86_64-unknown-linux-musl</code> binary:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">scripts/package-release.sh
+</code></pre></div>
+<p>Set <code>SOURCE_DATE_EPOCH</code> to pin archive and package timestamps; otherwise the
+latest commit time is used. The script builds with <code>--locked --release</code> for
+<code>x86_64-unknown-linux-musl</code>, remaps the repository path, and writes into
+<code>dist/</code>:</p>
+<ul>
+<li><code>cnaax-&lt;version&gt;-linux-x86_64.tar.gz</code> (plus <code>.sha256</code>)</li>
+<li><code>cnaax_&lt;version&gt;-1_amd64.deb</code> (plus <code>.sha256</code>)</li>
+<li><code>cnaax-&lt;version&gt;-1.x86_64.rpm</code> (plus <code>.sha256</code>)</li>
+<li><code>cnaax-&lt;version&gt;-linux-x86_64.PROVENANCE</code></li>
+<li><code>SHA256SUMS</code></li>
+</ul>
+<p>Options include <code>--output DIR</code>, <code>--formats tar,deb,rpm</code> (or a subset),
+<code>--skip-build</code>, <code>--binary PATH</code>, and <code>--version VERSION</code> for release
+engineering and tests. <code>dpkg-deb</code> and <code>rpmbuild</code> are host-provided. The Debian
+package pins file mtimes, computes <code>Installed-Size</code> deterministically from file
+sizes, and writes <code>md5sums</code>; the RPM spec pins <code>_buildhost</code>, enables
+<code>SOURCE_DATE_EPOCH</code> buildtime and mtime clamping, selects the xzdio payload,
+disables debuginfo/build-id post-processing, and sets <code>AutoReqProv: no</code>. Two
+builds with the same <code>SOURCE_DATE_EPOCH</code> produce byte-identical artifacts.</p>
+<p>The tarball contains the binary, rule and profile trees,
+installer/uninstaller scripts, <code>LICENSE</code>, <code>README.md</code>, <code>INSTALL.md</code>, <code>VERSION</code>,
+and <code>PROVENANCE</code>. The <code>.deb</code> and <code>.rpm</code> install <code>/usr/bin/cnaax</code>, rule and
+profile data under <code>/usr/share/cnaax</code>, documentation under
+<code>/usr/share/doc/cnaax</code>, and the license under <code>/usr/share/doc/cnaax/LICENSE</code>
+(Debian) or <code>/usr/share/licenses/cnaax/LICENSE</code> (RPM). Package metadata uses
+<code>LicenseRef-CSL-1.0-Draft</code> and bundles the verbatim <code>LICENSE</code>.</p>
+<p>The release integration test packages the current binary, validates metadata,
+contents, checksums, deterministic <code>Installed-Size</code>, license identity, and
+byte-for-byte reproducibility, then extracts the tarball, installs it into a
+temporary prefix, runs the installed binary, and verifies uninstall/--purge
+cleanup.</p>
+<p><code>scripts/test-packages.sh [DIST_DIR]</code> install-tests the generated artifacts in
+throwaway Debian 12, Ubuntu 22.04/24.04, Fedora 44, and Rocky Linux 9
+containers using podman or docker (override with <code>CNAAX_CONTAINER_RUNTIME</code>).
+It builds a synthetic newer-version package pair from the bundled binary and
+checks package metadata and document paths, root and non-root read-only
+version/audit, rule/profile validation, install, upgrade, downgrade/package
+rollback, purge/removal, tarball install/uninstall, and that <code>/var/lib/cnaax</code>
+transaction state survives package removal.</p>
+<p>The artifacts install without Rust or Cargo. See
+<a href="install-and-build.html">Install &amp; Build</a> for package and bundle lifecycle
+guidance.</p>
+<h2 id="documentation-build">Documentation build<a class="heading-anchor" href="#documentation-build" aria-label="Link to this section">#</a></h2>
+<p>The HTML site is generated from Markdown. Do not edit the generated HTML by
+hand.</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">pip install markdown
+python3 docs/wiki/build.py
+</code></pre></div>
+<p>The build:</p>
+<ol>
+<li>reads every page listed in <code>PAGES</code> from <code>docs/wiki/*.md</code> and
+   <code>docs/wiki/fa/*.md</code>;</li>
+<li>renders Markdown with tables, fenced code, admonitions, and a table of
+   contents;</li>
+<li>rewrites links between pages and language trees;</li>
+<li>wraps the result in the shared shell from <code>docs/wiki/build.py</code>;</li>
+<li>writes one HTML file per page plus <code>docs/wiki/index.html</code> and
+   <code>docs/wiki/fa/index.html</code>;</li>
+<li>regenerates <code>docs/wiki/assets/search-index.js</code>.</li>
+</ol>
+<p>Sources are the only editable documentation artifacts. If a page is added or
+renamed, update <code>PAGES</code> and <code>GROUPS</code> in <code>docs/wiki/build.py</code> so navigation,
+search, language links, and pagers stay consistent. English and Persian pages
+must keep matching structure and current behavior.</p>
+<p>The build fails when a source file is missing. It does not verify outgoing
+links, so run a link check after structural changes:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">python3 docs/wiki/build.py
+python3 - &lt;&lt;'PY'
+from pathlib import Path
+import re
+root = Path(&quot;docs/wiki&quot;)
+for page in list(root.glob(&quot;*.html&quot;)) + list(root.glob(&quot;fa/*.html&quot;)):
+    html = page.read_text(encoding=&quot;utf-8&quot;)
+    for href in re.findall(r'href=&quot;([^&quot;#]+)', html):
+        if href.startswith((&quot;http&quot;, &quot;mailto:&quot;, &quot;//&quot;)):
+            continue
+        target = (page.parent / href.split(&quot;?&quot;)[0]).resolve()
+        if not target.exists():
+            print(f&quot;{page}: missing {href}&quot;)
+PY
+</code></pre></div>
+<h2 id="adding-a-rule">Adding a rule<a class="heading-anchor" href="#adding-a-rule" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Create <code>rules/&lt;category&gt;/CNAAX-&lt;CAT&gt;-&lt;NNN&gt;.yaml</code>.</li>
+<li>Use a unique, stable ID.</li>
+<li>Choose an existing check handler; a new handler requires engine code and
+   tests, not YAML.</li>
+<li>Add remediation only if the check can verify the result.</li>
+<li>Set severity, change risk, lockout risk, impact, and confirmation
+   honestly.</li>
+<li>Add the ID to the relevant profiles.</li>
+<li>Validate:</li>
+</ol>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">make build
+./bin/cnaax rules validate
+./bin/cnaax profile validate
+./bin/cnaax audit --profile all --role generic-server --json &gt; /tmp/audit.json
+./bin/cnaax plan --profile all --role generic-server --dry-run
+</code></pre></div>
+<ol start="8">
+<li>Document the control in <a href="rule-catalog.html">Rule Catalog</a>, and any new
+   behavior in <a href="rules-and-handlers.html">Rules &amp; Handlers</a>.</li>
+</ol>
+<p>A rule that cannot observe its own success must remain audit-only. Prioritize
+new coverage using <a href="roadmap.html">Roadmap</a>; do not rush new controls into the
+shipped profiles without fixtures and verification.</p>
+<h2 id="adding-a-profile">Adding a profile<a class="heading-anchor" href="#adding-a-profile" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="yaml"><div class="code-bar"><span class="code-lang">yaml</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-yaml"># profiles/server/app-server.yaml
+name: app-server
+description: Application servers with standard SSH hardening.
+inherits:
+  - standard
+rules: []
+</code></pre></div>
+<p>Profile names are unique across the tree. Inheritance cycles and unknown rule
+references are rejected. Validate with <code>./bin/cnaax profile validate</code>.</p>
+<h2 id="adding-a-handler">Adding a handler<a class="heading-anchor" href="#adding-a-handler" aria-label="Link to this section">#</a></h2>
+<p>Handlers are compiled into the engine. To add one:</p>
+<ol>
+<li>Add the name to the check or remediation handler dispatch in
+   <code>src/engine.rs</code>.</li>
+<li>Implement the observation or action with the filesystem and runner
+   abstractions, never with shell interpolation.</li>
+<li>Add table-driven tests for pass, fail, unsupported, error, and boundary
+   cases.</li>
+<li>Document the parameters and semantics in
+   <a href="rules-and-handlers.html">Rules &amp; Handlers</a>.</li>
+<li>Decide how verification behaves. If the handler cannot be verified, do not
+   expose it as a remediation.</li>
+</ol>
+<h2 id="code-conventions">Code conventions<a class="heading-anchor" href="#code-conventions" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Policy stays in the engine.</strong> The CLI parses and prints; it does not
+  decide whether a change is safe.</li>
+<li><strong>No shell interpolation.</strong> Call executables with explicit argument slices
+  through <code>src/run.rs</code>.</li>
+<li><strong>Atomic mutations.</strong> Writes go through <code>fsutil::atomic_write</code>, with modes
+  applied explicitly.</li>
+<li><strong>Backup, apply, verify, roll back.</strong> Preserve the invariant when adding an
+  action type.</li>
+<li><strong>Fail explicitly.</strong> Return errors with path, rule, or profile context; do
+  not silently skip malformed data.</li>
+<li><strong>Honest reporting.</strong> Coverage and grade must never overstate partial
+  results; keep human, JSON, and TUI renderers on the same helpers.</li>
+<li><strong>Keep the dependency surface small.</strong> New crates need a clear
+  justification.</li>
+<li><strong>Tests cover behavior.</strong> Prefer fixture/table-driven tests over
+  environment-dependent tests.</li>
+<li><strong>No secret capture.</strong> Diagnostics must not print file contents that may
+  contain credentials.</li>
+</ul>
+<h2 id="versioning">Versioning<a class="heading-anchor" href="#versioning" aria-label="Link to this section">#</a></h2>
+<p><code>Cargo.toml</code> and <code>Cargo.lock</code> carry the crate version; <code>src/version.rs</code> and
+<code>VERSION</code> provide the human release string. Release output, the installer,
+and the documentation must agree. Update all of them together, and update the
+version mentions in <code>docs/wiki/build.py</code> when the displayed version changes.</p>
+<h2 id="commit-checklist">Commit checklist<a class="heading-anchor" href="#commit-checklist" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>Copy</button></div><pre><code class="language-sh">cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo build --locked --release
+sh scripts/dev-check.sh
+scripts/package-release.sh
+scripts/test-packages.sh dist
+python3 docs/wiki/build.py
+git diff --check
+git status --short
+</code></pre></div>
+<p>The working tree should contain no generated <code>__pycache__</code>, no local
+binaries, and no unrelated session files. Documentation changes should update
+both language trees, even when the Persian text is a faithful translation of
+the same structure.</p>
+<h2 id="see-also">See also<a class="heading-anchor" href="#see-also" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="architecture.html">Architecture</a> — module responsibilities</li>
+<li><a href="rules-and-handlers.html">Rules &amp; Handlers</a> — handler contracts</li>
+<li><a href="profiles.html">Profiles</a> — inheritance rules</li>
+<li><a href="install-and-build.html">Install &amp; Build</a> — installer, packages, and release bundle</li>
+<li><a href="roadmap.html">Roadmap</a> — prioritized coverage opportunities</li>
+<li><a href="glossary.html">Glossary</a> — terminology</li>
+</ul>
+</article>
+<aside class="toc" aria-label="On this page">
+<div class="toc-inner">
+<p class="toc-title">On this page</p>
+<ul>
+<li><a href="#requirements">Requirements</a></li>
+<li><a href="#repository-layout">Repository layout</a></li>
+<li><a href="#build-and-test">Build and test</a></li>
+<li><a href="#release-packaging">Release packaging</a></li>
+<li><a href="#documentation-build">Documentation build</a></li>
+<li><a href="#adding-a-rule">Adding a rule</a></li>
+<li><a href="#adding-a-profile">Adding a profile</a></li>
+<li><a href="#adding-a-handler">Adding a handler</a></li>
+<li><a href="#code-conventions">Code conventions</a></li>
+<li><a href="#versioning">Versioning</a></li>
+<li><a href="#commit-checklist">Commit checklist</a></li>
+<li><a href="#see-also">See also</a></li>
+</ul>
+<a class="toc-top" href="#main">Back to top</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="troubleshooting.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Previous</span><span class="pager-title">Troubleshooting</span></a><a class="pager-link pager-next" href="faq.html"><span class="pager-kicker">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">FAQ</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© 2026 CNAAX Project. All rights reserved.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">Documentation</p><a href="architecture.html">Architecture</a><a href="install-and-build.html">Install &amp; Build</a><a href="cli-reference.html">CLI Reference</a><a href="rules-and-handlers.html">Rules &amp; Handlers</a><a href="rule-catalog.html">Rule Catalog</a></div><div class="footer-col"><p class="footer-title">Operations</p><a href="safety-model.html">Safety Model</a><a href="transactions-and-rollback.html">Transactions &amp; Rollback</a><a href="troubleshooting.html">Troubleshooting</a><a href="development.html">Development</a><a href="licensing.html">Licensing</a></div><div class="footer-col"><p class="footer-title">Project</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">FAQ</a><a href="glossary.html">Glossary</a><a href="licensing.html">License</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>Linux security audit &amp; hardening</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="Search titles, concepts, or commands" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">Esc to close, Enter to open</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,121 +1,251 @@
-<p align="center" dir="rtl">
-  <a href="../index.html">
-    <img src="../assets/cnaax-logo.png" alt="CNAAX — ممیزی و سخت‌سازی امنیت" width="420">
-  </a>
-</p>
-
-<p align="center" dir="rtl">
-  <strong>ویکی CNAAX</strong> ·
-  <a href="../index.html">خانه</a> ·
-  <a href="../FAQ.md" lang="en" dir="ltr">English</a>
-</p>
-
----
-
 # پرسش‌های متداول
 
-<details>
-<summary><strong>آیا قبولی در ممیزی یعنی سرور من امن است؟</strong></summary>
+<details markdown="1">
+<summary><strong>آیا ممیزی موفق یعنی سرور امن است؟</strong></summary>
 
-نه. CNAAX گزارش می‌دهد آیا کنترل‌های انتخاب‌شده قبول شدند، شکست خوردند، پشتیبانی نشدند یا قابل اعمال نبودند. امتیاز نشانگر کنترل‌های ارزیابی‌شده است، نه حکم امنیتی. نگاه کنید به [مدل ایمنی](Safety-Model.md).
+خیر. CNAAX گزارش می‌دهد که کنترل‌های انتخاب‌شده قبول شدند، شکست خوردند،
+پشتیبانی نشدند یا قابل اعمال نبودند. امتیاز یک نشانگر روی کنترل‌های
+ارزیابی‌شده است، نه حکم امنیتی. یک میزبان می‌تواند امتیاز 100 داشته باشد در
+حالی که کنترل‌ها `UNSUPPORTED` هستند. خلاصه و جزئیات هر کنترل را بخوانید. نگاه
+کنید به [مدل ایمنی](Safety-Model.md).
+
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>آیا <code>cnaax audit</code> چیزی را تغییر می‌دهد؟</strong></summary>
 
-نه. detect و audit فقط‌خواندنی‌اند. تنها `apply` و `rollback` میزبان را تغییر می‌دهند و هر دو تراکنشی و پشتیبان‌دارند.
+خیر. `detect`، `audit`، `verify`، `plan`، `history`، `show`، فرمان‌های
+list/validate و TUI فقط‌خواندنی‌اند. فقط `apply` و `rollback` میزبان را تغییر
+می‌دهند و هر دو تراکنشی‌اند.
+
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>آیا به root نیاز دارم؟</strong></summary>
 
-ممیزی بدون دسترسی هم اجرا می‌شود اما با دقت کمتر. `apply` و `rollback` به root (یا توانایی نوشتن فایل‌های متأثر و پوشه وضعیت) نیاز دارند. برای تصویر کامل `sudo cnaax audit` اجرا کنید.
+ممیزی‌ها غیرممتاز اجرا می‌شوند اما با دقت کمتر: بخشی از پیکربندی SSH، وضعیت
+فایروال و فراداده فایل‌ها بدون root خواندنی نیست. `apply` و `rollback` برای
+فایل‌ها و سرویس‌های هدف و پوشه وضعیت به دسترسی نیاز دارند. وقتی نتیجه مبنای
+تصمیم است از `sudo` استفاده کنید.
+
 </details>
 
-<details>
+<details markdown="1">
+<summary><strong>چگونه CNAAX را نصب کنم؟</strong></summary>
+
+از `.deb` انتشار روی Debian/Ubuntu، از `.rpm` انتشار روی Fedora و سیستم‌های
+سازگار با RHEL، یا از `.tar.gz` قابل‌حمل برای نصب کاربری یا بدون مدیر بسته
+استفاده کنید. مصنوعات آماده باینری‌های استاتیک Linux x86_64 هستند و به Rust یا
+Cargo نیاز ندارند. آن‌ها را با `scripts/package-release.sh` بسازید و پیش از نصب
+`SHA256SUMS` را بررسی کنید. نگاه کنید به [نصب و ساخت](Install-and-Build.md) و
+`docs/release/INSTALL.md`.
+
+</details>
+
+<details markdown="1">
 <summary><strong>تفاوت پروفایل و نقش چیست؟</strong></summary>
 
-پروفایل انتخاب می‌کند **کدام قواعد** بررسی شوند. نقش تصمیم می‌گیرد **آیا یک قاعده** به این نوع سرور اعمال می‌شود. نگاه کنید به [پروفایل‌ها](Profiles.md) و [نقش‌های سرور](Server-Roles.md).
+پروفایل انتخاب می‌کند **کدام قواعد** ارزیابی شوند. نقش تصمیم می‌گیرد **آیا یک
+قاعده انتخاب‌شده** به این نوع میزبان اعمال می‌شود. یک پروفایل می‌تواند قاعده
+SSH را شامل شود که نقش `container-host` آن را `NOT_APPLICABLE` می‌کند. نگاه
+کنید به [پروفایل‌ها](Profiles.md) و [نقش‌های سرور](Server-Roles.md).
+
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong><code>apply --safe</code> چه چیزی را نگه می‌دارد؟</strong></summary>
 
-تنها آیتم‌هایی با حداقل یک کنش، `change_risk: LOW`، ریسک قفل‌شدن `LOW` یا تنظیم‌نشده، بدون الزام تأیید و با بازگردانی در دسترس. در ۱.۲ این یعنی اصلاحات مجوز فایل برای `/etc/passwd`، `/etc/shadow` و `/etc/sudoers`، به‌همراه `SSH-003` و `SSH-004` در صورت شکست. نگاه کنید به [مدل ایمنی](Safety-Model.md).
+فقط مواردی با حداقل یک کنش، `change_risk: LOW`، ریسک قفل `LOW` یا
+تنظیم‌نشده، بدون نیاز به تأیید و با بازگردانی در دسترس. در 1.3.5 این مجموعه
+`FS-001`، `FS-002`، `SUDO-001`، `SSH-003` و `SSH-004` است وقتی شکست بخورند.
+فیلتر مرجع است؛ ابتدا `cnaax plan` را برای دیدن مجموعه کامل اجرا کنید. نگاه
+کنید به [مدل ایمنی](Safety-Model.md).
+
 </details>
 
-<details>
-<summary><strong>چرا SSH-001 وقتی SSH را تغییر نداده‌ام FAIL می‌شود؟</strong></summary>
+<details markdown="1">
+<summary><strong>چرا SSH-001 شکست می‌خورد وقتی SSH را تغییر نداده‌ام؟</strong></summary>
 
-بیشتر توزیع‌ها `PermitRootLogin` را به‌طور پیش‌فرض `prohibit-password` می‌گذارند. انتظار سخت‌گیرانه `no` است، پس میزبان تنظیم‌نشده ناموفق گزارش می‌شود. این همان هدف کنترل است.
+بیشتر توزیع‌ها `PermitRootLogin` را به‌طور پیش‌فرض `prohibit-password`
+می‌گذارند. کنترل `no` می‌خواهد، بنابراین میزبان تنظیم‌نشده شکست می‌خورد. این
+هدف قاعده است: پیش‌فرض فعلی را قابل مشاهده می‌کند، نه اینکه آن را قابل قبول
+فرض کند.
+
 </details>
 
-<details>
-<summary><strong>می‌توانم قاعده و پروفایل خودم را اضافه کنم؟</strong></summary>
+<details markdown="1">
+<summary><strong>چرا <code>MaxAuthTries</code> روی میزبان پیش‌فرض شکست می‌خورد؟</strong></summary>
 
-بله. قواعد و پروفایل‌ها داده YAML هستند. فایل اضافه کنید، با `cnaax rules validate` و `cnaax profile validate` اعتبارسنجی کنید و پروفایل را انتخاب کنید. نگاه کنید به [قواعد و هندلرها](Rules-and-Handlers.md).
+OpenSSH پیش‌فرض `6` دارد؛ `CNAAX-SSH-004` حداکثر `4` می‌خواهد. بررسی از
+مقایسه عددی `lte` استفاده می‌کند، پس `4` قبول و `5` شکست است.
+
 </details>
 
-<details>
+<details markdown="1">
+<summary><strong>آیا می‌توانم قاعده و پروفایل خودم را اضافه کنم؟</strong></summary>
+
+بله. قواعد و پروفایل‌ها داده YAML بارگذاری‌شده در زمان اجرا هستند. قاعده‌ای
+زیر `rules/` اضافه کنید، آن را به پروفایل اضافه کنید و با
+`cnaax rules validate` و `cnaax profile validate` اعتبارسنجی کنید. قاعده جدید
+فقط می‌تواند از هندلرهای موجود استفاده کند؛ رفتار جدید به کد موتور نیاز دارد.
+نگاه کنید به [قواعد و هندلرها](Rules-and-Handlers.md).
+
+</details>
+
+<details markdown="1">
 <summary><strong>آیا TUI تغییرات را اعمال می‌کند؟</strong></summary>
 
-نه. داشبورد فقط‌خواندنی است. وقتی آماده بودید از `cnaax plan` و `cnaax apply` در خط فرمان استفاده کنید.
+خیر. داشبورد فقط‌خواندنی است. از `cnaax plan` و `cnaax apply` در CLI استفاده
+کنید. TUI کلید apply ندارد و هرگز افزایش دسترسی نمی‌خواهد.
+
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>CNAAX وضعیت و پشتیبان‌ها را کجا نگه می‌دارد؟</strong></summary>
 
-`/var/lib/cnaax` برای root و `~/.local/state/cnaax` برای کاربر. پشتیبان‌ها زیر `transactions/<id>/backups/` هستند. وضعیت پس از حذف می‌ماند تا بازگردانی ممکن بماند؛ `uninstall-purge` پس از تأیید آن را حذف می‌کند.
+`/var/lib/cnaax` هنگام اجرا به‌عنوان root؛ `~/.local/state/cnaax` (یا
+`$XDG_STATE_HOME/cnaax`) در غیر این صورت. پشتیبان‌ها زیر
+`transactions/<id>/backups/` هستند. وضعیت پس از حذف بسته بومی و حذف نصب
+می‌ماند تا بازگردانی ممکن باشد؛ نصب‌های اسکریپتی می‌توانند از
+`uninstall-purge` استفاده کنند، اما بسته‌های بومی برای پاک‌سازی تاریخچه
+`/var/lib/cnaax` را دستی حذف می‌کنند.
+
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>چگونه خروجی ماشین‌خوان بگیرم؟</strong></summary>
 
-از `--json` با `detect`، `audit`، `plan`، `history`، `show`، `rules list` یا `profile list` استفاده کنید. JSON هرگز رنگی نیست. نگاه کنید به [مرجع خط فرمان](CLI-Reference.md).
+از `--json` با `detect`، `audit`، `verify`، `plan`، `history`، `show`،
+`rules list` یا `profile list` استفاده کنید. JSON هرگز رنگی نیست. `apply` و
+`rollback` خلاصه تراکنش چاپ می‌کنند؛ برای داده ساخت‌یافته تراکنش از
+`show <id> --json` یا `history --json` استفاده کنید. نگاه کنید به
+[مرجع خط فرمان](CLI-Reference.md).
+
 </details>
 
-<details>
-<summary><strong>کدام توزیع‌ها پشتیبانی می‌شوند؟</strong></summary>
+<details markdown="1">
+<summary><strong>کدام توزیع‌های لینوکس پشتیبانی می‌شوند؟</strong></summary>
 
-لینوکس مدرن مبتنی بر systemd، به‌ویژه Debian، Ubuntu، Fedora و توزیع‌های سازگار با RHEL. شرایط پشتیبانی‌نشده صریحاً گزارش می‌شوند.
+لینوکس مدرن مبتنی بر systemd، با دروازه‌های پلتفرم عرضه‌شده برای Debian،
+Ubuntu، Fedora و توزیع‌های سازگار با RHEL. پلتفرم‌های دیگر `UNSUPPORTED` گزارش
+می‌شوند، نه حدس.
+
 </details>
 
-<details>
-<summary><strong>آیا CNAAX میزبان‌های راه دور را مدیریت می‌کند؟</strong></summary>
+<details markdown="1">
+<summary><strong>آیا CNAAX میزبان‌های راه دور را مدیریت می‌کند یا agent است؟</strong></summary>
 
-نه. فقط میزبان محلی را ممیزی و سخت‌سازی می‌کند.
+خیر. به‌صورت محلی اجرا می‌شود، میزبان محلی را ممیزی می‌کند و هیچ فراخوانی
+شبکه‌ای ندارد. نه daemon دارد و نه control plane راه دور.
+
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>اگر یک اصلاح شکست بخورد چه می‌شود؟</strong></summary>
 
-آیتم فوراً بازگردانی می‌شود، اجرا متوقف می‌شود (fail-closed) و تراکنش `FAILED` علامت می‌خورد. آیتم‌های قبلی تأیید شده‌اند. نگاه کنید به [تراکنش‌ها و بازگردانی](Transactions-and-Rollback.md).
+مورد بی‌درنگ از پشتیبان‌هایش بازگردانی می‌شود. اگر بازگردانی موفق باشد مورد
+`ROLLBACK_COMPLETED` می‌شود و اجرا با موارد مستقل ادامه می‌یابد؛ اگر بازگردانی
+شکست بخورد اجرا متوقف و تراکنش `FAILED` می‌شود. نگاه کنید به
+[تراکنش‌ها و بازگردانی](Transactions-and-Rollback.md).
+
 </details>
 
-<details>
-<summary><strong>آیا بازگردانی هر چیزی را برمی‌گرداند؟</strong></summary>
+<details markdown="1">
+<summary><strong>آیا بازگردانی هر چیزی را undo می‌کند؟</strong></summary>
 
-بازگردانی پشتیبان‌های ثبت‌شده CNAAX برای یک تراکنش را بازمی‌گرداند و فایل‌های معمولی ساخته‌شده توسط آن تراکنش را حذف می‌کند. تغییرات بیرون از CNAAX را برنمی‌گرداند و هرگز پوشه‌ها را به‌صورت کامل لمس نمی‌کند.
+پشتیبان‌های ثبت‌شده یک تراکنش را بازمی‌گرداند و فایل‌های معمولی ایجادشده توسط
+آن تراکنش را حذف می‌کند. تغییرات خارج از CNAAX را برنمی‌گرداند و ویرایش‌های
+بعدی همان فایل‌ها را با محتوای پیش از تراکنش بازنویسی می‌کند. آن را بازیابی
+عامدانه بدانید، نه undo عمومی.
+
 </details>
 
-<details>
-<summary><strong>چرا امتیاز من بین اجراها تغییر می‌کند؟</strong></summary>
+<details markdown="1">
+<summary><strong>چرا امتیاز بین اجراها تغییر می‌کند؟</strong></summary>
 
-امتیاز کنترل‌ها و یافته‌های ارزیابی‌شده را بازتاب می‌دهد. `WARN` جریمه شدت را نصف می‌کند؛ `UNSUPPORTED`، `NOT_APPLICABLE`، `ERROR` و `SKIPPED` چیزی اضافه نمی‌کنند. دسترسی متفاوت یا نقش/پروفایل متفاوت می‌تواند کنترل‌های ارزیابی‌شده را تغییر دهد.
+امتیاز کنترل‌های ارزیابی‌شده و یافته‌ها را بازتاب می‌دهد. `WARN` جریمه شدت را
+نصف می‌کند؛ `UNSUPPORTED`، `NOT_APPLICABLE`، `ERROR` و `SKIPPED` سهمی ندارند.
+پروفایل، نقش یا سطح دسترسی متفاوت تعیین می‌کند کدام کنترل‌ها ارزیابی شوند.
+
 </details>
 
-<details>
-<summary><strong>چگونه کاملاً حذف کنم؟</strong></summary>
+<details markdown="1">
+<summary><strong>کدهای خروج چیست؟</strong></summary>
+
+`0` برای عملیات تکمیل‌شده، شامل ممیزی با یافته به‌طور پیش‌فرض؛ `1` برای خطای
+زمان اجرا یا کاربرد مانند نقش یا فرمان ناشناخته، یا ممیزی منطبق با سیاست
+اختیاری `--exit-code` / `--fail-on`؛ `2` برای فرمان گمشده، شناسه تراکنش گمشده
+یا شکست تجزیه پرچم. `--fail-on` از `fail`، `warn`، `error`، `unsupported`،
+`skipped`، `not-applicable`، `any` و آستانه‌های شدت پشتیبانی می‌کند. نگاه کنید
+به [مرجع خط فرمان](CLI-Reference.md).
+
+</details>
+
+<details markdown="1">
+<summary><strong>چه مجوزی بر CNAAX اعمال می‌شود؟</strong></summary>
+
+مجوز منبع CNAAX (CSL) 1.0 Draft. استفاده، تغییر و توزیع غیرتجاری تحت شرایط آن
+مجاز است. استفاده تجاری به اجازه کتبی پیشین دارنده حق تکثیر نیاز دارد. نگاه
+کنید به [مجوز](Licensing.md).
+
+</details>
+
+<details markdown="1">
+<summary><strong>چگونه کامل حذف کنم؟</strong></summary>
 
 ```sh
-sudo make uninstall          # حفظ وضعیت برای بازگردانی
-sudo make uninstall-purge    # حذف وضعیت نیز (تأیید لازم است)
+# بسته‌های بومی (حذف باینری، داده و مستندات)
+sudo apt remove cnaax        # Debian/Ubuntu؛ apt purge هم کار می‌کند
+sudo dnf remove cnaax        # Fedora/RHEL-compatible
+
+# نصب‌های منبع یا آرشیو انتشار
+sudo make uninstall          # حذف فایل‌ها، حفظ وضعیت برای بازگردانی
+sudo make uninstall-purge    # حذف وضعیت هم (نیازمند تأیید)
 ```
 
-نگاه کنید به [نصب و ساخت](Install-and-Build.md).
+حذف بسته بومی همیشه `/var/lib/cnaax` را نگه می‌دارد؛ فقط وقتی تاریخچه تراکنش و
+پشتیبان‌ها دیگر لازم نیست آن را دستی حذف کنید. نگاه کنید به
+[نصب و ساخت](Install-and-Build.md).
+
+</details>
+
+<details markdown="1">
+<summary><strong>CNAAX چیست؟ آیا سرواژه است؟</strong></summary>
+
+CNAAX یک نام ابداعی برای پروژه است، نه سرواژه، و بسط اجباری ندارد. به کل
+پروژه، باینری CLI، زبان قواعد و مستندات اشاره می‌کند.
+
+</details>
+
+<details markdown="1">
+<summary><strong>تفاوت امتیاز، پوشش و رتبه چیست؟</strong></summary>
+
+امتیاز نشانگر عددی وضعیت روی کنترل‌های ارزیابی‌شده است. `coverage` ثبت می‌کند
+چند کنترل انتخاب‌شده واقعاً ارزیابی شده‌اند (`PASS`، `FAIL` و `WARN`) در برابر
+`NOT_APPLICABLE`، `UNSUPPORTED`، `ERROR` یا `SKIPPED`. `grade` هر دو را خلاصه
+می‌کند: پوشش جزئی با `(PARTIAL)` نشان داده می‌شود و هرگز نمی‌تواند `EXCELLENT`
+نمایش دهد؛ نبود کنترل ارزیابی‌شده `NO EVALUATED CONTROLS` گزارش می‌شود. خروجی
+انسان، TUI و JSON از همان مقادیر استفاده می‌کنند. نگاه کنید به
+[مرجع خط فرمان](CLI-Reference.md).
+
+</details>
+
+<details markdown="1">
+<summary><strong>محدودیت‌های فعلی CNAAX چیست؟</strong></summary>
+
+CNAAX 1.3.5 دوازده کنترل متمرکز بر مجوز فایل‌ها، حساب‌های UID 0، SSH، وضعیت
+systemd، IPv4 forwarding و تشخیص فایروال عرضه می‌کند. این ابزار یک بنچمارک
+کامل CIS/STIG نیست و تغییر بسته‌ها، بازنویسی فایروال، حذف کاربر یا فرمان دلخواه
+پوسته را اعمال نمی‌کند. ممیزی بدون دسترسی ممتاز دقت مشاهده کمتری دارد و آن را
+در جزئیات نتیجه گزارش می‌کند. فقط میزبان محلی را ممیزی و تغییر می‌دهد، ناوگان
+راه دور را مدیریت نمی‌کند و گواهی انطباق نیست. برای پوشش اولویت‌دار آینده به
+[نقشه راه](Roadmap.md) نگاه کنید.
+
 </details>
 
 ## جستارهای وابسته
 
-- [واژه‌نامه](Glossary.md) — تعریف‌های دقیق
+- [واژه‌نامه](Glossary.md) — تعاریف دقیق
 - [عیب‌یابی](Troubleshooting.md) — پیام‌های خطای مشخص
+- [مجوز](Licensing.md) — شرایط CSL به زبان عملیاتی
+- [نقشه راه](Roadmap.md) — پوشش اولویت‌دار آینده

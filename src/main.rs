@@ -1,4 +1,4 @@
-use cnaax::app::{self, App};
+use cnaax::app::{self, App, FailOn};
 use cnaax::ui;
 use cnaax::util::{go_quote, join_path};
 use cnaax::version;
@@ -16,6 +16,8 @@ struct Flags {
     safe: bool,
     yes: bool,
     no_color: bool,
+    exit_code: bool,
+    fail_on: Option<FailOn>,
     args: Vec<String>,
 }
 
@@ -31,6 +33,8 @@ impl Flags {
             safe: false,
             yes: false,
             no_color: false,
+            exit_code: false,
+            fail_on: None,
             args: Vec::new(),
         }
     }
@@ -81,12 +85,9 @@ fn parse_flags(argv: &[String], defaults: &Flags) -> ParseOutcome {
 
         let is_bool = matches!(
             name,
-            "json" | "dry-run" | "safe" | "yes" | "no-color"
+            "json" | "dry-run" | "safe" | "yes" | "no-color" | "exit-code"
         );
-        let is_string = matches!(
-            name,
-            "rules" | "profiles" | "profile" | "role"
-        );
+        let is_string = matches!(name, "rules" | "profiles" | "profile" | "role" | "fail-on");
 
         if !is_bool && !is_string {
             if name == "help" || name == "h" {
@@ -102,7 +103,8 @@ fn parse_flags(argv: &[String], defaults: &Flags) -> ParseOutcome {
                     None => {
                         return ParseOutcome::Error(format!(
                             "invalid boolean value {} for -{}: parse error",
-                            go_quote(&v), name
+                            go_quote(&v),
+                            name
                         ))
                     }
                 },
@@ -114,6 +116,7 @@ fn parse_flags(argv: &[String], defaults: &Flags) -> ParseOutcome {
                 "safe" => flags.safe = val,
                 "yes" => flags.yes = val,
                 "no-color" => flags.no_color = val,
+                "exit-code" => flags.exit_code = val,
                 _ => {}
             }
             i += 1;
@@ -122,10 +125,7 @@ fn parse_flags(argv: &[String], defaults: &Flags) -> ParseOutcome {
                 Some(v) => v,
                 None => {
                     if i + 1 >= argv.len() {
-                        return ParseOutcome::Error(format!(
-                            "flag needs an argument: -{}",
-                            name
-                        ));
+                        return ParseOutcome::Error(format!("flag needs an argument: -{}", name));
                     }
                     i += 1;
                     argv[i].clone()
@@ -136,6 +136,10 @@ fn parse_flags(argv: &[String], defaults: &Flags) -> ParseOutcome {
                 "profiles" => flags.profiles_dir = val,
                 "profile" => flags.profile = val,
                 "role" => flags.role = val,
+                "fail-on" => match app::parse_fail_on(&val) {
+                    Ok(rule) => flags.fail_on = Some(rule),
+                    Err(e) => return ParseOutcome::Error(e),
+                },
                 _ => {}
             }
             i += 1;
@@ -146,8 +150,14 @@ fn parse_flags(argv: &[String], defaults: &Flags) -> ParseOutcome {
 
 fn print_flag_usage(cmd: &str, defaults: &Flags) {
     eprintln!("Usage of {}:", cmd);
-    let entries: [(&str, &str, Option<&str>); 9] = [
+    let entries: [(&str, &str, Option<&str>); 11] = [
         ("dry-run", "preview changes without applying them", None),
+        ("exit-code", "for audit/verify, exit 1 when FAIL results are present", None),
+        (
+            "fail-on",
+            "for audit/verify, exit 1 on matching status or severity (fail, warn, error, unsupported, skipped, not-applicable, any, info, low, medium, high, critical)",
+            None,
+        ),
         ("json", "machine-readable JSON output", None),
         ("no-color", "disable terminal colors (also honors NO_COLOR)", None),
         ("profile", "security profile", Some(defaults.profile.as_str())),
@@ -158,7 +168,7 @@ fn print_flag_usage(cmd: &str, defaults: &Flags) {
         ("yes", "assume confirmation for permitted operations", None),
     ];
     for (name, desc, default) in entries {
-        let is_string = matches!(name, "profile" | "profiles" | "role" | "rules");
+        let is_string = matches!(name, "profile" | "profiles" | "role" | "rules" | "fail-on");
         if is_string {
             eprintln!("  -{} string", name);
         } else {
@@ -189,19 +199,54 @@ fn require_no_args(cmd: &str, args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-fn system_data_dir() -> String {
-    if unsafe { libc::geteuid() } == 0 {
-        return "/usr/share/cnaax".to_string();
-    }
-    if let Ok(v) = env::var("XDG_DATA_HOME") {
+const SYSTEM_DATA_DIR: &str = "/usr/share/cnaax";
+
+fn has_data_tree(dir: &str) -> bool {
+    let root = std::path::Path::new(dir);
+    root.join("rules").is_dir() && root.join("profiles").is_dir()
+}
+
+fn user_data_dir(xdg_data_home: Option<String>, home: Option<String>) -> Option<String> {
+    if let Some(v) = xdg_data_home {
         if !v.is_empty() {
-            return join_path(&[&v, "cnaax"]);
+            return Some(join_path(&[&v, "cnaax"]));
         }
     }
-    match env::var("HOME") {
-        Ok(home) if !home.is_empty() => join_path(&[&home, ".local", "share", "cnaax"]),
-        _ => "/usr/share/cnaax".to_string(),
+    match home {
+        Some(home) if !home.is_empty() => Some(join_path(&[&home, ".local", "share", "cnaax"])),
+        _ => None,
     }
+}
+
+fn select_data_dir(
+    is_root: bool,
+    system_installed: bool,
+    user_data: Option<&str>,
+    user_installed: bool,
+) -> String {
+    if is_root {
+        return SYSTEM_DATA_DIR.to_string();
+    }
+    if let Some(user) = user_data {
+        if user_installed {
+            return user.to_string();
+        }
+    }
+    if system_installed {
+        return SYSTEM_DATA_DIR.to_string();
+    }
+    user_data.unwrap_or(SYSTEM_DATA_DIR).to_string()
+}
+
+fn system_data_dir() -> String {
+    let user = user_data_dir(env::var("XDG_DATA_HOME").ok(), env::var("HOME").ok());
+    let user_installed = user.as_deref().map(has_data_tree).unwrap_or(false);
+    select_data_dir(
+        unsafe { libc::geteuid() } == 0,
+        has_data_tree(SYSTEM_DATA_DIR),
+        user.as_deref(),
+        user_installed,
+    )
 }
 
 fn default_rules_dir() -> String {
@@ -238,6 +283,7 @@ fn usage() {
     println!("  {}", ui::section_title("Usage"));
     println!("  cnaax detect");
     println!("  cnaax audit [--profile standard] [--role generic-server] [--json]");
+    println!("  cnaax audit --exit-code | --fail-on warn|high|unsupported|...");
     println!("  cnaax plan [--profile strict] [--dry-run] [--json]");
     println!("  cnaax apply [--safe] [--dry-run] [--yes] [--role generic-server]");
     println!("  cnaax verify [--json]");
@@ -258,10 +304,29 @@ fn usage() {
         ui::FAINT.s("Tab switches TUI views · ? opens help · q twice quits")
     );
     println!();
-    println!("  Flags are parsed in Go standard form and must be given before positional");
-    println!("  arguments, for example: cnaax rollback --json <transaction-id>.");
+    println!("  Flags must be given before positional arguments, for example:");
+    println!("  cnaax rollback --json <transaction-id>.");
     println!();
     println!("  Valid roles: {}", cnaax::model::KNOWN_ROLES.join(", "));
+}
+
+fn effective_fail_on(flags: &Flags) -> Option<FailOn> {
+    if let Some(rule) = flags.fail_on {
+        return Some(rule);
+    }
+    if flags.exit_code {
+        return Some(FailOn::Fail);
+    }
+    None
+}
+
+fn run_audit_command(application: &App, fail_on: Option<FailOn>) -> Result<i32, String> {
+    let report = application.compute_audit()?;
+    application.render_audit(&report)?;
+    let failed = fail_on
+        .map(|rule| app::audit_fails(&report, rule))
+        .unwrap_or(false);
+    Ok(if failed { 1 } else { 0 })
 }
 
 fn main() {
@@ -302,6 +367,7 @@ fn main() {
         _ => {}
     }
 
+    let audit_fail_on = effective_fail_on(&flags);
     let cfg = app::Config {
         rules_dir: flags.rules_dir,
         profiles_dir: flags.profiles_dir,
@@ -334,8 +400,12 @@ fn main() {
         "audit" => {
             if let Err(e) = require_no_args(&cmd, &flags.args) {
                 err = Some(e);
-            } else if let Err(e) = application.audit() {
-                err = Some(e);
+            } else {
+                match run_audit_command(&application, audit_fail_on) {
+                    Ok(code) if code != 0 => process::exit(code),
+                    Ok(_) => {}
+                    Err(e) => err = Some(e),
+                }
             }
         }
         "plan" => {
@@ -355,8 +425,12 @@ fn main() {
         "verify" => {
             if let Err(e) = require_no_args(&cmd, &flags.args) {
                 err = Some(e);
-            } else if let Err(e) = application.verify() {
-                err = Some(e);
+            } else {
+                match run_audit_command(&application, audit_fail_on) {
+                    Ok(code) if code != 0 => process::exit(code),
+                    Ok(_) => {}
+                    Err(e) => err = Some(e),
+                }
             }
         }
         "rollback" => {
@@ -391,7 +465,7 @@ fn main() {
         "rules" => {
             let sub = flags
                 .args
-                .get(0)
+                .first()
                 .cloned()
                 .unwrap_or_else(|| "list".to_string());
             let rest: &[String] = if flags.args.is_empty() {
@@ -420,7 +494,7 @@ fn main() {
         "profile" => {
             let sub = flags
                 .args
-                .get(0)
+                .first()
                 .cloned()
                 .unwrap_or_else(|| "list".to_string());
             let rest: &[String] = if flags.args.is_empty() {
@@ -462,5 +536,59 @@ fn main() {
     if let Some(e) = err {
         eprintln!("Error: {}", e);
         process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{select_data_dir, user_data_dir};
+
+    #[test]
+    fn data_dir_prefers_installed_user_tree_then_system_package() {
+        assert_eq!(
+            select_data_dir(false, true, Some("/xdg/cnaax"), true),
+            "/xdg/cnaax"
+        );
+        assert_eq!(
+            select_data_dir(false, true, Some("/xdg/cnaax"), false),
+            "/usr/share/cnaax"
+        );
+        assert_eq!(
+            select_data_dir(false, false, Some("/xdg/cnaax"), false),
+            "/xdg/cnaax"
+        );
+        assert_eq!(
+            select_data_dir(false, false, None, false),
+            "/usr/share/cnaax"
+        );
+    }
+
+    #[test]
+    fn data_dir_root_always_uses_system_package() {
+        assert_eq!(
+            select_data_dir(true, false, Some("/xdg/cnaax"), true),
+            "/usr/share/cnaax"
+        );
+        assert_eq!(
+            select_data_dir(true, true, Some("/xdg/cnaax"), false),
+            "/usr/share/cnaax"
+        );
+    }
+
+    #[test]
+    fn user_data_dir_honors_xdg_then_home() {
+        assert_eq!(
+            user_data_dir(Some("/xdg".into()), Some("/home/u".into())),
+            Some("/xdg/cnaax".into())
+        );
+        assert_eq!(
+            user_data_dir(Some(String::new()), Some("/home/u".into())),
+            Some("/home/u/.local/share/cnaax".into())
+        );
+        assert_eq!(
+            user_data_dir(None, Some("/home/u".into())),
+            Some("/home/u/.local/share/cnaax".into())
+        );
+        assert_eq!(user_data_dir(None, None), None);
     }
 }

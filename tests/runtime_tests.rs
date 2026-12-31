@@ -20,9 +20,9 @@ fn fsutil_read_errors_and_exists() {
     let fs = OsFs;
 
     assert_eq!(fs.read_file(&file).unwrap(), b"abc");
-    assert_eq!(fs.exists(&file).unwrap(), true);
+    assert!(fs.exists(&file).unwrap());
     let missing = tmp.join("missing");
-    assert_eq!(fs.exists(&missing).unwrap(), false);
+    assert!(!fs.exists(&missing).unwrap());
     assert_eq!(
         fs.read_file(&missing).unwrap_err().to_string(),
         format!("open {}: no such file or directory", missing)
@@ -67,11 +67,7 @@ fn fsutil_read_dir_sorted_and_mkdir_all() {
 
     // MkdirAll over an existing regular file fails with ENOTDIR.
     let err = fs.mkdir_all(&tmp.join("afile"), 0o755).unwrap_err();
-    assert!(
-        err.to_string().contains("not a directory"),
-        "err = {}",
-        err
-    );
+    assert!(err.to_string().contains("not a directory"), "err = {}", err);
 }
 
 #[test]
@@ -182,4 +178,26 @@ fn exec_runner_not_found_and_timeout() {
     assert!(start.elapsed() < std::time::Duration::from_secs(3));
     assert_eq!(res.exit_code, -1);
     assert_eq!(res.err.as_deref(), Some("signal: killed"));
+}
+
+#[test]
+fn fsutil_write_file_mode_overwrites_existing_file() {
+    let tmp = TempDir::new("fs-write-overwrite");
+    let fs = OsFs;
+    let path = tmp.join("existing.txt");
+    std::fs::write(&path, b"old").unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+
+    fs.write_file(&path, b"new", 0o600).unwrap();
+    assert_eq!(std::fs::read(&path).unwrap(), b"new");
+    assert_eq!(
+        std::fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+
+    fs.write_file(&path, b"again", 0o644).unwrap();
+    assert_eq!(
+        std::fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+        0o644
+    );
 }

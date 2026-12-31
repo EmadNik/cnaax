@@ -26,7 +26,10 @@ fn rule_validation_ordering_and_messages() {
         category: "cat".into(),
         severity: SEV_LOW.into(),
         change_risk: RISK_LOW.into(),
-        check: Step { handler: "users.uid0".into(), params: None },
+        check: Step {
+            handler: "users.uid0".into(),
+            params: None,
+        },
         ..Default::default()
     };
     assert!(base.validate().is_ok());
@@ -70,9 +73,15 @@ fn rule_validation_ordering_and_messages() {
         "rule R-1: check handler is missing"
     );
 
-    let p = Profile { name: " ".into(), ..Default::default() };
+    let p = Profile {
+        name: " ".into(),
+        ..Default::default()
+    };
     assert_eq!(p.validate().unwrap_err(), "profile name is missing");
-    let p = Profile { name: "ok".into(), ..Default::default() };
+    let p = Profile {
+        name: "ok".into(),
+        ..Default::default()
+    };
     assert!(p.validate().is_ok());
 }
 
@@ -101,8 +110,10 @@ fn json_empty_struct_omissions_and_nulls() {
     );
 
     // AuditReport results is nil -> null; non-nil empty -> [].
-    let mut report = AuditReport::default();
-    report.results = None;
+    let report = AuditReport {
+        results: None,
+        ..Default::default()
+    };
     let v: serde_json::Value = serde_json::to_value(&report).unwrap();
     assert!(v.get("results").unwrap().is_null());
     assert!(v.get("profile").is_none());
@@ -112,7 +123,10 @@ fn json_empty_struct_omissions_and_nulls() {
     assert_eq!(v["summary"]["pass"], 0);
     assert_eq!(v["score"], 0);
 
-    report.results = Some(Vec::new());
+    let report = AuditReport {
+        results: Some(Vec::new()),
+        ..report
+    };
     let v: serde_json::Value = serde_json::to_value(&report).unwrap();
     assert_eq!(v["results"], json!([]));
 
@@ -120,7 +134,10 @@ fn json_empty_struct_omissions_and_nulls() {
     let p = Profile::default();
     let v: serde_json::Value = serde_json::to_value(&p).unwrap();
     assert_eq!(v["rules"], serde_json::Value::Null);
-    let p = Profile { rules: Some(Vec::new()), ..Default::default() };
+    let p = Profile {
+        rules: Some(Vec::new()),
+        ..Default::default()
+    };
     let v: serde_json::Value = serde_json::to_value(&p).unwrap();
     assert_eq!(v["rules"], json!([]));
 }
@@ -134,7 +151,10 @@ fn params_preserve_types_and_map_order() {
     params.insert("bool".to_string(), json!(true));
     params.insert("nul".to_string(), serde_json::Value::Null);
     let rule = Rule {
-        check: Step { handler: "file.permission".into(), params: Some(params) },
+        check: Step {
+            handler: "file.permission".into(),
+            params: Some(params),
+        },
         ..Default::default()
     };
     let data = marshal_pretty_json(&rule).unwrap();
@@ -159,8 +179,16 @@ fn timestamp_encoding_and_roundtrip() {
         ..Default::default()
     };
     let data = marshal_pretty_json(&tx).unwrap();
-    assert!(data.contains("\"started_at\": \"2026-10-23T12:34:56.1234Z\""), "{}", data);
-    assert!(data.contains("\"completed_at\": \"0001-01-01T00:00:00Z\""), "{}", data);
+    assert!(
+        data.contains("\"started_at\": \"2026-10-23T12:34:56.1234Z\""),
+        "{}",
+        data
+    );
+    assert!(
+        data.contains("\"completed_at\": \"0001-01-01T00:00:00Z\""),
+        "{}",
+        data
+    );
     // Pretty JSON has no trailing newline.
     assert!(!data.ends_with('\n'));
     let back: Transaction = serde_json::from_str(&data).unwrap();

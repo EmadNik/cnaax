@@ -24,6 +24,10 @@ set -eu
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 REPO_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
+SOURCE_LAYOUT=0
+if [ -f "$REPO_DIR/Cargo.toml" ] && [ -d "$REPO_DIR/src" ]; then
+	SOURCE_LAYOUT=1
+fi
 
 PREFIX=""
 PREFIX_SET=0
@@ -68,7 +72,8 @@ Options:
                     (default: /var/lib/cnaax for root,
                     $XDG_STATE_HOME/cnaax or ~/.local/state/cnaax for user)
   --no-build        Reuse the existing ./bin/cnaax binary instead of
-                    building a new one
+                    building a new one. A release bundle that already
+                    contains bin/cnaax is installed without building.
   -h, --help        Show this help
 
 Environment overrides honored by the binary itself:
@@ -187,11 +192,19 @@ fi
 # ---------------------------------------------------------------------------
 
 need_repo() {
-	for probe in Cargo.toml src rules profiles; do
-		if [ ! -e "$REPO_DIR/$probe" ]; then
-			fail "incomplete CNAAX repository at $REPO_DIR (missing $probe)"
-		fi
-	done
+	if [ "$SOURCE_LAYOUT" -eq 1 ]; then
+		for probe in Cargo.toml src rules profiles; do
+			if [ ! -e "$REPO_DIR/$probe" ]; then
+				fail "incomplete CNAAX repository at $REPO_DIR (missing $probe)"
+			fi
+		done
+	else
+		for probe in bin/cnaax rules profiles; do
+			if [ ! -e "$REPO_DIR/$probe" ]; then
+				fail "incomplete CNAAX release bundle at $REPO_DIR (missing $probe)"
+			fi
+		done
+	fi
 }
 
 need_util() {
@@ -203,10 +216,10 @@ need_util() {
 build_binary() {
 	need_util cargo
 
-	detail "cargo build --release (colored audit output, no codegen)"
+	detail "cargo build --locked --release"
 	(
 		cd "$REPO_DIR"
-		cargo build --release
+		cargo build --locked --release
 	) || fail "cargo build failed"
 
 	built="$REPO_DIR/target/release/cnaax"
@@ -298,7 +311,11 @@ need_util date
 
 banner
 
-if [ "$DO_BUILD" -eq 1 ]; then
+if [ "$SOURCE_LAYOUT" -eq 0 ]; then
+	DO_BUILD=0
+	step "Using bundled release binary"
+	detail "prebuilt bin/cnaax"
+elif [ "$DO_BUILD" -eq 1 ]; then
 	step "Building cnaax"
 	build_binary
 else

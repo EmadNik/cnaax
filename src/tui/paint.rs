@@ -167,10 +167,8 @@ impl Tui {
                     title.push_str(&format!(" · {} rules", self.rules.len()));
                 }
             }
-            ViewId::History => {
-                if self.txns_ok {
-                    title.push_str(&format!(" · {}", self.txns.len()));
-                }
+            ViewId::History if self.txns_ok => {
+                title.push_str(&format!(" · {}", self.txns.len()));
             }
             _ => {}
         }
@@ -419,13 +417,7 @@ impl Tui {
         for (i, v) in views.iter().enumerate() {
             let active = *v == self.current;
             let marker = if active { "▸" } else { " " };
-            let mut line = format!(
-                "{} {}  {}  {}",
-                marker,
-                v.icon(),
-                keys[i],
-                v.title()
-            );
+            let mut line = format!("{} {}  {}  {}", marker, v.icon(), keys[i], v.title());
 
             let badge = self.view_badge(*v);
             if !badge.is_empty() {
@@ -496,10 +488,8 @@ impl Tui {
                     return ui::FAINT.s(&self.rules.len().to_string());
                 }
             }
-            ViewId::History => {
-                if self.txns_ok {
-                    return ui::FAINT.s(&self.txns.len().to_string());
-                }
+            ViewId::History if self.txns_ok => {
+                return ui::FAINT.s(&self.txns.len().to_string());
             }
             _ => {}
         }
@@ -526,9 +516,11 @@ impl Tui {
                 "{} {}   {}",
                 ui::WHITE.s(&r.score.to_string()),
                 ui::DIM.s(" / 100   "),
-                ui::score_style(r.score).s(ui::score_label(r.score))
+                ui::score_style_with_coverage(r.score, &r.coverage)
+                    .s(ui::score_label_with_coverage(r.score, &r.coverage))
             ),
             ui::score_bar(r.score, u(inner)),
+            ui::FAINT.s(&ui::truncate(&ui::coverage_summary(&r.coverage), u(inner))),
             String::new(),
         ];
 
@@ -561,12 +553,18 @@ impl Tui {
         lines.push(format!(
             "{}     {}",
             ui::FAINT.s("OS"),
-            ui::fit(&self.or_unknown(&r.system.os.pretty), u(max_i(inner - 7, 0)))
+            ui::fit(
+                &self.or_unknown(&r.system.os.pretty),
+                u(max_i(inner - 7, 0))
+            )
         ));
         lines.push(format!(
             "{} {}",
             ui::FAINT.s("Kernel"),
-            ui::fit(&self.or_unknown(&r.system.kernel.release), u(max_i(inner - 7, 0)))
+            ui::fit(
+                &self.or_unknown(&r.system.kernel.release),
+                u(max_i(inner - 7, 0))
+            )
         ));
 
         lines.push(String::new());
@@ -645,8 +643,10 @@ impl Tui {
         }
 
         if self.h >= 8 {
-            rows[u(self.h - 2)] =
-                ui::center(&ui::FAINT.s("CNAAX does not claim that a system is secure."), u(self.w));
+            rows[u(self.h - 2)] = ui::center(
+                &ui::FAINT.s("CNAAX does not claim that a system is secure."),
+                u(self.w),
+            );
             rows[u(self.h - 1)] = String::new();
         }
         rows
@@ -654,7 +654,7 @@ impl Tui {
 
     fn too_small_screen(&self) -> Vec<String> {
         let mut rows: Vec<String> = vec![String::new(); u(self.h)];
-        let msg = vec![
+        let msg = [
             ui::gradient_brand("CNAAX"),
             String::new(),
             ui::WARNING.s("Terminal too small"),
@@ -704,13 +704,7 @@ impl Tui {
         }
 
         let modal_h = content.len() as i32 + 2;
-        let box_rows = ui::box_sized(
-            "Keyboard shortcuts",
-            u(modal_w),
-            u(modal_h),
-            &content,
-            true,
-        );
+        let box_rows = ui::box_sized("Keyboard shortcuts", u(modal_w), u(modal_h), &content, true);
 
         let mut left_pad = (self.w - modal_w) / 2;
         if left_pad < 0 {
@@ -732,11 +726,7 @@ impl Tui {
         }
 
         rows.push(ui::fit(
-            &format!(
-                " {} {}",
-                ui::KEYCAP.s(" Esc "),
-                ui::DIM.s("close help")
-            ),
+            &format!(" {} {}", ui::KEYCAP.s(" Esc "), ui::DIM.s("close help")),
             u(self.w),
         ));
         rows

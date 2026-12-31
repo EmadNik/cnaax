@@ -27,10 +27,7 @@ fn parse_keys_baseline() {
 #[test]
 fn parse_arrow_keys() {
     let keys = feed_keys(b"\x1b[A\x1b[B\x1b[C\x1b[D", 4);
-    assert_eq!(
-        keys,
-        vec![Key::Up, Key::Down, Key::Right, Key::Left]
-    );
+    assert_eq!(keys, vec![Key::Up, Key::Down, Key::Right, Key::Left]);
 }
 
 #[test]

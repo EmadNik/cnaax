@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>توسعه · CNAAX Documentation</title>
+<meta name="description" content="چیدمان مخزن، گردش ساخت و تست، قراردادهای کد، گسترش قواعد و پروفایل‌ها و خط لوله مستندات.">
+<meta name="theme-color" content="#FAF0DF">
+<meta property="og:title" content="توسعه · CNAAX Documentation">
+<meta property="og:description" content="چیدمان مخزن، گردش ساخت و تست، قراردادهای کد، گسترش قواعد و پروفایل‌ها و خط لوله مستندات.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CNAAX Documentation">
+<link rel="icon" href="../assets/cnaax-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/cnaax-logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("cnaax-theme");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="docs-page" data-search-base="">
+<a class="skip-link" href="#main">پرش به محتوا</a>
+<header class="topbar"><div class="topbar-inner"><button class="icon-btn topbar-menu" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><a class="topbar-brand" href="index.html" aria-label="CNAAX documentation home"><img class="logo-on-light" src="../assets/cnaax-logo.png" alt="CNAAX" width="1254" height="313"><img class="logo-on-dark" src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">مستندات</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span>توسعه</span></nav><div class="topbar-actions"><button class="topbar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="search-label">جستجو</span><kbd>Ctrl K</kbd></button><a class="icon-btn lang-switch" href="../development.html" hreflang="en"><span>English</span></a><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="تغییر پوسته"><span class="theme-icon theme-icon--light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></span><span class="theme-icon theme-icon--dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg></span></button><a class="icon-btn github-link" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer" aria-label="مخزن GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg></a></div></div></header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+<div class="sidebar-inner"><a class="sidebar-brand" href="index.html" aria-label="CNAAX documentation home"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313" decoding="async"><span class="brand-version">v1.3.5</span></a><button class="sidebar-search" type="button" data-search-open aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span>جستجو</span><kbd>Ctrl K</kbd></button><div class="nav-group"><p class="nav-group-title">نمای کلی</p><ul class="nav-list"><li><a class="nav-link" href="architecture.html"><span class="nav-index">01</span><span>معماری</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">شروع</p><ul class="nav-list"><li><a class="nav-link" href="install-and-build.html"><span class="nav-index">02</span><span>نصب و ساخت</span></a></li><li><a class="nav-link" href="cli-reference.html"><span class="nav-index">03</span><span>مرجع خط فرمان</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مفاهیم اصلی</p><ul class="nav-list"><li><a class="nav-link" href="rules-and-handlers.html"><span class="nav-index">04</span><span>قواعد و هندلرها</span></a></li><li><a class="nav-link" href="rule-catalog.html"><span class="nav-index">05</span><span>فهرست قواعد</span></a></li><li><a class="nav-link" href="profiles.html"><span class="nav-index">06</span><span>پروفایل‌ها</span></a></li><li><a class="nav-link" href="server-roles.html"><span class="nav-index">07</span><span>نقش‌های سرور</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">عملیات</p><ul class="nav-list"><li><a class="nav-link" href="safety-model.html"><span class="nav-index">08</span><span>مدل ایمنی</span></a></li><li><a class="nav-link" href="transactions-and-rollback.html"><span class="nav-index">09</span><span>تراکنش‌ها و بازگردانی</span></a></li><li><a class="nav-link" href="troubleshooting.html"><span class="nav-index">10</span><span>عیب‌یابی</span></a></li></ul></div><div class="nav-group"><p class="nav-group-title">مرجع</p><ul class="nav-list"><li><a class="nav-link is-active" href="development.html" aria-current="page"><span class="nav-index">11</span><span>توسعه</span></a></li><li><a class="nav-link" href="faq.html"><span class="nav-index">12</span><span>پرسش‌های متداول</span></a></li><li><a class="nav-link" href="roadmap.html"><span class="nav-index">13</span><span>نقشه راه</span></a></li><li><a class="nav-link" href="glossary.html"><span class="nav-index">14</span><span>واژه‌نامه</span></a></li><li><a class="nav-link" href="licensing.html"><span class="nav-index">15</span><span>مجوز</span></a></li></ul></div><div class="sidebar-foot"><a class="sidebar-license" href="licensing.html"><span class="license-dot"></span><span>مجوز: CSL 1.0 Draft</span></a><a class="sidebar-github" href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7.2 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.6.1 5.4.5 5.4.5c-.8 2-.3 3.5-.1 3.9A5.6 5.6 0 0 0 3.8 8.3c0 5.6 3.5 6.8 6.8 7.2A4.8 4.8 0 0 0 9.5 19v3"></path><path d="M9 19c-3 .9-3-1.5-4.2-1.8"></path></svg><span>GitHub</span></a></div></div>
+</aside>
+<div class="sidebar-scrim" data-nav-close hidden></div>
+<main id="main" class="docs-main">
+<div class="docs-container">
+<header class="page-header">
+<p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"></path></svg><span>مرجع</span><span class="eyebrow-sep">/</span><span>11</span></p>
+<h1>توسعه</h1>
+<p class="page-lede">چیدمان مخزن، گردش ساخت و تست، قراردادهای کد، گسترش قواعد و پروفایل‌ها و خط لوله مستندات.</p>
+<div class="page-meta">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>7 دقیقه مطالعه</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 11 22l-9-9V3h10l8 8a2.8 2.8 0 0 1 0 2Z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>v1.3.5</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3 8.1 7.5 9.5 4.5-1.4 7.5-5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>CSL 1.0 Draft</span>
+</div>
+</header>
+<div class="content-grid">
+<article class="prose" id="content">
+<p>CNAAX یک پروژه Rust با سطح عامدانه کوچک است: یک crate، وابستگی‌های قفل‌شده،
+بدون daemon، بدون code generation و با ساخت مستندات استاتیک. این صفحه مخزن،
+گردش کار بررسی و قواعدی را که یک تغییر باید رعایت کند توصیف می‌کند.</p>
+<h2 id="section-1">پیش‌نیازها<a class="heading-anchor" href="#section-1" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ابزار</th>
+<th>نسخه</th>
+<th>کاربرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rust</td>
+<td>stable</td>
+<td>ساخت و تست موتور.</td>
+</tr>
+<tr>
+<td>Cargo</td>
+<td>همراه Rust</td>
+<td>مدیریت وابستگی، ساخت، تست و clippy.</td>
+</tr>
+<tr>
+<td><code>rustfmt</code></td>
+<td>زنجیره سازگار</td>
+<td>بررسی قالب‌بندی.</td>
+</tr>
+<tr>
+<td><code>clippy</code></td>
+<td>زنجیره سازگار</td>
+<td>بررسی lint با هشدارها به‌عنوان خطا.</td>
+</tr>
+<tr>
+<td>Make</td>
+<td>هر نسخه سازگار با POSIX</td>
+<td>اهداف راحتی.</td>
+</tr>
+<tr>
+<td><code>sh</code> سازگار با POSIX</td>
+<td>هر نسخه</td>
+<td>نصب‌کننده، حذف‌کننده، بسته‌بندی و اسکریپت‌های بررسی.</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.9+</td>
+<td>بازتولید مستندات HTML.</td>
+</tr>
+<tr>
+<td><code>python-markdown</code></td>
+<td>نسخه جاری</td>
+<td>رندر منابع ویکی (<code>pip install markdown</code>).</td>
+</tr>
+<tr>
+<td><code>dpkg-deb</code> / <code>rpmbuild</code></td>
+<td>بسته‌های میزبان</td>
+<td>ساخت مصنوعات انتشار <code>.deb</code>/<code>.rpm</code>.</td>
+</tr>
+<tr>
+<td>Podman یا Docker</td>
+<td>نسخه جاری</td>
+<td>اجرای تست‌های یکپارچگی <code>scripts/test-packages.sh</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Linux پلتفرم هدف است. تست‌ها در جایی که رفتار مورد بررسی به میزبان واقعی نیاز
+ندارد از فایل‌سیستم و اجراگر جعلی استفاده می‌کنند. crate Rust در <code>src/</code> تنها
+پیاده‌سازی است.</p>
+<h2 id="section-2">چیدمان مخزن<a class="heading-anchor" href="#section-2" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="text"><div class="code-bar"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-text">src/main.rs          نقطه ورود CLI، تجزیه، توزیع
+src/app.rs           هماهنگی، قفل، فیلتر ایمنی، رندر، قواعد کد خروج
+src/engine.rs        ارزیابی، برنامه‌ریزی، اعمال، تأیید، بازگردانی
+src/model.rs         انواع مشترک و شماره‌گذاری‌های استاندارد
+src/rules.rs         بارگذار بازگشتی قواعد YAML
+src/policy.rs        بارگذار پروفایل و حل ارث‌بری
+src/sysinfo.rs       کشف سیستم
+src/fsutil.rs        انتزاع فایل‌سیستم و نوشتن اتمیک
+src/run.rs           انتزاع اجرای فرمان
+src/ui/              تم ترمینال و خروجی خوانا
+src/tui/             داشبورد تعاملی فقط‌خواندنی
+src/version.rs       رشته نسخه
+tests/               تست‌های یکپارچگی، fixture و اسکریپت
+rules/               قواعد YAML عرضه‌شده، گروه‌بندی‌شده با دسته
+profiles/            پروفایل‌های عرضه‌شده، شامل profiles/server
+schemas/             اسکیمای JSON قواعد و پروفایل
+scripts/             نصب، حذف، بررسی، smoke و بسته‌بندی انتشار
+docs/wiki/           منابع Markdown، اسکریپت ساخت، assets
+docs/release/        راهنمای نصب بسته‌ها و آرشیو انتشار
+.github/workflows/   ماتریس CI لینوکس
+</code></pre></div>
+<h2 id="section-3">ساخت و تست<a class="heading-anchor" href="#section-3" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">make build     # cargo build --locked --release -&gt; bin/cnaax
+make test      # cargo test --locked
+make fmt       # cargo fmt
+make vet       # cargo clippy --locked --all-targets -- -D warnings
+make clean     # حذف bin/
+</code></pre></div>
+<p>بررسی‌های کامل:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">sh scripts/test.sh        # cargo fmt --check + clippy قفل‌شده + تست‌های قفل‌شده
+sh scripts/dev-check.sh   # ساخت قفل‌شده + clippy + تست‌ها + اعتبارسنجی قواعد/پروفایل
+</code></pre></div>
+<p><code>scripts/test.sh</code> اگر فایلی نیاز به قالب‌بندی داشته باشد شکست می‌خورد؛ فقط
+فهرست چاپ نمی‌کند. CI این بررسی‌ها را روی Ubuntu اجرا می‌کند، بسته‌های انتشار
+را می‌سازد و بازتولیدپذیری آن‌ها را بررسی می‌کند، و ساخت و smoke یکپارچگی
+فقط‌خواندنی را در کانتینرهای Debian، Ubuntu، Fedora و Rocky Linux (سازگار با
+RHEL) نیز آزمون می‌کند. تست‌های fixture حضور/نبود SSH،
+nftables/firewalld/بدون فایروال، طبقه‌بندی وضعیت فایروال و MAC، حالت‌های
+umask، رفتار ممیزی غیرممتاز، ترتیب dry-run حالت ایمن و ماتریس کد خروج ممیزی
+را پوشش می‌دهند. پیش از باز کردن pull request اسکریپت‌های بررسی محلی را اجرا
+کنید.</p>
+<h2 id="section-4">بسته‌بندی انتشار<a class="heading-anchor" href="#section-4" aria-label="Link to this section">#</a></h2>
+<p>مصنوعات انتشار به‌صورت بازتولیدپذیر برای Linux x86_64 از باینری استاتیک
+<code>x86_64-unknown-linux-musl</code> ساخته می‌شوند:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">scripts/package-release.sh
+</code></pre></div>
+<p><code>SOURCE_DATE_EPOCH</code> زمان آرشیو و بسته را ثابت می‌کند؛ در غیر این صورت زمان
+آخرین commit استفاده می‌شود. اسکریپت با <code>--locked --release</code> برای
+<code>x86_64-unknown-linux-musl</code> می‌سازد، مسیر مخزن را remap می‌کند و در <code>dist/</code>
+می‌نویسد:</p>
+<ul>
+<li><code>cnaax-&lt;version&gt;-linux-x86_64.tar.gz</code> (به‌علاوه <code>.sha256</code>)</li>
+<li><code>cnaax_&lt;version&gt;-1_amd64.deb</code> (به‌علاوه <code>.sha256</code>)</li>
+<li><code>cnaax-&lt;version&gt;-1.x86_64.rpm</code> (به‌علاوه <code>.sha256</code>)</li>
+<li><code>cnaax-&lt;version&gt;-linux-x86_64.PROVENANCE</code></li>
+<li><code>SHA256SUMS</code></li>
+</ul>
+<p>گزینه‌ها شامل <code>--output DIR</code>، <code>--formats tar,deb,rpm</code> (یا زیرمجموعه)،
+<code>--skip-build</code>، <code>--binary PATH</code> و <code>--version VERSION</code> برای مهندسی انتشار و
+تست‌ها است. <code>dpkg-deb</code> و <code>rpmbuild</code> از سوی میزبان فراهم می‌شوند. بسته Debian
+mtime فایل‌ها را ثابت می‌کند، <code>Installed-Size</code> را به‌صورت قطعی از اندازه
+فایل‌ها محاسبه می‌کند و <code>md5sums</code> می‌نویسد؛ spec فایل RPM <code>_buildhost</code> را
+ثابت می‌کند، buildtime و clamp mtime مبتنی بر <code>SOURCE_DATE_EPOCH</code> را فعال
+می‌کند، payload با xzdio انتخاب می‌کند، debuginfo/build-id post-processing را
+غیرفعال می‌کند و <code>AutoReqProv: no</code> می‌گذارد. دو ساخت با
+<code>SOURCE_DATE_EPOCH</code> یکسان مصنوعات بایت‌به‌بایت یکسان تولید می‌کنند.</p>
+<p>آرشیو شامل باینری، درخت‌های قواعد و پروفایل‌ها، اسکریپت‌های نصب/حذف،
+<code>LICENSE</code>، <code>README.md</code>، <code>INSTALL.md</code>، <code>VERSION</code> و <code>PROVENANCE</code> است. بسته‌های
+<code>.deb</code> و <code>.rpm</code> باینری را در <code>/usr/bin/cnaax</code>، داده قواعد و پروفایل را زیر
+<code>/usr/share/cnaax</code>، مستندات را زیر <code>/usr/share/doc/cnaax</code> و مجوز را زیر
+<code>/usr/share/doc/cnaax/LICENSE</code> (Debian) یا
+<code>/usr/share/licenses/cnaax/LICENSE</code> (RPM) نصب می‌کنند. فراداده بسته از
+<code>LicenseRef-CSL-1.0-Draft</code> استفاده می‌کند و <code>LICENSE</code> را عیناً همراه دارد.</p>
+<p>تست یکپارچگی انتشار باینری فعلی را بسته‌بندی می‌کند، فراداده، محتوا،
+checksumها، <code>Installed-Size</code> قطعی، یکسانی مجوز و بازتولیدپذیری بایت‌به‌بایت را
+اعتبارسنجی می‌کند، سپس آرشیو را استخراج می‌کند، در پیشوند موقت نصب می‌کند،
+باینری نصب‌شده را اجرا می‌کند و پاک‌سازی uninstall/--purge را بررسی می‌کند.</p>
+<p>اسکریپت <code>scripts/test-packages.sh [DIST_DIR]</code> نصب مصنوعات تولیدشده را در
+کانتینرهای یک‌بارمصرف Debian 12، Ubuntu 22.04/24.04، Fedora 44 و Rocky Linux
+9 با podman یا docker (بازنویسی با <code>CNAAX_CONTAINER_RUNTIME</code>) آزمایش می‌کند.
+این اسکریپت یک جفت بسته نسخه جدیدتر مصنوعی از باینری آرشیو می‌سازد و فراداده و
+مسیرهای مستندات، نسخه/ممیزی فقط‌خواندنی root و غیرroot، اعتبارسنجی
+قواعد/پروفایل‌ها، نصب، ارتقا، تنزل/بازگردانی بسته، حذف/purge، نصب/حذف آرشیو و
+بقای وضعیت تراکنش <code>/var/lib/cnaax</code> پس از حذف بسته را بررسی می‌کند.</p>
+<p>این مصنوعات بدون Rust یا Cargo نصب می‌شوند. برای راهنمای چرخه عمر بسته و
+آرشیو به <a href="install-and-build.html">نصب و ساخت</a> نگاه کنید.</p>
+<h2 id="section-5">ساخت مستندات<a class="heading-anchor" href="#section-5" aria-label="Link to this section">#</a></h2>
+<p>سایت HTML از Markdown تولید می‌شود. HTML تولیدشده را دستی ویرایش نکنید.</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">pip install markdown
+python3 docs/wiki/build.py
+</code></pre></div>
+<p>ساخت:</p>
+<ol>
+<li>هر صفحه فهرست‌شده در <code>PAGES</code> را از <code>docs/wiki/*.md</code> و
+   <code>docs/wiki/fa/*.md</code> می‌خواند؛</li>
+<li>Markdown را با جدول، code fence، admonition و فهرست مطالب رندر می‌کند؛</li>
+<li>لینک‌های بین صفحه‌ها و درخت‌های زبانی را بازنویسی می‌کند؛</li>
+<li>نتیجه را در shell مشترک از <code>docs/wiki/build.py</code> می‌پیچد؛</li>
+<li>یک فایل HTML برای هر صفحه به‌علاوه <code>docs/wiki/index.html</code> و
+   <code>docs/wiki/fa/index.html</code> می‌نویسد؛</li>
+<li><code>docs/wiki/assets/search-index.js</code> را دوباره تولید می‌کند.</li>
+</ol>
+<p>منابع تنها artifactهای قابل ویرایش مستندات‌اند. اگر صفحه‌ای اضافه یا تغییر نام
+داده می‌شود، <code>PAGES</code> و <code>GROUPS</code> در <code>docs/wiki/build.py</code> را به‌روزرسانی کنید تا
+ناوبری، جست‌وجو، لینک‌های زبانی و pagerها سازگار بمانند. صفحه‌های انگلیسی و
+فارسی باید ساختار و رفتار جاری متناظر داشته باشند.</p>
+<p>ساخت وقتی فایل منبع گمشده باشد شکست می‌خورد. لینک‌های خروجی را بررسی نمی‌کند،
+پس پس از تغییرات ساختاری یک link check اجرا کنید:</p>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">python3 docs/wiki/build.py
+python3 - &lt;&lt;'PY'
+from pathlib import Path
+import re
+root = Path(&quot;docs/wiki&quot;)
+for page in list(root.glob(&quot;*.html&quot;)) + list(root.glob(&quot;fa/*.html&quot;)):
+    html = page.read_text(encoding=&quot;utf-8&quot;)
+    for href in re.findall(r'href=&quot;([^&quot;#]+)', html):
+        if href.startswith((&quot;http&quot;, &quot;mailto:&quot;, &quot;//&quot;)):
+            continue
+        target = (page.parent / href.split(&quot;?&quot;)[0]).resolve()
+        if not target.exists():
+            print(f&quot;{page}: missing {href}&quot;)
+PY
+</code></pre></div>
+<h2 id="section-6">افزودن قاعده<a class="heading-anchor" href="#section-6" aria-label="Link to this section">#</a></h2>
+<ol>
+<li><code>rules/&lt;category&gt;/CNAAX-&lt;CAT&gt;-&lt;NNN&gt;.yaml</code> بسازید.</li>
+<li>از شناسه یکتا و پایدار استفاده کنید.</li>
+<li>یک هندلر بررسی موجود انتخاب کنید؛ هندلر جدید نیازمند کد موتور و تست است،
+   نه YAML.</li>
+<li>اصلاح را فقط وقتی اضافه کنید که بررسی بتواند نتیجه را تأیید کند.</li>
+<li>شدت، ریسک تغییر، ریسک قفل، تأثیر و تأیید را صادقانه تنظیم کنید.</li>
+<li>شناسه را به پروفایل‌های مربوط اضافه کنید.</li>
+<li>اعتبارسنجی:</li>
+</ol>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">make build
+./bin/cnaax rules validate
+./bin/cnaax profile validate
+./bin/cnaax audit --profile all --role generic-server --json &gt; /tmp/audit.json
+./bin/cnaax plan --profile all --role generic-server --dry-run
+</code></pre></div>
+<ol start="8">
+<li>کنترل را در <a href="rule-catalog.html">کاتالوگ قواعد</a> و هر رفتار جدید را در
+   <a href="rules-and-handlers.html">قواعد و هندلرها</a> مستند کنید.</li>
+</ol>
+<p>قاعده‌ای که نمی‌تواند موفقیت خود را مشاهده کند باید فقط‌ممیزی بماند. برای
+اولویت پوشش جدید از <a href="roadmap.html">نقشه راه</a> استفاده کنید؛ کنترل‌های جدید را
+بدون fixture و تأیید به پروفایل‌های عرضه‌شده عجله‌ای اضافه نکنید.</p>
+<h2 id="section-7">افزودن پروفایل<a class="heading-anchor" href="#section-7" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="yaml"><div class="code-bar"><span class="code-lang">yaml</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-yaml"># profiles/server/app-server.yaml
+name: app-server
+description: Application servers with standard SSH hardening.
+inherits:
+  - standard
+rules: []
+</code></pre></div>
+<p>نام پروفایل‌ها در کل درخت یکتاست. چرخه ارث‌بری و ارجاع قاعده ناشناخته رد
+می‌شوند. با <code>./bin/cnaax profile validate</code> اعتبارسنجی کنید.</p>
+<h2 id="section-8">افزودن هندلر<a class="heading-anchor" href="#section-8" aria-label="Link to this section">#</a></h2>
+<p>هندلرها در موتور کامپایل می‌شوند. برای افزودن:</p>
+<ol>
+<li>نام را به dispatch هندلر بررسی یا اصلاح در <code>src/engine.rs</code> اضافه کنید.</li>
+<li>مشاهده یا کنش را با انتزاع فایل‌سیستم و اجراگر پیاده‌سازی کنید، هرگز با درج
+   پوسته.</li>
+<li>تست‌های جدول‌محور برای قبولی، شکست، پشتیبانی‌نشده، خطا و موارد مرزی اضافه
+   کنید.</li>
+<li>پارامترها و معنای آن را در <a href="rules-and-handlers.html">قواعد و هندلرها</a>
+   مستند کنید.</li>
+<li>تصمیم بگیرید تأیید چگونه رفتار کند. اگر هندلر قابل تأیید نیست، آن را
+   به‌عنوان اصلاح ارائه نکنید.</li>
+</ol>
+<h2 id="section-9">قواعد کد<a class="heading-anchor" href="#section-9" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>سیاست در موتور می‌ماند.</strong> CLI تجزیه و چاپ می‌کند؛ تصمیم نمی‌گیرد که تغییری
+  ایمن است.</li>
+<li><strong>بدون درج پوسته.</strong> برنامه‌ها را با برش آرگومان صریح از طریق <code>src/run.rs</code>
+  فراخوانی کنید.</li>
+<li><strong>تغییرات اتمیک.</strong> نوشتن‌ها از <code>fsutil::atomic_write</code> با اعمال صریح حالت
+  عبور می‌کنند.</li>
+<li><strong>پشتیبان، اعمال، تأیید، بازگردانی.</strong> هنگام افزودن نوع کنش این invariant را
+  حفظ کنید.</li>
+<li><strong>شکست صریح.</strong> خطاها را با زمینه مسیر، قاعده یا پروفایل برگردانید؛ داده
+  بدشکل را بی‌صدا رد نکنید.</li>
+<li><strong>گزارش صادقانه.</strong> پوشش و رتبه نباید نتایج جزئی را بزرگ‌نمایی کنند؛ رندرهای
+  انسان، JSON و TUI را روی کمک‌تابع‌های مشترک نگه دارید.</li>
+<li><strong>سطح وابستگی را کوچک نگه دارید.</strong> crate جدید به توجیه روشن نیاز دارد.</li>
+<li><strong>تست رفتار را پوشش دهد.</strong> تست‌های fixture/جدول‌محور را به تست وابسته به محیط
+  ترجیح دهید.</li>
+<li><strong>بدون ثبت secret.</strong> تشخیص‌ها نباید محتوای فایلی را چاپ کنند که ممکن است
+  اعتبارنامه داشته باشد.</li>
+</ul>
+<h2 id="section-10">نسخه‌گذاری<a class="heading-anchor" href="#section-10" aria-label="Link to this section">#</a></h2>
+<p><code>Cargo.toml</code> و <code>Cargo.lock</code> نسخه crate را نگه می‌دارند؛ <code>src/version.rs</code> و
+<code>VERSION</code> رشته انتشار انسانی را فراهم می‌کنند. خروجی انتشار، نصب‌کننده و
+مستندات باید هم‌خوان باشند. همه را با هم به‌روزرسانی کنید و اشاره‌های نسخه در
+<code>docs/wiki/build.py</code> را هنگام تغییر نسخه نمایش‌داده‌شده اصلاح کنید.</p>
+<h2 id="section-11">چک‌لیست commit<a class="heading-anchor" href="#section-11" aria-label="Link to this section">#</a></h2>
+<div class="code-block" data-lang="sh"><div class="code-bar"><span class="code-lang">sh</span><button class="code-copy" type="button" data-copy>کپی</button></div><pre><code class="language-sh">cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo build --locked --release
+sh scripts/dev-check.sh
+python3 docs/wiki/build.py
+git diff --check
+git status --short
+</code></pre></div>
+<p>درخت کار نباید <code>__pycache__</code> تولیدشده، باینری محلی یا فایل نشست نامرتبط داشته
+باشد. تغییرات مستندات باید هر دو درخت زبانی را به‌روزرسانی کنند، حتی وقتی متن
+فارسی ترجمه وفادار همان ساختار است.</p>
+<h2 id="section-12">جستارهای وابسته<a class="heading-anchor" href="#section-12" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="architecture.html">معماری</a> — مسئولیت ماژول‌ها</li>
+<li><a href="rules-and-handlers.html">قواعد و هندلرها</a> — قرارداد هندلرها</li>
+<li><a href="profiles.html">پروفایل‌ها</a> — قواعد ارث‌بری</li>
+<li><a href="install-and-build.html">نصب و ساخت</a> — نصب‌کننده، بسته‌ها و آرشیو انتشار</li>
+<li><a href="roadmap.html">نقشه راه</a> — فرصت‌های اولویت‌دار پوشش</li>
+<li><a href="glossary.html">واژه‌نامه</a> — اصطلاحات</li>
+</ul>
+</article>
+<aside class="toc" aria-label="در این صفحه">
+<div class="toc-inner">
+<p class="toc-title">در این صفحه</p>
+<ul>
+<li><a href="#section-1">پیش‌نیازها</a></li>
+<li><a href="#section-2">چیدمان مخزن</a></li>
+<li><a href="#section-3">ساخت و تست</a></li>
+<li><a href="#section-4">بسته‌بندی انتشار</a></li>
+<li><a href="#section-5">ساخت مستندات</a></li>
+<li><a href="#section-6">افزودن قاعده</a></li>
+<li><a href="#section-7">افزودن پروفایل</a></li>
+<li><a href="#section-8">افزودن هندلر</a></li>
+<li><a href="#section-9">قواعد کد</a></li>
+<li><a href="#section-10">نسخه‌گذاری</a></li>
+<li><a href="#section-11">چک‌لیست commit</a></li>
+<li><a href="#section-12">جستارهای وابسته</a></li>
+</ul>
+<a class="toc-top" href="#main">بازگشت به بالا</a>
+</div>
+</aside>
+</div>
+<nav class="pager" aria-label="Documentation pagination"><a class="pager-link pager-prev" href="troubleshooting.html"><span class="pager-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>قبلی</span><span class="pager-title">عیب‌یابی</span></a><a class="pager-link pager-next" href="faq.html"><span class="pager-kicker">بعدی<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="pager-title">پرسش‌های متداول</span></a></nav>
+</div>
+<footer class="site-footer"><div class="footer-inner"><div class="footer-brand"><a href="index.html"><img src="../assets/cnaax-logo-dark.png" alt="CNAAX" width="1254" height="313"></a><p>© ۲۰۲۶ پروژه CNAAX. تمام حقوق محفوظ است.</p><p class="footer-license"><a href="licensing.html">CNAAX Source License (CSL) 1.0 Draft</a></p></div><div class="footer-col"><p class="footer-title">مستندات</p><a href="architecture.html">معماری</a><a href="install-and-build.html">نصب و ساخت</a><a href="cli-reference.html">مرجع خط فرمان</a><a href="rules-and-handlers.html">قواعد و هندلرها</a><a href="rule-catalog.html">فهرست قواعد</a></div><div class="footer-col"><p class="footer-title">عملیات</p><a href="safety-model.html">مدل ایمنی</a><a href="transactions-and-rollback.html">تراکنش‌ها و بازگردانی</a><a href="troubleshooting.html">عیب‌یابی</a><a href="development.html">توسعه</a><a href="licensing.html">مجوز</a></div><div class="footer-col"><p class="footer-title">پروژه</p><a href="https://github.com/EmadNik/cnaax" target="_blank" rel="noopener noreferrer">GitHub</a><a href="faq.html">پرسش‌های متداول</a><a href="glossary.html">واژه‌نامه</a><a href="licensing.html">مجوز</a></div></div><div class="footer-bottom"><span>CNAAX 1.3.5</span><span>ممیزی و سخت‌سازی امنیت لینوکس</span></div></footer>
+</main>
+</div>
+<div class="search-overlay" data-search-overlay hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input type="search" data-search-input placeholder="عنوان، مفهوم یا دستور را جستجو کنید" autocomplete="off" spellcheck="false"><button class="search-close" type="button" data-search-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div><div class="search-results" data-search-results></div><p class="search-help">برای بستن Esc، برای انتخاب Enter</p></div></div>
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

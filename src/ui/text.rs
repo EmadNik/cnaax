@@ -410,7 +410,11 @@ pub fn truncate(s: &str, width: usize) -> String {
     }
     if width == 1 {
         let plain = super::plain::plain_text(s);
-        return plain.chars().next().map(|c| c.to_string()).unwrap_or_default();
+        return plain
+            .chars()
+            .next()
+            .map(|c| c.to_string())
+            .unwrap_or_default();
     }
 
     let prefix = cut(s, width - 1);
@@ -440,12 +444,7 @@ pub fn center(s: &str, width: usize) -> String {
         return fit(s, width);
     }
     let left = (width - w) / 2;
-    format!(
-        "{}{}{}",
-        " ".repeat(left),
-        s,
-        " ".repeat(width - w - left)
-    )
+    format!("{}{}{}", " ".repeat(left), s, " ".repeat(width - w - left))
 }
 
 /// Wrap splits plain text into lines no wider than width cells.
