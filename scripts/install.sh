@@ -25,9 +25,6 @@ set -eu
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 REPO_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
 
-GO_MIN_MAJOR=1
-GO_MIN_MINOR=24
-
 PREFIX=""
 PREFIX_SET=0
 BIN_DIR=""
@@ -190,7 +187,7 @@ fi
 # ---------------------------------------------------------------------------
 
 need_repo() {
-	for probe in cmd/cnaax rules profiles; do
+	for probe in Cargo.toml src rules profiles; do
 		if [ ! -e "$REPO_DIR/$probe" ]; then
 			fail "incomplete CNAAX repository at $REPO_DIR (missing $probe)"
 		fi
@@ -203,48 +200,19 @@ need_util() {
 	fi
 }
 
-check_go_version() {
-	description=$(go version 2>/dev/null || printf 'unknown')
-	token=$(printf '%s' "$description" | cut -d' ' -f3)
-	case $token in
-	go[0-9]*.*)
-		ver=${token#go}
-		major=${ver%%.*}
-		rest=${ver#*.}
-		minor=${rest%%[a-z]*}
-
-		case $major in
-		''|*[!0-9]*) return 0 ;;
-		esac
-		case $minor in
-		''|*[!0-9]*) return 0 ;;
-		esac
-
-		if [ "$major" -gt "$GO_MIN_MAJOR" ]; then
-			return 0
-		fi
-		if [ "$major" -eq "$GO_MIN_MAJOR" ] && [ "$minor" -ge "$GO_MIN_MINOR" ]; then
-			return 0
-		fi
-		fail "Go ${GO_MIN_MAJOR}.${GO_MIN_MINOR}+ required, found $description"
-		;;
-	*)
-		# Unrecognized version string: continue and let the build produce an
-		# explicit error if it is genuinely too old.
-		return 0
-		;;
-	esac
-}
-
 build_binary() {
-	need_util go
-	check_go_version
+	need_util cargo
 
-	detail "go build ./cmd/cnaax (colored audit output, no codegen)"
+	detail "cargo build --release (colored audit output, no codegen)"
 	(
 		cd "$REPO_DIR"
-		CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o "$TMPDIR/cnaax" ./cmd/cnaax
-	) || fail "go build failed"
+		cargo build --release
+	) || fail "cargo build failed"
+
+	built="$REPO_DIR/target/release/cnaax"
+	[ -f "$built" ] || fail "cargo build did not produce $built"
+	cp "$built" "$TMPDIR/cnaax" || fail "cannot stage built binary"
+	chmod 0755 "$TMPDIR/cnaax" || fail "cannot mark built binary executable"
 
 	"$TMPDIR/cnaax" version >/dev/null || fail "built binary does not appear to be executable"
 

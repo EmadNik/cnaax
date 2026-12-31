@@ -18,16 +18,17 @@ INSTALL_ARGS := \
 
 build:
 	@mkdir -p bin
-	go build -o bin/cnaax ./cmd/cnaax
+	cargo build --release
+	cp target/release/cnaax bin/cnaax
 
 test:
-	go test ./...
+	cargo test
 
 fmt:
-	gofmt -w .
+	cargo fmt
 
 vet:
-	go vet ./...
+	cargo clippy --all-targets -- -D warnings
 
 install:
 	./scripts/install.sh $(INSTALL_ARGS)

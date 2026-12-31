@@ -1,21 +1,226 @@
-MIT License
+# CNAAX Source License (CSL)
+## Version 1.0 — Draft
 
-Copyright (c) 2026 CNAAX Contributors
+Copyright (c) 2026 CNAAX Project. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This license governs the use, modification, and distribution of the CNAAX software and its associated source code, documentation, and related materials.
 
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
+By accessing, downloading, copying, modifying, or using this software, you agree to comply with the terms and conditions set forth below.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
+---
+
+## 1. Definitions
+
+For the purposes of this license:
+
+**"Software"** refers to CNAAX, including its source code, binaries, documentation, configuration files, scripts, and associated materials.
+
+**"Original Software"** refers to the official CNAAX project as published by its original copyright holder.
+
+**"Modified Version"** refers to any version of the Software that has been altered, extended, adapted, or otherwise modified.
+
+**"Commercial Use"** refers to any use of the Software for commercial, business, revenue-generating, or profit-oriented purposes, whether directly or indirectly.
+
+**"Copyright Holder"** refers to the individual or legal entity that owns or controls the rights to the Software.
+
+**"Attribution"** refers to the acknowledgment of the original CNAAX project and its copyright holder.
+
+**"Distribution"** refers to making the Software or a Modified Version available to another party, whether publicly or privately.
+
+---
+
+## 2. Grant of Non-Commercial Use
+
+Subject to compliance with this license, the Copyright Holder grants a limited, non-exclusive, non-transferable, and revocable license to:
+
+- Access and inspect the Software.
+- Download and use the Software for personal purposes.
+- Use the Software for educational and academic purposes.
+- Use the Software for non-commercial research.
+- Modify the Software for permitted non-commercial purposes.
+- Create and maintain Modified Versions for permitted non-commercial purposes.
+
+No payment or prior authorization is required for the non-commercial activities expressly permitted by this section.
+
+---
+
+## 3. Modification and Change Disclosure
+
+Modification of the Software is permitted for non-commercial purposes.
+
+Any person or organization distributing a Modified Version must:
+
+1. Clearly identify that the Software has been modified.
+2. Maintain a record of significant modifications.
+3. Identify modified files or components where reasonably practicable.
+4. Preserve all original copyright notices and license references.
+5. Avoid presenting a Modified Version as the official CNAAX release.
+
+Modifications made solely for private, non-distributed use do not require publication or disclosure to the Copyright Holder.
+
+Nothing in this section requires the publication of source code solely because the Software has been modified.
+
+---
+
+## 4. Commercial Use and Authorization
+
+Commercial Use of the Software is not permitted without prior written authorization from the Copyright Holder.
+
+Commercial activities requiring authorization include, but are not limited to:
+
+- Selling the Software or any Modified Version.
+- Incorporating the Software into commercial products.
+- Offering paid services based on the Software.
+- Providing the Software as part of a paid security assessment or commercial service.
+- Deploying the Software for internal business operations.
+- Redistributing the Software as part of a commercial package.
+- Offering hosted or managed services based on the Software.
+
+Organizations and individuals intending to engage in Commercial Use must obtain an appropriate commercial license or written authorization before commencing such activities.
+
+The Copyright Holder reserves the right to establish separate commercial licensing terms, fees, and conditions.
+
+---
+
+## 5. Attribution Requirements
+
+Any permitted public distribution of the Software or a Modified Version must include appropriate attribution in its accompanying documentation.
+
+Attribution must include:
+
+- The name "CNAAX".
+- A reference to the original CNAAX project.
+- A link to the official project repository, where available.
+- The applicable license name and version.
+- A statement identifying whether the distributed version has been modified.
+
+Suggested attribution:
+
+"Based on CNAAX, an open-source-originated security auditing project. Modified version. Original project: [Official CNAAX Repository URL]."
+
+The attribution must not imply endorsement, sponsorship, or official affiliation with the CNAAX project.
+
+---
+
+## 6. Trademark and Brand Protection
+
+The names "CNAAX", "CNAAX Security", associated logos, visual identities, and other project trademarks remain the property of their respective rights holders.
+
+This license does not grant any general right to use CNAAX trademarks.
+
+Without prior written authorization, no person or organization may:
+
+- Rename or rebrand the official CNAAX project.
+- Use CNAAX logos or official visual assets in commercial products.
+- Register confusingly similar names, domains, or trademarks.
+- Present an independently modified product as an official CNAAX release.
+- Suggest official affiliation, endorsement, or certification by the CNAAX project.
+
+The distribution of a Modified Version must preserve appropriate identification of the original project while clearly distinguishing the distributor's own product identity.
+
+Any authorized use of CNAAX trademarks must comply with the conditions specified by the Copyright Holder.
+
+---
+
+## 7. Distribution Restrictions
+
+Distribution of the Software or Modified Versions is permitted only for purposes and under conditions allowed by this license.
+
+Distributors must:
+
+- Include a copy of this license.
+- Preserve applicable copyright and attribution notices.
+- Identify modifications.
+- Respect all trademark restrictions.
+- Ensure that recipients are informed of the applicable license terms.
+
+Distribution for commercial purposes requires separate written authorization under Section 4.
+
+No distributor may remove or conceal the original copyright notices or falsely claim ownership of the Original Software.
+
+---
+
+## 8. Third-Party Components
+
+The Software may contain or depend on third-party libraries, tools, or components.
+
+Such components remain subject to their respective licenses and copyright notices.
+
+This license does not override, replace, or restrict rights independently granted under applicable third-party licenses.
+
+Users and distributors are responsible for reviewing and complying with the applicable third-party licensing requirements.
+
+---
+
+## 9. Contributions
+
+Contributions submitted to the CNAAX project remain subject to the applicable contribution terms.
+
+Unless otherwise agreed in writing, contributors retain their respective copyrights in their original contributions.
+
+The Copyright Holder must obtain appropriate rights to incorporate, distribute, and license third-party contributions under the CNAAX licensing model.
+
+Contributors may be required to sign a Contributor License Agreement (CLA) before their contributions are accepted.
+
+---
+
+## 10. Disclaimer of Warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDER DISCLAIMS ALL WARRANTIES, INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+THE COPYRIGHT HOLDER DOES NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE, SECURE, UNINTERRUPTED, OR SUITABLE FOR ANY PARTICULAR ENVIRONMENT.
+
+---
+
+## 11. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDER SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES ARISING OUT OF OR IN CONNECTION WITH THE USE OR INABILITY TO USE THE SOFTWARE.
+
+Nothing in this license excludes liability that cannot legally be excluded or limited under applicable law.
+
+---
+
+## 12. Termination
+
+Any rights granted under this license automatically terminate upon material violation of its terms, subject to any applicable mandatory legal requirements.
+
+Upon termination, the affected user must cease the activities that are no longer authorized.
+
+Termination does not affect rights or remedies that have already accrued.
+
+---
+
+## 13. Changes to This License
+
+The Copyright Holder may publish updated versions of this license.
+
+Each release of CNAAX must identify the applicable license version.
+
+Unless expressly stated otherwise, a new license version does not retroactively alter the terms governing previously authorized activities.
+
+---
+
+## 14. Governing Law
+
+The governing law and jurisdiction applicable to this license shall be specified in a separate, legally reviewed version before publication.
+
+Nothing in this section excludes mandatory consumer or other protections that apply under relevant law.
+
+---
+
+## 15. Contact and Authorization
+
+Requests for commercial authorization, trademark permissions, licensing questions, and other legal inquiries should be directed to:
+
+**Project:** CNAAX  
+**Official Repository:** [Official Repository URL]  
+**Copyright Holder:** [Copyright Holder Name]  
+**Contact:** [Official Contact Email]
+
+---
+
+Copyright (c) 2026 CNAAX Project. All rights reserved.
+
+CNAAX Source License (CSL) Version 1.0 — Draft.

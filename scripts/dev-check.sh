@@ -1,16 +1,20 @@
 #!/bin/sh
-# Development check: build, vet, test, then validate the shipped data.
+# Development check: build, lint, test, then validate the shipped data.
 set -eu
 
 echo "Building CNAAX"
-go build ./...
+cargo build
 
-echo "Running go vet"
-go vet ./...
+if cargo clippy --version >/dev/null 2>&1; then
+	echo "Running cargo clippy"
+	cargo clippy --all-targets -- -D warnings
+else
+	echo "Skipping cargo clippy (clippy not installed)"
+fi
 
 echo "Running unit tests"
-go test ./...
+cargo test
 
 echo "Validating rules and profiles"
-go run ./cmd/cnaax rules validate
-go run ./cmd/cnaax profile validate
+cargo run --quiet -- rules validate
+cargo run --quiet -- profile validate

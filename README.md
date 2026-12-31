@@ -1,86 +1,130 @@
 <p align="center">
   <a href="docs/wiki/index.html">
-    <img src="docs/wiki/assets/cnaax-logo.png" alt="CNAAX — Security Audit &amp; Hardening" width="420">
+    <img src="docs/wiki/assets/cnaax-logo.png" alt="CNAAX — Linux Security Audit &amp; Hardening" width="420">
   </a>
 </p>
 
-# CNAAX 1.2
+# CNAAX 1.3
 
-CNAAX is a Linux security auditing and hardening foundation.
+CNAAX is a Linux security audit and hardening engine. It evaluates a host
+against versioned YAML controls, resolves role-aware profiles, plans every
+remediation explicitly, and applies a narrow set of guarded changes inside
+transactions that can be verified and rolled back.
 
-It is designed as a structured security engine, not a collection of shell commands.
+It is built as a structured security engine, not a collection of shell
+commands. Rules are data, profiles are data, and safety policy lives in one
+place: the engine.
 
-The full project documentation lives in [WIKI.md](WIKI.md) and the
-[docs/wiki](docs/wiki) pages. Open the visual, bilingual hub at
-[`docs/wiki/index.html`](docs/wiki/index.html) — it includes an English/Persian
-language toggle, a cream/night theme toggle, and the Shield-X logotype. Every
-topic has a complete English page and a complete Persian (`فارسی`) page.
+## Documentation (Early Access)
+
+Documentation is available in **early access**. The bilingual visual hub and
+topic pages are usable today and are still being refined; some pages may
+trail the 1.3 release while the wiki is finalized.
+
+- **Visual documentation hub (early access):** [`docs/wiki/index.html`](docs/wiki/index.html) — English and Persian, one page per topic.
+- **Topic index:** [`WIKI.md`](WIKI.md).
+- **License:** [`LICENSE`](LICENSE) and [`docs/wiki/licensing.html`](docs/wiki/licensing.html).
+
+Every documentation topic has a complete English page and a complete Persian
+(`فارسی`) page. The HTML site is generated from Markdown sources under
+`docs/wiki/`; see [Development](docs/wiki/development.html) for the build
+workflow.
 
 ## What CNAAX does
 
 - Detects the operating system and relevant security components.
-- Audits the system using structured rules.
-- Groups rules into profiles.
-- Supports server roles.
-- Generates an explicit hardening plan.
-- Supports dry-run preview.
-- Applies a small set of controlled remediations.
-- Creates backups before file mutation.
-- Verifies applied changes.
-- Maintains transaction history.
-- Supports rollback of CNAAX-created backups.
-- Produces human-readable and JSON reports.
+- Audits the host against structured, validated rules.
+- Groups rules into inheritable profiles.
+- Applies server-role constraints to determine what is applicable.
+- Produces an explicit remediation plan with typed actions.
+- Supports read-only dry runs.
+- Applies a small, controlled set of remediations.
+- Backs up files before mutation and records their metadata.
+- Verifies applied changes by re-running the control.
+- Records transaction history and supports rollback.
 
 ## What CNAAX does not do
 
-CNAAX does not claim that a system is secure.
+CNAAX does not claim that a system is secure. It reports whether the selected
+controls passed, failed, were unsupported, or were not applicable. A score is
+an indicator over evaluated controls, not a security verdict.
 
-It reports whether selected controls passed, failed, were unsupported, or were not applicable.
+CNAAX has no daemon, no remote control plane, and no network dependency at
+runtime. It audits the local host and reports what it observed.
 
 ## Supported systems
 
-CNAAX 1.2 targets modern systemd-based Linux systems, especially:
+CNAAX 1.3 targets modern systemd-based Linux systems, especially:
 
 - Debian
 - Ubuntu
 - Fedora
 - RHEL-compatible distributions
 
-Unsupported conditions are reported explicitly.
+Unsupported platforms and unavailable facilities are reported explicitly as
+`UNSUPPORTED` or `NOT_APPLICABLE`; they are never treated as passes.
 
 ## Install
 
-CNAAX ships a small installer that builds the binary (fast, incremental) and
-installs rules and profiles next to it. Every installed file is recorded in
-manifests, so the uninstaller removes exactly what was installed — never a
-guessed set:
+The installer builds the binary and installs the rules and profiles beside it.
+Every installed file is recorded in manifests, so the uninstaller removes
+exactly what CNAAX installed rather than a guessed set.
 
 ```sh
 sudo make install          # root install: /usr/local/bin/cnaax + /usr/share/cnaax
+make install               # user install under ~/.local
 ./scripts/install.sh --help
 sudo make uninstall        # keep transaction state for rollback
 sudo make uninstall-purge  # remove state too (confirmation required)
 ```
 
 Makefile variables `PREFIX`, `BIN_DIR`, `DATA_DIR` and `STATE_DIR` pass
-straight through to the scripts, and `ARGS` carries any extra flag:
-`make install PREFIX=/opt/cnaax ARGS=--no-build`.
+through to the scripts, and `ARGS` carries any extra flag:
+
+```sh
+make install PREFIX=/opt/cnaax ARGS=--no-build
+```
 
 Defaults follow privileges. A root install places the binary in
-`/usr/local/bin`, data in `/usr/share/cnaax` and pre-creates
-`/var/lib/cnaax`. A user install places the binary in `~/.local/bin` and data
-in `~/.local/share/cnaax`; the binary resolves these locations automatically
-and honors `CNAAX_RULES_DIR`, `CNAAX_PROFILES_DIR` and `XDG_DATA_HOME`.
+`/usr/local/bin`, data in `/usr/share/cnaax` and state in `/var/lib/cnaax`.
+A user install places the binary in `~/.local/bin`, data in
+`~/.local/share/cnaax` and state in `~/.local/state/cnaax`. The binary honors
+`CNAAX_RULES_DIR`, `CNAAX_PROFILES_DIR`, `XDG_DATA_HOME` and
+`XDG_STATE_HOME`.
 
-Custom locations are supported with `--prefix`, `--bin-dir` and `--data-dir`.
-Reinstalling reconciles the data directory: rule/profile files that a previous
-release shipped but this one no longer does are pruned. The installer verifies
-the build and validates the installed rules and profiles before reporting
-success.
+Reinstalling is the upgrade path. The installer reconciles the data directory:
+files that a previous release shipped but this one no longer ships are pruned.
+It validates the installed rules and profiles and runs `detect` as a smoke
+test before reporting success.
 
-The transaction state (`/var/lib/cnaax` or `~/.local/state/cnaax`) survives
-uninstall so applied changes can still be rolled back. `scripts/uninstall.sh
---purge` removes it as well, after an interactive confirmation.
+Transaction state survives uninstall so applied changes can still be rolled
+back. `scripts/uninstall.sh --purge` removes it after interactive
+confirmation.
+
+## Quick start
+
+```sh
+make build
+
+./bin/cnaax detect
+./bin/cnaax audit --profile standard --role web-server
+./bin/cnaax audit --profile strict --json
+./bin/cnaax plan --profile standard --dry-run
+
+sudo ./bin/cnaax apply --profile standard --safe
+sudo ./bin/cnaax history
+sudo ./bin/cnaax show <transaction-id>
+sudo ./bin/cnaax rollback <transaction-id>
+```
+
+`detect`, `audit`, `verify`, `plan`, `history`, `show`, the rule/profile
+inspection commands, and the TUI are read-only. Only `apply` and `rollback`
+mutate the host, and both are transactional.
+
+The TUI is a read-only inspection surface. Use `Tab` / `Shift-Tab` or
+`a` `d` `p` `b` `t` to switch views, `Enter` / `Space` to expand details,
+`f` to filter findings, and `?` for the full key map. It never applies changes
+and never requests privilege escalation.
 
 ## Server roles
 
@@ -95,126 +139,72 @@ Rules can be constrained to or excluded from server roles:
 - `vpn-server`
 
 Unknown roles are rejected with an error. This is deliberate: a misspelled
-role must not silently turn role-constrained rules into NOT_APPLICABLE
-findings and weaken the audit.
+role must not silently turn role-constrained rules into `NOT_APPLICABLE`
+findings and weaken the report.
 
 ```sh
 ./bin/cnaax audit --profile standard --role web-server
 ```
 
-## Build
-
-```sh
-go mod tidy
-make build
-```
-
-## Basic usage
-
-```sh
-./bin/cnaax tui            # interactive full-screen dashboard
-./bin/cnaax detect
-./bin/cnaax audit --profile standard
-./bin/cnaax plan --profile strict --dry-run
-sudo ./bin/cnaax apply --profile standard --safe
-./bin/cnaax history
-./bin/cnaax show <transaction-id>
-./bin/cnaax rollback <transaction-id>
-```
-
-The TUI is read-only: use `Tab` / `Shift-Tab` or `a` `d` `p` `b` `t` to
-switch views, `Enter` / `Space` to expand details, `f` to filter findings,
-and `?` for the full key map. It adapts to the terminal size and never
-applies changes.
-
-Color follows the terminal: human-readable output is themed when the
-terminal supports it, `--no-color` disables styling for a single run, and
-`NO_COLOR` (or `CNAAX_NO_COLOR`) disables it for good. JSON output is never
-colored.
-
 ## Safety model
 
-CNAAX uses conservative defaults.
+CNAAX uses conservative defaults. It does not automatically:
 
-It does not automatically:
+- delete user accounts;
+- remove packages;
+- flush firewall rules or replace a firewall backend;
+- recursively modify the filesystem;
+- disable unknown services;
+- overwrite entire configuration directories;
+- execute arbitrary commands from rule data.
 
-- delete users
-- delete packages
-- flush firewall rules
-- recursively modify the filesystem
-- disable unknown services
-- overwrite entire configuration directories
+`apply --safe` keeps only items with at least one action, low change risk, low
+or unset lockout risk, no confirmation requirement, and available rollback. In
+the shipped 1.3 catalog that is `FS-001`, `FS-002`, `SUDO-001`, `SSH-003` and
+`SSH-004` when they fail. High-impact SSH changes require confirmation and are
+assessed against the administrator's available SSH keys before being applied.
 
-SSH changes require confirmation and are protected by lockout heuristics.
+Every mutation is recorded in a transaction with its backups, verification
+results, and final status. A failed item is restored immediately from its
+backups. Rollback is an explicit recovery action, not a general undo.
 
-## Rule architecture
+## Rules and profiles
 
-Rules are YAML documents.
+Rules are YAML documents with stable IDs, severity, change risk, platform and
+requirement gates, role constraints, a check handler, and optionally a
+remediation handler. Profiles are named, inheritable rule sets stored as YAML.
+Both are validated at load time and can be extended without recompiling the
+engine; new handler behavior requires Rust code and tests.
 
-Each rule defines:
+The shipped catalog contains 12 controls: 8 with automatic remediation and 4
+audit-only. The shipped profiles are `basic`, `standard`, `strict`,
+`high-security`, `web`, `database`, `proxy`, `bastion`, and `container-host`.
 
-- ID
-- metadata
-- severity
-- change risk
-- supported platforms
-- role constraints
-- check handler
-- remediation handler
-- verification handler
-- rollback handler
-- impact
-- lockout risk
+## Build and test
 
-Rules are loaded and validated by the engine.
-
-## Profiles
-
-Profiles are named collections of rules.
-
-Profiles support inheritance.
-
-Profiles are editable without modifying Go code.
-
-## Transactions
-
-Every mutation is associated with a transaction.
-
-Transactions store:
-
-- selected rules
-- planned actions
-- backups
-- verification results
-- final status
-
-## Rollback
-
-Rollback restores backups associated with a CNAAX transaction.
-
-Rollback is limited to state that CNAAX backed up.
-
-Rollback failures are reported explicitly.
-
-## Limitations
-
-CNAAX 1.2 is a foundation.
-
-The following areas are intentionally limited:
-
-- firewall remediation is audit-first only
-- package vulnerability intelligence is not implemented
-- MAC policy generation is not implemented
-- remote systems are not supported
-- the TUI covers inspect + plan surfaces only (no apply from the TUI)
-- full CIS/STIG compliance mapping is not claimed
-
-## Development
-
-Run:
+CNAAX is a Rust project built with Cargo.
 
 ```sh
-make fmt
-make vet
-make test
+make build     # bin/cnaax (cargo build --release)
+make test      # cargo test
+make fmt       # cargo fmt
+make vet       # cargo clippy --all-targets -- -D warnings
 ```
+
+Full checks:
+
+```sh
+sh scripts/test.sh        # cargo fmt check + cargo clippy + cargo test
+sh scripts/dev-check.sh   # build + clippy + tests + rule/profile validation
+```
+
+## Licensing
+
+CNAAX is source-available under the **CNAAX Source License (CSL) 1.0 —
+Draft**. Non-commercial use, modification, and distribution are permitted
+under the license terms. Commercial use requires prior written authorization
+from the copyright holder.
+
+Read the full text in [`LICENSE`](LICENSE). The operational guide is
+[`docs/wiki/licensing.html`](docs/wiki/licensing.html). The license text
+governs in all cases.
